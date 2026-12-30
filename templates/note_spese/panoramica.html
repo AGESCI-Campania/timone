@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}Note spese{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-5">
+    <h1>Note spese</h1>
+    <div class="d-flex flex-wrap gap-3">
+      {% if lavora %}<a class="btn-outline theme-primary" href="{% url 'note_spese:lavoro' %}">Da lavorare</a>{% endif %}
+      {% if e_capo %}<a class="btn-solid theme-primary" href="{% url 'note_spese:nuova' %}">Nuova nota</a>{% endif %}
+    </div>
+  </div>
+  {% if e_capo %}
+    <h2>Le mie note</h2>
+    {% for nota in pagina %}
+      <div class="card mb-5">
+        <div class="card-body">
+          <div class="d-flex flex-wrap justify-content-between gap-3">
+            <a class="fw-semibold" href="{% url 'note_spese:dettaglio' nota.pk %}">{{ nota.evento }}</a>
+            {% include "note_spese/_stato.html" %}
+          </div>
+          <p class="fg-2 mb-0">{{ nota }} · {{ nota.totale|euro }}{% if nota.righe_da_calcolare %} (da completare){% endif %}</p>
+        </div>
+      </div>
+    {% empty %}
+      <p>Non hai ancora note spese.</p>
+    {% endfor %}
+    {% include "note_spese/_pagine.html" %}
+  {% else %}
+    <p><a href="{% url 'note_spese:elenco' %}">Vai all'elenco delle note</a></p>
+  {% endif %}
+{% endblock %}

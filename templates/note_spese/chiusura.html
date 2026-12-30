@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}Chiusura dell'anno{% endblock %}
+{% block content %}
+  <h1>Chiusura dell'anno</h1>
+  <p>Chiudendo un anno le sue bozze decadono e nessuno può più inviare note per quell'anno. Le note già inviate proseguono. <strong>Non si può annullare.</strong></p>
+  {% for anno, bozze in anni %}
+    <div class="card mb-5"><div class="card-body">
+      <h2>Anno {{ anno|anno_scout }}</h2>
+      <p>Bozze che decadono: <strong>{{ bozze|length }}</strong></p>
+      <ul>{% for n in bozze %}<li><a href="{% url 'note_spese:dettaglio' n.pk %}">{{ n.beneficiario }}, {{ n.evento }}</a></li>{% endfor %}</ul>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="anno" value="{{ anno }}"><input type="hidden" name="bozze" value="{{ bozze|length }}">
+        <button class="btn-solid theme-danger">Chiudi l'anno {{ anno|anno_scout }}</button>
+      </form>
+    </div></div>
+  {% empty %}<p>Non ci sono anni da chiudere. L'anno in corso, {{ corrente|anno_scout }}, si può chiudere solo dopo il 30 settembre.</p>{% endfor %}
+{% endblock %}

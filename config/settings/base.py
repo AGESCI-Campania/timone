@@ -267,6 +267,10 @@ GRUPPI_SERVICE_ACCOUNT_FILE = env.str("GRUPPI_SERVICE_ACCOUNT_FILE", default="")
 GRUPPI_DOMINIO = env.str("GRUPPI_DOMINIO", default="").strip().lower() or "agescicampania.net"
 GRUPPI_PROPRIETARIO = env.str("GRUPPI_PROPRIETARIO", default="")
 
+# --- Note spese (D-03, D-20) -------------------------------------------------------------
+NOTE_SPESE_PIATTAFORMA = "timone.note_spese.piattaforma_timone.PiattaformaTimone"
+OPENROUTESERVICE_API_KEY = env.str("OPENROUTESERVICE_API_KEY", default="")
+
 # --- Scheduler (A-02) -------------------------------------------------------------------
 SCHEDULER_INTERVALLO = env.int("SCHEDULER_INTERVALLO", default=300)  # secondi
 SCHEDULER_BATTITO = Path(env.str("SCHEDULER_BATTITO", default="/tmp/timone-scheduler-battito"))

@@ -23,6 +23,9 @@ dependencies = [
     "httpx>=0.29.0",
     "pillow>=13.0.0",
     "google-auth>=2.63.7",
+    "weasyprint>=70.0",
+    "pypdf>=7.4.2",
+    "pillow-heif>=1.9.0",
 ]
 
 [dependency-groups]
@@ -66,7 +69,7 @@ plugins = ["mypy_django_plugin.main"]
 exclude = ["/migrations/", "^docs/"]
 
 [[tool.mypy.overrides]]
-module = ["allauth.*", "axes.*", "environ.*", "agesci_theme.*", "hijack.*", "pywebpush.*"]
+module = ["allauth.*", "axes.*", "environ.*", "agesci_theme.*", "hijack.*", "pywebpush.*", "weasyprint.*"]
 ignore_missing_imports = true
 
 [tool.django-stubs]

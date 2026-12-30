@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}Impostazioni delle note spese{% endblock %}
+{% block content %}
+  <h1>Impostazioni delle note spese</h1>
+  <form method="post" class="mb-7">{% csrf_token %}{{ form.as_p }}<button class="btn-solid theme-primary">Salva</button></form>
+
+  <h2>Tariffe chilometriche</h2>
+  <div class="table-responsive"><table class="table">
+    <thead><tr><th>Fascia</th><th>Dal</th><th>Al</th><th class="text-end">Al km</th></tr></thead>
+    <tbody>{% for t in tariffe %}<tr><td>{% if amministratore %}<a href="{% url 'note_spese:tariffa' t.pk %}">{{ t.get_fascia_display }}</a>{% else %}{{ t.get_fascia_display }}{% endif %}</td><td>{{ t.dal|date:"d/m/Y" }}</td><td>{{ t.al|date:"d/m/Y"|default:"in vigore" }}</td><td class="text-end">{{ t.centesimi_km|euro }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if amministratore %}
+    <p><a class="btn-outline theme-primary" href="{% url 'note_spese:nuova_tariffa' %}">Nuova tariffa</a></p>
+    <h2>Categorie di spesa</h2>
+    <ul class="list-unstyled">{% for c in categorie %}<li>{% if c.padre %}<span class="ps-4" aria-hidden="true"></span>{% endif %}<a href="{% url 'note_spese:categoria' c.pk %}">{{ c }}</a>{% if not c.attiva %} (non attiva){% endif %}</li>{% endfor %}</ul>
+    <p><a class="btn-outline theme-primary" href="{% url 'note_spese:nuova_categoria' %}">Nuova categoria</a></p>
+  {% endif %}
+{% endblock %}

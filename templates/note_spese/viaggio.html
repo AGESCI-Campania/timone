@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block page_title %}{{ categoria }}{% endblock %}
+{% block content %}
+  <h1>{{ categoria }}</h1>
+  <p class="fg-2">
+    {% if andata_ritorno %}Inserisci l'andata; il ritorno si aggiunge dopo con un tocco. Con almeno tre persone in auto il rimborso è più alto.{% else %}Per gli spostamenti durante l'evento. Il numero di persone in auto non cambia il rimborso.{% endif %}
+    I chilometri li calcola Timone.
+  </p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="mb-5">{{ form.data.as_field_group }}</div>
+    {% for campo in campi %}{% include "note_spese/_ricerca.html" %}{% endfor %}
+    <div class="mb-5">{{ form.altri.as_field_group }}</div>
+    <div class="mb-5">{{ form.targa.as_field_group }}</div>
+    <button type="submit" class="btn-solid theme-primary mt-5">Salva</button>
+  </form>
+{% endblock %}

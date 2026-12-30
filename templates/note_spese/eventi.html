@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block page_title %}Eventi da convalidare{% endblock %}
+{% block content %}
+  <h1>Eventi da convalidare</h1>
+  <p class="fg-2">Li hanno creati i capi mentre compilavano una nota spese.</p>
+  <ul class="list-unstyled">
+    {% for e in eventi %}
+      <li class="mb-3"><a href="{% url 'note_spese:evento' e.pk %}">{{ e }}</a>{% if e.dal %} · {{ e.dal|date:"d/m/Y" }}{% endif %}{% if e.localita %} · {{ e.localita }}{% endif %}{% if e.creato_da.capo %} · creato da {{ e.creato_da.capo }}{% endif %}</li>
+    {% empty %}<li>Nessuno.</li>{% endfor %}
+  </ul>
+{% endblock %}

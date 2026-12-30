@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block page_title %}Nuova spesa{% endblock %}
+{% block content %}
+  <h1>Che spesa è?</h1>
+  {% for gruppo, voci in gruppi.items %}
+    <h2 class="fs-5">{{ gruppo }}</h2>
+    <div class="d-grid gap-3 mb-5">
+      {% for c in voci %}<a class="btn-outline theme-primary" href="{% url 'note_spese:nuova_riga' nota.pk c.pk %}">{{ c.nome }}</a>{% endfor %}
+    </div>
+  {% empty %}
+    <p>Non ci sono categorie di spesa: contatta la segreteria.</p>
+  {% endfor %}
+{% endblock %}

@@ -88,8 +88,8 @@ I dubbi risolti da soli vanno nel rapporto: li riporta in `docs/decisioni-in-cor
 | F1 | Nucleo: struttura, alias, anagrafica, import, doppioni, incarichi, anno scout | fatta |
 | F2 | Accessi: Sestante, ruoli, richieste, inviti, deleghe, impersonificazione, email e push | fatta |
 | F3 | Bilancio eventi | da fare |
-| F4 | Centri di costo e budget | da fare |
-| F5 | Nota spese | da fare |
+| F4 | Centri di costo e budget | fatta |
+| F5 | Nota spese | fatta |
 | F6 | Anticipi | da fare |
 | F7 | Promemoria e report delle note, export, copie su Drive | da fare |
 | F8 | Newsletter | da fare |

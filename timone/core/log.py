@@ -17,7 +17,16 @@ FILE_CONSERVATI = 5
 # Librerie che a livello INFO scrivono indirizzi email (hijack) o URL con token (httpx: la revoca
 # di un invito ha il token nel percorso)
 LOGGER_SILENZIOSI: dict[str, Any] = {
-    nome: {"level": "WARNING"} for nome in ("hijack", "httpx", "httpcore", "urllib3")
+    nome: {"level": "WARNING"}
+    for nome in (
+        "hijack",
+        "httpx",
+        "httpcore",
+        "urllib3",
+        "weasyprint",  # a INFO questi tre scrivono ogni passo del PDF
+        "weasyprint.progress",
+        "fontTools",
+    )
 }
 
 

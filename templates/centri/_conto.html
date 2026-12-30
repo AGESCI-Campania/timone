@@ -1,0 +1,11 @@
+{% load timone %}
+<dl class="row mb-0">
+  <dt class="col-7">Budget {{ anno|anno_scout }}</dt><dd class="col-5 text-end">{{ conto.budget|euro|default:"non indicato" }}</dd>
+  <dt class="col-7">Speso</dt><dd class="col-5 text-end">{{ conto.speso|euro }}</dd>
+  {% if conto.speso_prima %}<dt class="col-7 fw-normal ps-5">di cui prima di Timone</dt><dd class="col-5 text-end">{{ conto.speso_prima|euro }}</dd>{% endif %}
+  <dt class="col-7">Impegnato</dt><dd class="col-5 text-end">{{ conto.impegnato|euro }}</dd>
+  <dt class="col-7">Residuo</dt><dd class="col-5 text-end">{{ conto.residuo|euro|default:"—" }}</dd>
+  <dt class="col-7">Residuo indicativo, tolto anche l'impegnato</dt><dd class="col-5 text-end">{{ conto.residuo_indicativo|euro|default:"—" }}</dd>
+</dl>
+{% if conto.sforato %}<div class="alert theme-danger mt-5 mb-0"><div>Il centro ha già speso più del budget.</div></div>
+{% elif conto.a_rischio %}<div class="alert theme-warning mt-5 mb-0"><div>Pagando tutto l'impegnato il centro supera il budget.</div></div>{% endif %}

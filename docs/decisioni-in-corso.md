@@ -37,3 +37,15 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Andrea le rive
 | F9 | «Un mese dopo la chiusura» | Lo stesso giorno del mese dopo, o l'ultimo se il mese è più corto. Se Google non risponde si riprova e la lista risulta «In distruzione» | `gruppi_google/temporanee.py` |
 | F9 | Gruppo Google già esistente | Chi è in anagrafica ma non nel pubblico esce; gli sconosciuti restano. Per i minorenni serve confermare anche le impostazioni | `gruppi_google/services.py` |
 | F9 | Lista spenta e rimossa | Il gruppo resta su Google | `gruppi_google/services.py` |
+| F4 | Note approvate non ancora pagate | Impegnano il budget dell'anno della prima spesa; dopo il pagamento contano nell'anno del pagamento | `impegnato` in `note_spese/conti.py` |
+| F4 | Celle di importo vuote nell'import dei centri | L'importo che c'è non cambia | `centri/importazione.py` |
+| F5 | Tutti i posti di chi autorizza vacanti | Autorizza l'amministratore; resta scritto sulla nota e sul PDF | `autorizza` in `note_spese/transizioni.py` |
+| F5 | Regola doppia | Firmano tutti quelli in carica. Se un posto si libera dopo la prima firma, chi ha firmato ripreme «Autorizza» | `_firme_sufficienti` in `note_spese/transizioni.py` |
+| F5 | Che cosa leggono i Responsabili regionali | Tutte le note inviate, ma solo quando autorizzano loro | `note_spese/visibilita.py` |
+| F5 | Distanza o tariffa mancante | La nota si invia; non si approva finché la segreteria non completa l'importo | `approva` in `note_spese/transizioni.py` |
+| F5 | Spese in auto prima del 12/10/2026 | Nessuna tariffa, quindi nessun calcolo automatico (V-08 aperta) | Tariffe, dal sito |
+| F5 | Andata e ritorno | Al massimo 2 righe per nota; gli altri viaggi sono «altri spostamenti» | `MAX_ANDATA_RITORNO` in `note_spese/chilometri.py` |
+| F5 | Categorie e tariffe | Le cambia solo l'amministratore | `note_spese/views.py` |
+| F5 | Anno chiuso | Non si riapre | `chiudi_anno` in `note_spese/transizioni.py` |
+| F5 | Eventi creati dai capi | Si uniscono solo quelli non ancora convalidati | `note_spese/piattaforma_timone.py` |
+| F5 | Avvisi sulle note | Motivi e dettagli solo nell'email; la notifica sul telefono dice solo che cosa è successo | `avvisa` in `note_spese/piattaforma_timone.py` |

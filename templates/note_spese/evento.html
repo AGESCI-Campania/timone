@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block page_title %}{{ evento }}{% endblock %}
+{% block content %}
+  <h1>{{ evento }}</h1>
+  <p>{% if evento.dal %}Dal {{ evento.dal|date:"d/m/Y" }} al {{ evento.al|date:"d/m/Y" }}{% endif %}{% if evento.localita %} · {{ evento.localita }}{% endif %} · note collegate: {{ note }}</p>
+  <form method="post" class="mb-7">
+    {% csrf_token %}
+    <h2>È un evento nuovo</h2>
+    <button name="convalida" value="1" class="btn-solid theme-success">Convalida</button>
+  </form>
+  <form method="post">
+    {% csrf_token %}
+    <h2>C'è già con un altro nome</h2>
+    <p class="fg-2">Le note passano all'evento giusto e questo sparisce dagli elenchi. Non si può annullare.</p>
+    {% include "note_spese/_ricerca.html" %}
+    <button class="btn-outline theme-primary">Unisci</button>
+  </form>
+{% endblock %}

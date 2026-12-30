@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}{{ nota }}{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-5">
+    <div>
+      <h1>{{ nota }}</h1>
+      <p class="mb-0">{% include "note_spese/_stato.html" %} {{ nota.beneficiario }}{% if nota.gruppo %} · {{ nota.gruppo }}{% endif %}</p>
+    </div>
+    <a class="btn-outline theme-secondary" href="{% url 'note_spese:pdf' nota.pk %}">Scarica il PDF</a>
+  </div>
+
+  {% if nota.stato == "DA_INTEGRARE" or nota.stato == "DA_CONFERMARE" %}
+    <div class="alert theme-warning mb-5"><div>
+      <strong>{% if nota.stato == "DA_INTEGRARE" %}Serve un nuovo giustificativo{% else %}La segreteria ha corretto una spesa{% endif %}</strong><br>
+      {% if nota.rilievo_riga %}{{ nota.rilievo_riga }}: {% endif %}{{ nota.rilievo }}
+      {% if da_integrare %}<br><a href="{% url 'note_spese:carica' nota.pk %}">Carica il giustificativo</a>{% endif %}
+    </div></div>
+  {% endif %}
+  {% if nota.stato == "RESPINTA" %}<div class="alert theme-danger mb-5"><div>Motivo: {{ nota.motivo_respinta }}</div></div>{% endif %}
+  {% if nota.stato == "IN_VERIFICA" and nota.motivo_rinvio %}<div class="alert theme-warning mb-5"><div>Rimandata da chi autorizza: {{ nota.motivo_rinvio }}</div></div>{% endif %}
+  {% if segnalazioni %}
+    <div class="alert theme-warning mb-5"><div><strong>Da controllare</strong><ul class="mb-0">{% for s in segnalazioni %}<li>{{ s }}</li>{% endfor %}</ul></div></div>
+  {% endif %}
+  {% if propria %}<div class="alert theme-info mb-5"><div>Stai decidendo su una nota tua: resterà scritto nello storico.</div></div>{% endif %}
+
+  <dl class="row">
+    <dt class="col-5 md:col-3">Evento</dt><dd class="col-7 md:col-9">{{ nota.evento }}{% if nota.evento.dal %}, {{ nota.evento.dal|date:"d/m/Y" }}{% endif %}{% if not nota.evento.convalidato %} (da convalidare){% endif %}</dd>
+    <dt class="col-5 md:col-3">Incarico</dt><dd class="col-7 md:col-9">{{ nota.incarico }}</dd>
+    <dt class="col-5 md:col-3">Centro di costo</dt><dd class="col-7 md:col-9">{{ nota.centro|default:"Da scegliere" }}</dd>
+    <dt class="col-5 md:col-3">IBAN</dt><dd class="col-7 md:col-9">{% if nota.iban_cifrato %}{{ nota.iban_mascherato }}, intestato a {{ nota.intestatario }}{% else %}Da indicare{% endif %}{% if cambia_iban %} · <a href="{% url 'note_spese:iban' nota.pk %}">{% if nota.iban_cifrato %}Cambia{% else %}Inserisci{% endif %}</a>{% endif %}</dd>
+    {% if nota.numero %}<dt class="col-5 md:col-3">Inviata il</dt><dd class="col-7 md:col-9">{{ nota.inviata_il|date:"d/m/Y" }}</dd>{% endif %}
+    {% if nota.originali_ricevuti_il %}<dt class="col-5 md:col-3">Originali di carta</dt><dd class="col-7 md:col-9">Ricevuti il {{ nota.originali_ricevuti_il|date:"d/m/Y" }}</dd>{% endif %}
+    {% for f in firme %}<dt class="col-5 md:col-3">Autorizzata da</dt><dd class="col-7 md:col-9">{{ f.nome }}, {{ f.quando|date:"d/m/Y" }}</dd>{% endfor %}
+    {% if nota.pagata_il %}<dt class="col-5 md:col-3">Pagata il</dt><dd class="col-7 md:col-9">{{ nota.pagata_il|date:"d/m/Y" }}, riferimento {{ nota.riferimento_pagamento }}</dd>{% endif %}
+  </dl>
+  {% if in_bozza %}<p><a href="{% url 'note_spese:testata' nota.pk %}">Modifica evento, incarico e centro di costo</a></p>{% endif %}
+
+  <h2>Spese</h2>
+  {% for riga in righe %}
+    <div class="card mb-5" id="spesa-{{ riga.pk }}">
+      <div class="card-body">
+        <div class="d-flex justify-content-between gap-3">
+          <strong>{{ forloop.counter }}. {{ riga.categoria }}</strong>
+          <strong>{% if riga.importo is None %}<span class="fg-danger">da calcolare</span>{% else %}{{ riga.importo|euro }}{% endif %}</strong>
+        </div>
+        <p class="mb-3">
+          {{ riga.data|date:"d/m/Y" }}
+          {% if riga.partenza %} · da {{ riga.partenza }} a {{ riga.arrivo }}{% elif riga.tratta %} · {{ riga.tratta }}{% endif %}
+          {% if riga.descrizione %} · {{ riga.descrizione }}{% endif %}
+        </p>
+        {% if riga.categoria.in_auto %}
+          <p class="fg-2 mb-3">
+            Targa {{ riga.targa }}{% if riga.km is not None %} · {{ riga.km|floatformat:1 }} km{% if riga.distanza_corretta_km is not None %} (corretti dalla segreteria{% if riga.distanza_km is not None %}, erano {{ riga.distanza_km|floatformat:1 }}{% endif %}){% endif %}{% endif %}{% if riga.centesimi_km %} · {{ riga.centesimi_km|euro }} al km, {{ riga.get_fascia_display }}{% endif %}
+            {% if riga.passeggeri.all %}<br>Passeggeri: {% for p in riga.passeggeri.all %}{{ p.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
+          </p>
+        {% endif %}
+        {% if riga.corretta %}<p class="mb-3">Corretta dalla segreteria: erano stati chiesti {{ riga.importo_originale|euro }}.</p>{% endif %}
+        {% if riga.manca_giustificativo %}<p class="fg-danger mb-3">Manca il giustificativo.</p>{% endif %}
+        {% for a in riga.allegati.all %}
+          <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+            <a href="{% url 'note_spese:allegato' nota.pk a.pk %}">{{ a.nome }}</a>
+            {% if in_bozza %}<form method="post" action="{% url 'note_spese:elimina_allegato' nota.pk a.pk %}">{% csrf_token %}<button class="btn-outline theme-danger btn-sm" aria-label="Elimina {{ a.nome }}">Elimina</button></form>{% endif %}
+          </div>
+        {% endfor %}
+        {% if in_bozza %}
+          <div class="d-flex flex-wrap gap-3">
+            <a class="btn-outline theme-primary btn-sm" href="{% url 'note_spese:riga' nota.pk riga.pk %}">Modifica</a>
+            <a class="btn-outline theme-primary btn-sm" href="{% url 'note_spese:carica' nota.pk %}?riga={{ riga.pk }}">Aggiungi giustificativo</a>
+            {% if riga.pk == manca_ritorno %}<a class="btn-solid theme-primary btn-sm" href="{% url 'note_spese:ritorno' nota.pk riga.pk %}">Aggiungi il ritorno</a>{% endif %}
+            <form method="post" action="{% url 'note_spese:elimina_riga' nota.pk riga.pk %}">{% csrf_token %}<button class="btn-outline theme-danger btn-sm">Elimina</button></form>
+          </div>
+        {% elif corregge %}
+          <div class="d-flex flex-wrap gap-3">
+            <a class="btn-outline theme-primary btn-sm" href="{% url 'note_spese:correggi' nota.pk riga.pk %}">Correggi l'importo</a>
+            {% if riga.categoria.in_auto %}<a class="btn-outline theme-primary btn-sm" href="{% url 'note_spese:correggi' nota.pk riga.pk %}?km=1">Correggi i chilometri</a>{% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% empty %}<p>Non c'è ancora nessuna spesa.</p>{% endfor %}
+  {% if in_bozza %}<p><a class="btn-solid theme-primary" href="{% url 'note_spese:scegli_categoria' nota.pk %}">Aggiungi una spesa</a></p>{% endif %}
+  <p class="fs-5"><strong>Totale: {{ nota.totale|euro }}</strong>{% if nota.righe_da_calcolare %} <span class="fg-danger">(mancano {{ nota.righe_da_calcolare }} importi)</span>{% endif %}</p>
+
+  {% if in_bozza and righe %}
+    <div class="card mb-5"><div class="card-body">
+      <h2>Invia la nota</h2>
+      <p class="fg-2">Dopo l'invio non potrai più modificarla. Conserva gli originali di carta: vanno consegnati alla segreteria.</p>
+      <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn-solid theme-success">Invia</button></form>
+    </div></div>
+  {% endif %}
+
+  {% if conto %}<div class="card mb-5"><div class="card-body"><h2>Centro di costo: {{ nota.centro }}</h2>{% include "centri/_conto.html" %}</div></div>{% endif %}
+
+  {% if azioni %}
+    <h2>Che cosa puoi fare</h2>
+    {% if collegio %}<p class="fg-2">Autorizzano: {% for t in collegio.titolari %}{{ t.nome }}{% if not forloop.last %}, {% endif %}{% empty %}nessuno in carica{% endfor %} ({{ collegio.nome }}). {{ regola }}.</p>{% endif %}
+    <div class="d-flex flex-wrap gap-3 mb-7">
+      {% for nome, a in azioni %}<a class="btn-outline theme-{{ a.tema }}" href="{% url 'note_spese:azione' nota.pk nome %}">{{ a.etichetta }}</a>{% endfor %}
+    </div>
+  {% endif %}
+
+  <h2>Storico</h2>
+  <ul class="list-unstyled">
+    {% for voce in storico %}<li>{{ voce.quando|date:"d/m/Y H:i" }} · {{ voce.descrizione }}{% if voce.utente %} · {{ voce.utente.capo|default:"Amministratore" }}{% endif %}</li>{% endfor %}
+  </ul>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}Elenco delle note spese{% endblock %}
+{% block content %}
+  <h1>Elenco delle note spese</h1>
+  <form method="get" class="row g-5 mb-5">
+    <div class="col-12 md:col-4"><label class="form-label" for="cerca">Numero, nome o evento</label><input class="form-control" type="search" id="cerca" name="cerca" value="{{ cerca }}"></div>
+    <div class="col-6 md:col-3"><label class="form-label" for="stato">Stato</label><select class="form-control" id="stato" name="stato"><option value="">Tutti</option>{% for v, e in stati %}<option value="{{ v }}"{% if v == stato %} selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
+    <div class="col-6 md:col-3"><label class="form-label" for="anno">Anno scout</label><select class="form-control" id="anno" name="anno"><option value="">Tutti</option>{% for v, e in anni %}<option value="{{ v }}"{% if v == anno %} selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
+    {% if centro %}<input type="hidden" name="centro" value="{{ centro }}">{% endif %}
+    <div class="col-12 md:col-2 d-flex align-items-end"><button class="btn-solid theme-primary">Filtra</button></div>
+  </form>
+  {% if centro %}<p>Solo le note di un centro di costo. <a href="{% url 'note_spese:elenco' %}">Mostra tutte</a></p>{% endif %}
+  {% if pagina.object_list %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Nota</th><th>Beneficiario</th><th>Evento</th><th>Centro di costo</th><th>Stato</th><th class="text-end">Totale</th></tr></thead>
+        <tbody>
+          {% for nota in pagina %}
+            <tr>
+              <td><a href="{% url 'note_spese:dettaglio' nota.pk %}">{{ nota }}</a></td>
+              <td>{{ nota.beneficiario }}</td><td>{{ nota.evento }}</td><td>{{ nota.centro|default:"—" }}</td>
+              <td>{% include "note_spese/_stato.html" %}</td>
+              <td class="text-end">{{ nota.totale|euro }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "note_spese/_pagine.html" %}
+  {% else %}<p>Nessuna nota trovata.</p>{% endif %}
+{% endblock %}

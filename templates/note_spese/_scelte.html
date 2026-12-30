@@ -1,0 +1,17 @@
+{% for s in campo.scelti %}
+  <div class="form-field mb-3">
+    <input class="{% if campo.multiplo %}check{% else %}radio{% endif %}" type="{% if campo.multiplo %}checkbox{% else %}radio{% endif %}" name="{{ campo.nome }}" value="{{ s.valore }}" id="{{ campo.nome }}-{{ s.valore }}" checked>
+    <label for="{{ campo.nome }}-{{ s.valore }}">{{ s.etichetta }}</label>
+  </div>
+{% endfor %}
+{% for s in campo.trovate %}
+  <div class="form-field mb-3">
+    <input class="{% if campo.multiplo %}check{% else %}radio{% endif %}" type="{% if campo.multiplo %}checkbox{% else %}radio{% endif %}" name="{{ campo.nome }}" value="{{ s.valore }}" id="{{ campo.nome }}-{{ s.valore }}">
+    <label for="{{ campo.nome }}-{{ s.valore }}">{{ s.etichetta }}</label>
+  </div>
+{% endfor %}
+{% if campo.errore %}<p class="fg-danger">{{ campo.errore }}</p>
+{% elif campo.cercato and not campo.trovate %}<p class="fg-2">Nessun altro risultato per «{{ campo.testo }}».</p>{% endif %}
+{% if campo.tipo == "localita" and campo.cercato and not campo.estero %}
+  <button type="button" class="btn-outline theme-secondary btn-sm" hx-post="{% url 'note_spese:cerca_estero' %}?campo={{ campo.nome }}" hx-target="#scelte-{{ campo.nome }}">Cerca all'estero</button>
+{% endif %}
