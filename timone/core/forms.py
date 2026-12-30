@@ -34,3 +34,8 @@ class InformativaForm(forms.ModelForm):
         model = VersioneInformativa
         fields = ("testo",)
         widgets = {"testo": forms.Textarea(attrs={"rows": 30})}
+
+
+def chiave(valore: str | None) -> int:
+    """La chiave scelta in una pagina; 0, che non esiste, se non è un numero."""
+    return int(valore) if valore and valore.isdecimal() and len(valore) < 19 else 0
