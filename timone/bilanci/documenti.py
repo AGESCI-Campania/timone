@@ -15,6 +15,7 @@ from timone.core.storico import registra
 from timone.eventi.impostazioni import iban_regione
 from timone.eventi.models import Evento, ImpostazioniEventi
 from timone.eventi.services import RegolaViolata
+from timone.eventi.services import blocca as blocca_evento
 from timone.eventi.visibilita import capocampo_di, e_soggetto
 
 from .calcolo import Quadro, quadro
@@ -231,6 +232,7 @@ def completa_dichiarazione(evento: Evento, *, utente: Any) -> DocumentoGenerato:
 
     if not (permessi.e_segreteria(utente) or e_soggetto(utente, evento)):
         raise RegolaViolata("Non puoi generare la dichiarazione di questo evento.")
+    blocca_evento(evento)  # prima l'evento e poi il bilancio, come chi lo corregge
     _, consuntivo = blocca(evento)
     if not manca_dichiarazione(evento, consuntivo):
         raise RegolaViolata("La dichiarazione c'è già, o il consuntivo non è ancora inviato.")

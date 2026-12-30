@@ -88,6 +88,13 @@ def richiede(regola: Callable[[Any], bool]) -> Callable:
 # --- Impersonificazione e gestione degli account (D-07) -----------------------------------
 
 
+def chi_agisce(utente: Any) -> frozenset[int]:
+    """Le chiavi dell'utente e di chi lo sta impersonando: i divieti su sé stessi valgono per tutti
+    e due, o si aggirerebbero entrando al posto di un collega."""
+    reale = getattr(utente, "utente_reale", None)
+    return frozenset(u.pk for u in (utente, reale) if u is not None and u.pk)
+
+
 def rango(utente: Any) -> int:
     """Chi autorizza le note sta sopra la segreteria, che le verifica: altrimenti la segreteria,
     entrando al posto di un Incaricato, farebbe da sola entrambi i passaggi."""
@@ -123,6 +130,6 @@ def puo_gestire(attore: Any, utente: Any) -> bool:
     return bool(
         e_segreteria(attore)
         and not utente.is_superuser
-        and utente.pk != attore.pk
+        and utente.pk not in chi_agisce(attore)
         and rango(utente) <= max(rango(attore), 3)
     )

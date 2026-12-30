@@ -77,3 +77,6 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Andrea le rive
 | F8 | Zone e gruppi sotto i 5 | Si nasconde anche il più piccolo rimasto, se il dato si ricaverebbe per differenza | `newsletter/statistiche.py` |
 | F8 | App sospesa | Le cancellazioni restano in coda finché non si riattiva | `newsletter/sincronizzazione.py` |
 | F8, F9 | Impronte di disiscritti ed esclusi | Dipendono da `TIMONE_CHIAVE_CIFRATURA`: non va mai cambiata | `impronta` in `core/cifratura.py` |
+| Sicurezza | Firme durante l'impersonificazione | Chi agisce al posto di un altro non autorizza né rimanda note, tranne l'amministratore: altrimenti darebbe da solo le due firme | `_decide_di_persona` in `note_spese/transizioni.py` |
+| Sicurezza | Segreteria e autorizzazione della stessa nota (**da decidere**) | Oggi la segreteria può assegnare a sé stessa l'incarico di Incaricato regionale, e chi impersona può inviare note e bilanci e cambiare l'IBAN; nello storico resta chi ha agito | `anagrafica/incarichi.py`, `accounts/permessi.py` |
+| Sicurezza | Limiti sui file e sulle ricerche | Import dei centri 5 MB (50 una volta aperto), foto 64 megapixel, 30 ricerche di località estere all'ora per persona | `centri/importazione.py`, `note_spese/giustificativi.py`, `note_spese/views.py` |

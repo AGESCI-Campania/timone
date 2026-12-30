@@ -15,6 +15,7 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 
 from timone.core.canali import push_configurate
 from timone.core.file_privati import rispondi
+from timone.core.forms import chiave
 from timone.core.limiti import consenti
 from timone.core.models import Impostazioni, IscrizionePush
 from timone.core.rete import ip_client
@@ -134,7 +135,7 @@ def collegamento(request: HttpRequest) -> HttpResponse:
 @non_per_altri
 def deleghe(request: HttpRequest) -> HttpResponse:
     if request.POST.get("azione") == "revoca":
-        delega = get_object_or_404(Ruolo, pk=request.POST.get("ruolo"), origine="DELEGA")
+        delega = get_object_or_404(Ruolo, pk=chiave(request.POST.get("ruolo")), origine="DELEGA")
         if not ruoli.puo_revocare(_io(request), delega):
             raise Http404
         try:

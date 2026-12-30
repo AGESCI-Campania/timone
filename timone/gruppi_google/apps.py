@@ -7,6 +7,7 @@ class GruppiGoogleConfig(AppConfig):
 
     def ready(self) -> None:
         from timone.accounts.permessi import e_segreteria
+        from timone.anagrafica.anonimizzazione import ANONIMIZZA_ANCHE
         from timone.core.management.commands.scheduler import LAVORI
         from timone.core.menu import Sezione, Voce, registra_sezione
         from timone.core.testi import ModelloTesto, Variabile, registra_modello
@@ -14,6 +15,7 @@ class GruppiGoogleConfig(AppConfig):
         from timone.pubblici.services import SOLO_SEGRETERIA, gestisce_pubblici
 
         from .aggiornamento import aggiorna_liste, senza_traccia
+        from .membri import dimentica_capo
         from .services import usa_il_pubblico, vede_liste
         from .temporanee import (
             avvisa_scadenze,
@@ -51,6 +53,7 @@ class GruppiGoogleConfig(AppConfig):
             )
         )
         UNIONE.append(sposta_evento)
+        ANONIMIZZA_ANCHE.append(dimentica_capo)
         SOLO_SEGRETERIA.append(usa_il_pubblico)
         for lavoro in (scarta_file_vecchi, avvisa_scadenze, distruggi_scadute, aggiorna_liste):
             LAVORI.append(senza_traccia(lavoro))

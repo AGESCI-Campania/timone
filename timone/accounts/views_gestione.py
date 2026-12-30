@@ -15,6 +15,7 @@ from hijack.views import AcquireUserView, ReleaseUserView
 
 from timone.anagrafica.models import Capo
 from timone.core import storico
+from timone.core.forms import chiave
 
 from . import collegamenti, inviti, richieste, ruoli
 from .compiti import inviti_da_sistemare
@@ -64,7 +65,8 @@ def _agisci(request: HttpRequest, utente: User, azione: str) -> str:
     da: Any = request.user
     if azione == "revoca_ruolo":
         ruoli.revoca(
-            get_object_or_404(Ruolo, pk=request.POST.get("ruolo"), utente=utente), revocato_da=da
+            get_object_or_404(Ruolo, pk=chiave(request.POST.get("ruolo")), utente=utente),
+            revocato_da=da,
         )
         return "Ruolo tolto."
     if azione == "invita":
@@ -170,7 +172,7 @@ def assegna_ruolo(request: HttpRequest, pk: int) -> HttpResponse:
 @richiede(e_segreteria)
 def pagina_richieste(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
-        richiesta = get_object_or_404(RichiestaAccesso, pk=request.POST.get("richiesta"))
+        richiesta = get_object_or_404(RichiestaAccesso, pk=chiave(request.POST.get("richiesta")))
         azione = request.POST.get("azione")
         try:
             if azione == "approva":

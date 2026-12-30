@@ -133,7 +133,8 @@ def assegna_incaricato(centro: CentroDiCosto, capo: Capo, utente: Any) -> Ruolo:
         "centro.incaricato_assegnato",
         centro,
         utente=utente,
-        descrizione=f"Incaricato assegnato: {capo.nome_completo}",
+        descrizione="Incaricato assegnato",
+        capo=capo.pk,  # mai il nome: lo storico resta dopo l'anonimizzazione
         ruolo=ruolo.pk,
     )
     return ruolo
@@ -151,6 +152,7 @@ def togli_incaricato(ruolo: Ruolo, utente: Any) -> None:
         "centro.incaricato_tolto",
         ruolo.centro,
         utente=utente,
-        descrizione=f"Incaricato tolto: {ruolo.utente.capo or ruolo.utente}",
+        descrizione="Incaricato tolto",
+        capo=ruolo.utente.capo_id,
         ruolo=ruolo.pk,
     )

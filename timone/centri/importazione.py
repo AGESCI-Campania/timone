@@ -26,6 +26,8 @@ INTESTAZIONI = (
     "Già speso prima di Timone",
 )
 MAX_RIGHE = 1000
+BYTE_MASSIMI = 5 * 1024 * 1024
+BYTE_APERTI_MASSIMI = 50 * 1024 * 1024
 
 
 class FileNonValido(Exception):
@@ -69,11 +71,19 @@ def _centesimi(valore: Any) -> int | None:
 
 
 def leggi(file: IO[bytes]) -> list[Riga]:
+    contenuto = file.read(BYTE_MASSIMI + 1)
+    if len(contenuto) > BYTE_MASSIMI:
+        raise FileNonValido("Il file è troppo grande.")
     try:
-        cartella = load_workbook(file, read_only=True, data_only=True)
+        with zipfile.ZipFile(io.BytesIO(contenuto)) as archivio:
+            if sum(voce.file_size for voce in archivio.infolist()) > BYTE_APERTI_MASSIMI:
+                raise FileNonValido("Il file è troppo grande.")
+        cartella = load_workbook(io.BytesIO(contenuto), read_only=True, data_only=True)
         foglio = cartella.worksheets[0]
         valori = [r[:5] for r in foglio.iter_rows(max_row=MAX_RIGHE + 2, values_only=True)]
-    except zipfile.BadZipFile, KeyError, ValueError, OSError, IndexError, TypeError:
+    except FileNonValido:
+        raise
+    except Exception:  # openpyxl solleva eccezioni di ogni genere sui file rovinati
         raise FileNonValido("Il file non è un foglio Excel (.xlsx) leggibile.") from None
     if not valori or tuple(_testo(v) for v in valori[0]) != INTESTAZIONI:
         raise FileNonValido("Le colonne non sono quelle del modello: scaricalo e usa quello.")

@@ -14,6 +14,7 @@ pillow_heif.register_heif_opener()
 MAX_BYTE = 10 * 1024 * 1024
 MAX_PER_RIGA = 10
 MAX_LATO = 2000
+MAX_PIXEL = 64_000_000  # oltre, un file di pochi kilobyte occuperebbe troppa memoria
 QUALITA = 85
 FORMATI = ("JPEG", "PNG", "HEIF")
 
@@ -38,6 +39,8 @@ def _controlla_pdf(contenuto: bytes) -> None:
 def _in_jpeg(contenuto: bytes) -> bytes:
     try:
         with Image.open(io.BytesIO(contenuto), formats=FORMATI) as aperta:
+            if aperta.width * aperta.height > MAX_PIXEL:
+                raise ValidationError("La foto è troppo grande: riducila o scattala di nuovo.")
             immagine: Image.Image = ImageOps.exif_transpose(aperta)
             immagine.thumbnail((MAX_LATO, MAX_LATO))
             if immagine.mode in ("RGBA", "LA", "P", "PA"):  # trasparenza su bianco, non su nero
@@ -48,6 +51,8 @@ def _in_jpeg(contenuto: bytes) -> bytes:
                 immagine = immagine.convert("RGB")
             uscita = io.BytesIO()
             immagine.save(uscita, format="JPEG", quality=QUALITA)
+    except ValidationError:
+        raise
     except Exception:  # file che si spaccia per immagine, rovinato o troppo grande da aprire
         raise ValidationError(
             "Formato non ammesso: carica una foto (JPEG, PNG, HEIC) o un PDF."

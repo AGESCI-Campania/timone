@@ -30,6 +30,7 @@ from timone.core.notifiche import Avviso, avvisa
 from timone.core.storico import registra
 
 from .models import InvitoSestante, RichiestaAccesso, User
+from .permessi import chi_agisce, e_amministratore
 
 log = logging.getLogger("timone.inviti")
 
@@ -44,7 +45,7 @@ Motivo = InvitoSestante.Motivo
 
 
 class EmailGiaUsata(Exception):
-    """L'email è dell'account di un altro capo: la segreteria deve indicarne un'altra."""
+    """L'email è di un account che non si può collegare: la segreteria deve indicarne un'altra."""
 
 
 class ErroreSestante(Exception):
@@ -87,6 +88,12 @@ def assicura_accesso(
     email = User.objects.normalize_email(email)
     utente = User.objects.select_for_update().filter(email__iexact=email).first()
     if utente and (utente.capo_id or utente.is_superuser):
+        raise EmailGiaUsata
+    # Il proprio collegamento lo cambia un'altra persona, quello di un amministratore solo un pari
+    if utente and (
+        utente.pk in chi_agisce(richiesto_da)
+        or (e_amministratore(utente) and not e_amministratore(richiesto_da))
+    ):
         raise EmailGiaUsata
     if utente is None:
         utente = User.objects.create_user(email)

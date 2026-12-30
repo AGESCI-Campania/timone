@@ -14,11 +14,13 @@ from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBase
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import content_disposition_header
+from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST, require_safe
 
 from timone.core import storico
 from timone.core.anno import anno_scout, etichetta
+from timone.core.limiti import consenti
 from timone.core.storico import registra
 
 from . import azioni, compilazione, pdf, ricerca, transizioni
@@ -375,11 +377,18 @@ def cerca(request: HttpRequest, tipo: str) -> HttpResponse:
     return render(request, "note_spese/_scelte.html", {"campo": contesto})
 
 
+RICERCHE_ESTERE = 30  # all'ora per persona: il servizio ha una quota giornaliera per tutti
+
+
 @require_POST
 @richiede(_compila)
 def cerca_estero(request: HttpRequest) -> HttpResponse:
     contesto = ricerca.campo("localita", _nome_campo(request.GET), "", request.POST)
     try:
+        if contesto["cercato"] and not consenti(
+            "cerca_estero", request.user.pk, massimo=RICERCHE_ESTERE, secondi=3600
+        ):
+            raise ServizioNonDisponibile("Troppe ricerche: riprova fra un'ora.")
         contesto["trovate"] = ricerca.cerca_estero(contesto["testo"]) if contesto["cercato"] else []
     except ServizioNonDisponibile as errore:
         contesto |= {"trovate": [], "errore": str(errore)}
@@ -453,6 +462,7 @@ def dettaglio(request: HttpRequest, pk: int) -> HttpResponse:
     )
 
 
+@never_cache  # quella del pagamento mostra l'IBAN
 @richiede(accede)
 def azione(request: HttpRequest, pk: int, nome: str) -> HttpResponse:
     """GET chiede conferma (o i dati che servono); POST esegue."""
@@ -491,6 +501,7 @@ def azione(request: HttpRequest, pk: int, nome: str) -> HttpResponse:
     )
 
 
+@never_cache
 @sensitive_post_parameters("iban")
 @richiede(accede)
 def iban_nota(request: HttpRequest, pk: int) -> HttpResponse:
@@ -526,6 +537,7 @@ def iban_nota(request: HttpRequest, pk: int) -> HttpResponse:
     return _modulo(request, "IBAN per il rimborso", form, percorso=_percorso_nota(nota, "IBAN"))
 
 
+@never_cache
 @sensitive_post_parameters("iban")
 @richiede(_e_capo)
 def profilo(request: HttpRequest) -> HttpResponse:

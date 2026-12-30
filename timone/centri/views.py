@@ -14,6 +14,7 @@ from timone.accounts.permessi import e_segreteria, richiede
 from timone.anagrafica.models import Capo
 from timone.core import storico
 from timone.core.anno import anno_scout, etichetta
+from timone.core.forms import chiave
 
 from . import importazione, services
 from .budget import situazione, situazioni
@@ -146,7 +147,7 @@ def incaricati(request: HttpRequest, pk: int) -> HttpResponse:
     """GET cerca un capo; POST lo assegna."""
     centro = get_object_or_404(CentroDiCosto, pk=pk)
     if request.method == "POST":
-        capo = get_object_or_404(Capo.objects.attivi(), pk=request.POST.get("capo") or 0)
+        capo = get_object_or_404(Capo.objects.attivi(), pk=chiave(request.POST.get("capo")))
         try:
             services.assegna_incaricato(centro, capo, request.user)
         except ValidationError as errore:

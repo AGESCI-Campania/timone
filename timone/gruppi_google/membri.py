@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from django.conf import settings
+from django.db.models import Q
 from django.utils import timezone
 
 from timone.anagrafica.models import Capo
@@ -228,3 +229,31 @@ def segna_escluso(
 
 def _campo(persona: Any) -> tuple[str, Any]:
     return chiave(persona)[0], persona
+
+
+# --- Conservazione dei dati (A-08) ------------------------------------------------
+
+
+def dimentica_capo(capo: Capo) -> None:
+    """Toglie l'indirizzo di chi viene anonimizzato, se non è anche di un'altra persona.
+
+    Resta l'id di Google: al prossimo aggiornamento Timone può ancora toglierlo dal gruppo.
+    """
+    persone = [capo, *capo.uniti.all()]
+    for casella in {canonico(p.email) for p in persone if p.email}:
+        dominio = casella.partition("@")[2]
+        righe = Iscritto.objects.select_related("lista").filter(
+            Q(indirizzo__iendswith="@gmail.com") | Q(indirizzo__iendswith="@googlemail.com")
+            if dominio == "gmail.com"
+            else Q(indirizzo__iexact=casella)
+        )
+        for riga in righe:
+            if canonico(riga.indirizzo) != casella:
+                continue
+            if any(p not in persone for p in in_anagrafica(riga.lista, [casella])[casella]):
+                continue
+            if riga.google_id:
+                riga.indirizzo = f"anonimo-{riga.pk}@timone.invalid"
+                riga.save(update_fields=["indirizzo"])
+            else:
+                riga.delete()

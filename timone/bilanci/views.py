@@ -15,6 +15,7 @@ from django.http.response import HttpResponseBase
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST, require_safe
 
 from timone.accounts.permessi import e_segreteria, richiede
@@ -471,6 +472,7 @@ def dati_evento(request: HttpRequest, pk: int, fase: str) -> HttpResponse:
     return _pagina_fase(request, evento, scelta, form_dati=form)
 
 
+@sensitive_post_parameters("iban")
 @login_required
 def invia(request: HttpRequest, pk: int, fase: str) -> HttpResponse:
     """Riepilogo e conferma. L'IBAN si chiede solo per un consuntivo in perdita."""
