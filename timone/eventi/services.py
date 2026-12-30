@@ -10,13 +10,12 @@ from typing import Any
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import QuerySet
 from django.urls import reverse
 from django.utils import timezone
 
 from timone.accounts import permessi
-from timone.accounts.inviti import EmailGiaUsata, assicura_accesso
-from timone.accounts.models import Ruolo, User
+from timone.accounts.inviti import EmailGiaUsata, assicura_accesso, segreteria
+from timone.accounts.models import User
 from timone.anagrafica.models import Capo
 from timone.core.notifiche import Avviso, avvisa
 from timone.core.storico import registra
@@ -44,11 +43,6 @@ IMPEDIMENTI_UNIONE: list[Callable[[Evento], str]] = []
 class Persona:
     capo: Capo
     email: str
-
-
-def segreteria() -> QuerySet[User]:
-    ruoli = Ruolo.objects.attivi().filter(tipo=Ruolo.Tipo.SEGRETERIA)  # type: ignore[attr-defined]
-    return User.objects.filter(is_active=True, ruoli__in=ruoli).distinct()
 
 
 def pagina(evento: Evento) -> str:

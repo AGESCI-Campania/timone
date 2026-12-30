@@ -356,3 +356,13 @@ def test_iban_della_regione_cifrato_e_mai_mostrato(entra, segreteria, settings):
         "eventi.iban_regione_tolto",
     }
     assert all(IBAN not in f"{v.descrizione}{v.dettagli}" for v in voci)
+
+
+def test_senza_segreteria_gli_avvisi_vanno_agli_amministratori(crea_utente):
+    """La stessa regola degli inviti: un avviso non si perde perché la segreteria è vuota."""
+    from timone.eventi.services import segreteria
+
+    admin = crea_utente("ADMIN")
+    assert list(segreteria()) == [admin]
+    in_segreteria = crea_utente("SEGRETERIA")
+    assert list(segreteria()) == [in_segreteria]
