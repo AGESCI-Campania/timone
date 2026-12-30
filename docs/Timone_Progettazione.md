@@ -628,7 +628,9 @@ Decisa da Andrea il 30/12/2026.
 - Gli indirizzi li raccoglie la **segreteria**: non vengono dall'export di BuonaStrada.
 - Nella schermata dei gruppi si scarica un **modello** da compilare; lo stesso file, compilato, si carica
   in Timone con anteprima, anomalie e conferma.
-- Età minima **14 anni**. Il consenso è il 2A, quindi vale solo per i censiti.
+- Solo censiti (il consenso è il 2A) e di almeno **14 anni**: lo garantisce la **segreteria**, personale
+  dipendente dell'associazione. Timone non lo controlla e non chiede dati per farlo (conferma di Andrea,
+  30/12/2026; chiude V-38).
 - Ogni lista è legata a un evento ed è **temporanea**: alla fine dell'evento si distruggono il gruppo su
   Google, gli indirizzi e il file caricato. Resta solo un registro senza dati personali.
 - Dettagli da approvare: P-18, P-19, P-20.
@@ -801,7 +803,7 @@ Una fase alla volta. Alla fine di ognuna si aggiornano la tabella nel `CLAUDE.md
 | P-15 | Possibili doppioni (D-68) cercati su nome, cognome ed email uguali |
 | P-16 | I Responsabili regionali leggono i bilanci degli eventi |
 | P-17 | Totali R/S nascosti sotto i 5 iscritti, perché in un gruppo piccolo un totale può rivelare la persona |
-| P-18 | Modello E/G in formato `.xlsx` con le sole colonne codice socio, data di nascita ed email; niente nomi né dati dei genitori |
+| P-18 | Modello E/G in formato `.xlsx` con la sola colonna email: nessun altro dato dei ragazzi o dei genitori |
 | P-19 | Lista E/G distrutta in automatico 7 giorni dopo la data di fine dell'evento, con avviso alla segreteria prima; la segreteria può anticipare, non rinviare senza cambiare la data dell'evento |
 | P-20 | Gruppi con R/S o E/G separati da quelli dei capi e solo con il profilo «avvisi» (D-59) |
 
@@ -833,7 +835,6 @@ Una fase alla volta. Alla fine di ognuna si aggiornano la tabella nel `CLAUDE.md
 | V-33 | Informativa e valutazione d'impatto (DPIA) scritte e approvate | F11 | niente produzione senza |
 | V-35 | Ogni invito genera una notifica agli amministratori di Sestante: con molti capi può essere tanta | F2 | nessun invio di massa |
 | V-36 | IBAN della Regione su cui versare l'avanzo, da stampare sulla dichiarazione. Quello nel modello 3.03 potrebbe essere vecchio | F3 | campo nelle impostazioni, vuoto finché la segreteria non lo conferma |
-| V-38 | Come si verifica che gli E/G delle liste siano censiti, visto che in Timone non c'è la loro anagrafica | F9 | lo dichiara la segreteria al caricamento |
 
 ---
 
@@ -843,8 +844,7 @@ Permessi e visibilità per ogni ruolo; transizioni di note, anticipi e bilanci; 
 ai confini (200 km, 3 occupanti, cambio di tariffa); saldo dei bilanci; budget; autorizzazione con
 due, uno o nessun IRO; compilatore unico con richieste contemporanee; import ripetuti; PDF sotto 1 MB;
 IBAN assente da log ed export; risposta identica alla richiesta di accesso; revoca dei ruoli globali;
-disiscritti mai reiscritti; R/S sotto i 16 anni, E/G sotto i 14 e L/C mai
-nei gruppi Google; R/S mai nelle statistiche per persona; liste E/G distrutte a fine evento; blocco al 20%;
+disiscritti mai reiscritti; R/S sotto i 16 anni mai nei gruppi Google; R/S mai nelle statistiche per persona; liste E/G distrutte a fine evento; blocco al 20%;
 anonimizzazione alla scadenza. I servizi esterni si simulano: mai chiamate reali nei test.
 
 ---
