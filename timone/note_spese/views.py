@@ -14,6 +14,7 @@ from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBase
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import content_disposition_header
+from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST, require_safe
 
@@ -453,6 +454,7 @@ def dettaglio(request: HttpRequest, pk: int) -> HttpResponse:
     )
 
 
+@never_cache  # quella del pagamento mostra l'IBAN
 @richiede(accede)
 def azione(request: HttpRequest, pk: int, nome: str) -> HttpResponse:
     """GET chiede conferma (o i dati che servono); POST esegue."""
@@ -491,6 +493,7 @@ def azione(request: HttpRequest, pk: int, nome: str) -> HttpResponse:
     )
 
 
+@never_cache
 @sensitive_post_parameters("iban")
 @richiede(accede)
 def iban_nota(request: HttpRequest, pk: int) -> HttpResponse:
@@ -528,6 +531,7 @@ def iban_nota(request: HttpRequest, pk: int) -> HttpResponse:
     )
 
 
+@never_cache
 @sensitive_post_parameters("iban")
 @richiede(_e_capo)
 def profilo(request: HttpRequest) -> HttpResponse:

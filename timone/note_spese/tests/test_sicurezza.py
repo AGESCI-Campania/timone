@@ -41,3 +41,19 @@ def test_l_amministratore_che_impersona_puo_autorizzare(
     lui.utente_reale = crea_utente("ADMIN")
     nota = porta(crea_nota(capo), capo, "APPROVATA")
     assert transizioni.autorizza(nota, lui).stato == Stato.AUTORIZZATA
+
+
+def test_le_pagine_con_l_iban_non_restano_nel_browser(
+    entra, crea_nota, capo, porta, nomina, segreteria
+):
+    bozza = crea_nota(capo)
+    client = entra(capo)
+    pagine = [
+        client.get(reverse("note_spese:profilo")),
+        client.get(reverse("note_spese:iban", args=[bozza.pk])),
+    ]
+    nota = porta(crea_nota(capo), capo, "AUTORIZZATA", nomina("IRO", "F"))
+    pagine.append(entra(segreteria).get(reverse("note_spese:azione", args=[nota.pk, "pagamento"])))
+    for pagina in pagine:
+        assert pagina.status_code == 200
+        assert "no-store" in pagina.headers.get("Cache-Control", "")
