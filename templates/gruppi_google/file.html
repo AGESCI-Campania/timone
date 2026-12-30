@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block page_title %}Controlla il file{% endblock %}
+{% block content %}
+  <h1>Controlla il file per «{{ lista.nome }}»</h1>
+  <ul>
+    <li>Persone da caricare: <strong>{{ lettura.righe|length }}</strong></li>
+    <li>Righe lasciate fuori: <strong>{{ lettura.anomalie|length }}</strong></li>
+    <li>Persone già nella lista e non nel file, che escono: <strong>{{ tolti }}</strong></li>
+  </ul>
+  <form method="post" class="d-flex flex-wrap gap-3 mb-5">
+    {% csrf_token %}
+    {% if lettura.righe %}<button type="submit" name="conferma" value="1" class="btn-solid theme-primary">Conferma</button>{% endif %}
+    <button type="submit" name="annulla" value="1" class="btn-outline theme-secondary">Scarta il file</button>
+  </form>
+  {% if lettura.anomalie %}
+    <h2>Anomalie</h2>
+    <p>Queste righe non vengono caricate. Per aggiungerle correggi il file e caricalo di nuovo.</p>
+    <ul>{% for riga, motivo in lettura.anomalie %}<li>Riga {{ riga }}: {{ motivo }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if lettura.righe %}
+    <h2>Persone</h2>
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th scope="col">Nome</th><th scope="col">Codice socio</th><th scope="col">Email</th><th scope="col">Sesso</th><th scope="col">Reparto</th><th scope="col">Squadriglia</th><th scope="col">Gruppo</th><th scope="col">Zona</th></tr></thead>
+        <tbody>{% for r in lettura.righe %}<tr><th scope="row">{{ r.nome }} {{ r.cognome }}</th><td>{{ r.codice_socio }}</td><td>{{ r.email }}</td><td>{{ r.sesso }}</td><td>{{ r.reparto }}</td><td>{{ r.squadriglia }}</td><td>{{ r.gruppo }}</td><td>{{ r.zona }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}
