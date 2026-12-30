@@ -124,6 +124,8 @@ STORAGES = {
 # Colore predefinito finché la proposta P-01 (viola dei capi) non è approvata
 AGESCI_THEME_BRANCA = "generico"
 AGESCI_THEME_NOME = "Timone"
+AGESCI_THEME_FAVICON_32 = "timone/img/pwa/icona-32.png"
+AGESCI_THEME_FAVICON_16 = "timone/img/pwa/icona-16.png"
 AGESCI_THEME_AVVISO_BROWSER = True
 
 # --- Accesso (D-05) ---------------------------------------------------------------------

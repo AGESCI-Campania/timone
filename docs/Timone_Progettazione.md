@@ -258,6 +258,18 @@ nuova email vale solo dopo la conferma da un link. Non cambia l'email di accesso
 ### D-68 — Soci con due codici
 Timone **segnala** alla segreteria i possibili doppioni. Non li unisce: si correggono su BuonaStrada.
 
+### D-69 — Icona dell'app
+Approvata il 30/12/2026: ruota di timone bianca su viola `#462D7B`, con l'emblema ufficiale di AGESCI
+Campania al posto del mozzo. Sotto i 180 px l'emblema non si legge: resta la sola ruota con il mozzo
+dorato `#FFCC1E`, come nell'icona di Plancia.
+
+- Sorgenti e script in `docs/icona/`, immagini generate in `static/timone/img/pwa/`. Le icone si
+  rigenerano con lo script, non si ridisegnano. **L'emblema non si modifica.**
+- Manifest: `icona-192.png` e `icona-512.png` con `purpose: any`, le `icona-maskable-*` con `purpose:
+  maskable`. iPhone: `apple-touch-icon.png`. Icone PWA e favicon tramite `{% static %}`, con hash.
+- Dashboard di Sestante: `icona-sestante.png` all'URL **senza hash**, stabile tra le release.
+- Notifiche push su Android: `badge-notifiche-96.png` come `badge`.
+
 ### D-26 — Titolari del trattamento
 - Note spese, anticipi, IBAN, spostamenti, targhe, giustificativi, bilanci: **AGESCI Regione
   Campania**, C.F. 80094100635.
@@ -488,6 +500,11 @@ La chiave di organizzazione non si conserva.
 Adattatore proprio su `httpx`, non la libreria ufficiale: unico punto che conosce indirizzi e formati,
 rispetta `Retry-After` e i limiti, non scrive mai email o chiavi nei log.
 
+Limiti letti nella documentazione OneSignal il 21/11/2026, **da riverificare** (V-24): 10 etichette per
+utente; 1000 scritture di utenti al secondo per app; 1 lettura al secondo per app di utenti e messaggi;
+un solo export alla volta per account; nei filtri dei segmenti fino a 50 valori per elenco e 200 voci in
+tutto; nome del segmento fino a 128 caratteri; 3 Event Stream e 10.000 eventi.
+
 ### D-49 — Iscritti
 - **Capi**: sincronizzati dopo ogni import confermato.
 - **R/S**: caricati dalla segreteria con lo stesso formato dell'export dei capi; la colonna della
@@ -586,6 +603,8 @@ membri visibile solo ai gestori, **uscita spontanea permessa**.
   stesso Gmail: riprendere la gestione di Hirpinia.
 - Un gruppo sparito da Google non si ricrea da solo.
 - Indirizzi, token e risposte di Google mai in log, esiti ed errori: solo numeri.
+- Limiti letti il 23/11/2026, **da riverificare**: 2.400 richieste al minuto per progetto, 30 rimozioni
+  al secondo per dominio, 50.000 destinatari esterni al giorno per gruppo e 100.000 per tutti i gruppi.
 
 ---
 
@@ -659,7 +678,7 @@ Si preparano in Timone e si consegnano ad Andrea, senza modificare i repo:
 
 - `caddy/sites/timone.caddy` e riga del registro del frontend, con orario di backup;
 - blueprint `provider-timone.yaml` con `policy_engine_mode: all`, binding
-  `sestante-accesso-piattaforme`, icona PNG a URL stabile senza hash, account `svc-timone` per gli
+  `sestante-accesso-piattaforme`, icona `icona-sestante.png` a URL stabile senza hash (D-69), account `svc-timone` per gli
   inviti; riga del registro SSO. Callback verificata sulla libreria installata;
 - riga per `REGISTRO.md` delle linee guida.
 
@@ -716,7 +735,7 @@ Tutti i moduli vanno in produzione **insieme**, con l'ultima fase.
 
 | Fase | Contenuto |
 |---|---|
-| **F0** | Impianto: repo, modelli, impostazioni, `accounts.User`, tema, PWA di base, compose con scheduler, nginx, script, unit systemd, pagine d'errore, manutenzione, CI, `docs/installazione.md`, `CLAUDE.md` |
+| **F0** | Impianto: repo, modelli, impostazioni, `accounts.User`, tema, PWA di base con le icone (D-69), compose con scheduler, nginx, script, unit systemd, pagine d'errore, manutenzione, CI, `docs/installazione.md`, `CLAUDE.md` |
 | **F1** | Nucleo: struttura, alias, anagrafica, import, doppioni, incarichi, anno scout |
 | **F2** | Accessi: Sestante, ruoli, richieste, inviti, collegamento, deleghe, impersonificazione, email e push, email per gli avvisi |
 | **F3** | Bilancio eventi |
@@ -781,8 +800,8 @@ Una fase alla volta. Alla fine di ognuna si aggiornano la tabella nel `CLAUDE.md
 | V-31 | Casella della segreteria proprietaria dei gruppi | F9 | gruppi spenti |
 | V-32 | htmx, ed eventuale editor di testo, con la CSP senza `eval` | F0 | verificare sulla versione installata |
 | V-33 | Informativa e valutazione d'impatto (DPIA) scritte e approvate | F11 | niente produzione senza |
-| V-34 | Modelli vuoti (Allegato A, Rendiconto eventi 3.03) per riprodurre l'impaginazione | F3, F5 | chiederli ad Andrea; fuori dal repo se contengono dati |
 | V-35 | Ogni invito genera una notifica agli amministratori di Sestante: con molti capi può essere tanta | F2 | nessun invio di massa |
+| V-36 | IBAN della Regione su cui versare l'avanzo, da stampare sulla dichiarazione. Quello nel modello 3.03 potrebbe essere vecchio | F3 | campo nelle impostazioni, vuoto finché la segreteria non lo conferma |
 
 ---
 
@@ -803,8 +822,9 @@ anonimizzazione alla scadenza. I servizi esterni si simulano: mai chiamate reali
   segreteria e confrontata con le linee guida v1.1 il 30/12/2026.
 - Repo letti il 30/12/2026: linee guida `99f40a7`, frontend `28a24da`, Sestante `4fa46aa`, tema
   `1d6cc6c`, Tana `69879c2`, `segreteria-hirpinia` `bcd83fe`.
+- Modelli vuoti dell'Allegato A e del Rendiconto eventi 3.03: li ha Andrea e li consegna all'agente fuori
+  dal repo. Il Rendiconto contiene IBAN di comitati AGESCI: non va committato.
 - La numerazione di questo documento **sostituisce** quella delle bozze precedenti, dove alcuni codici
   indicavano altro. Da qui in avanti è stabile: i codici mancanti non si riusano.
 - Scelte superate: login locale dei capi, app in Vue, pacchetto condiviso subito, assegnazione dei
   ruoli globali da Timone, unione dei soci doppi, R/S nei gruppi Google.
-

@@ -8,7 +8,13 @@ from django.http import HttpRequest, HttpResponse
 from .errori import pagina_statica
 
 # Le pagine di accesso servono al superutente per entrare durante la manutenzione
-PERCORSI_LIBERI = ("/healthz/", "/static/", "/accesso-emergenza/", "/accounts/2fa/authenticate/")
+PERCORSI_LIBERI = (
+    "/healthz/",
+    "/static/",
+    "/favicon.ico",
+    "/accesso-emergenza/",
+    "/accounts/2fa/authenticate/",
+)
 
 
 class ManutenzioneMiddleware:

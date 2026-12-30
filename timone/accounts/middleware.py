@@ -20,6 +20,7 @@ VISTE_LIBERE = {
     "account_reauthenticate",
     "account_logout",
     "healthz",
+    "favicon",
     "manifest",
     "service_worker",
     "senza_rete",

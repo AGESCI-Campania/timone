@@ -19,6 +19,7 @@ admin.site.site_header = admin.site.site_title = "Timone"
 urlpatterns = [
     path("", views.home, name="home"),
     path("healthz/", views.healthz, name="healthz"),
+    path("favicon.ico", views.favicon, name="favicon"),
     path("manifest.webmanifest", views.manifest, name="manifest"),
     path("sw.js", views.service_worker, name="service_worker"),
     path("senza-rete/", views.senza_rete, name="senza_rete"),
