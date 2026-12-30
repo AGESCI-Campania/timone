@@ -1,0 +1,280 @@
+# Installazione di Timone sul server
+
+Guida per l'amministratore del server, pensata per chi **non conosce il progetto**. Va seguita
+dall'inizio alla fine alla prima installazione; i capitoli 10 e 11 servono anche dopo.
+
+> Stato: installazione, aggiornamento, backup e ripristino sono provati solo in locale, senza le unit
+> systemd e senza Caddy. **Vanno provati su un server prima della produzione.** Ogni modifica a script, variabili, servizi o passi manuali
+> aggiorna questa guida nello stesso commit.
+
+Regole del server: [`INTEGRAZIONE.md` del frontend](https://raw.githubusercontent.com/AGESCI-Campania/agesci-campania-web-frontend/main/docs/INTEGRAZIONE.md)
+e [`INTEGRAZIONE-SSO.md` di Sestante](https://raw.githubusercontent.com/AGESCI-Campania/sestante/main/docs/INTEGRAZIONE-SSO.md).
+
+## In breve
+
+| | |
+| --- | --- |
+| Repo sul server | `/opt/timone`, proprietario `agesci` (gruppo `docker`, senza sudo) |
+| Indirizzo | `https://timone.agescicampania.net` |
+| Ingresso | servizio `nginx` sulla rete `agesci-proxy`, alias `timone-nginx:80`; nessuna porta pubblicata |
+| Servizi | `web` (Django + gunicorn), `scheduler` (lavori in background), `nginx`, `db` (PostgreSQL 18) |
+| Variabili | `/opt/timone/.env` (da `.env.template`, `chmod 600`) |
+| Avvio al boot | unit `timone.service` dopo `agesci-campania-web-frontend.service` |
+| Backup | ogni notte alle 04:00 (`timone-backup.timer`) in `/opt/timone/backups` |
+| Versione | una release (tag `vX.Y.Z`), aggiornata solo con `scripts/aggiorna.sh` |
+
+## 1. Prerequisiti
+
+- Server Linux con systemd, Docker e Docker Compose v2 (`docker compose version`), `git`,
+  `openssl`.
+- `agesci-campania-web-frontend` già installato in `/opt/agesci-campania-web-frontend`: esistono la
+  rete `agesci-proxy` (`docker network inspect agesci-proxy`) e la unit
+  `agesci-campania-web-frontend.service`.
+- Utente `agesci` nel gruppo `docker`, senza sudo; un utente amministratore con sudo.
+- Accesso al DNS di `agescicampania.net`.
+
+## 2. DNS
+
+Creare il record di `timone.agescicampania.net` verso l'IP del server (A/AAAA, oppure CNAME verso
+il nome del server). Verifica, da un computer qualsiasi:
+
+```bash
+dig +short timone.agescicampania.net
+```
+
+Finché il DNS non punta al server Caddy non può ottenere il certificato.
+
+## 3. Cartella e codice
+
+Come **amministratore**:
+
+```bash
+sudo install -d -o agesci -g agesci /opt/timone
+```
+
+Come **`agesci`** (mai con sudo o da root dentro `/opt/timone`):
+
+```bash
+sudo -iu agesci
+git clone https://github.com/AGESCI-Campania/timone.git /opt/timone
+cd /opt/timone
+git checkout "$(git tag -l 'v[0-9]*' --sort=-v:refname | head -1)"   # ultima release
+```
+
+Se non esiste ancora nessuna release il comando `git checkout` non va eseguito: si resta su `main`,
+lo script avvisa e prosegue.
+
+## 4. Installazione
+
+```bash
+cd /opt/timone
+TIMONE_ADMIN_EMAIL=<email-del-superutente> scripts/installa.sh
+```
+
+Senza `TIMONE_ADMIN_EMAIL` lo script la chiede. Per un indirizzo diverso da
+`timone.agescicampania.net`, prima preparare `.env` (`cp .env.template .env && chmod 600 .env`) e
+correggere `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` e `BASE_URL`.
+
+Lo script:
+
+1. controlla i prerequisiti e la rete `agesci-proxy` (e che non lo si stia eseguendo da root);
+2. crea `.env` da `.env.template` se manca e **genera i segreti vuoti**: `DJANGO_SECRET_KEY`,
+   `POSTGRES_PASSWORD`, `TIMONE_CHIAVE_CIFRATURA`, `VAPID_PUBLIC_KEY` e `VAPID_PRIVATE_KEY`
+   (`chmod 600`). I valori già presenti non li tocca mai; se delle due chiavi VAPID ce n'è una sola
+   si ferma senza modificare nulla;
+3. avvisa se il repo non è su una release;
+4. costruisce le immagini `timone:locale` e `timone-nginx:locale` (una alla volta), avvia lo stack e
+   attende che tutti i servizi siano `healthy` (il primo avvio applica le migrazioni: qualche minuto);
+5. carica i dati iniziali (`manage.py dati_iniziali`, ripetibile);
+6. crea il **superutente di emergenza** (solo se non ne esiste uno) e ne mostra la password
+   **una sola volta**: annotarla subito in un luogo sicuro;
+7. installa le unit systemd (vedi § 5);
+8. stampa i passi manuali residui e le variabili ancora vuote.
+
+Lo script si può rilanciare: non rigenera segreti né superutenti già esistenti.
+
+> `TIMONE_CHIAVE_CIFRATURA` cifra gli IBAN: **se si perde, i dati cifrati non si leggono più**. È
+> in `.env` e quindi negli archivi di backup: tenerne al sicuro una copia fuori dal server.
+
+## 5. Avvio al boot e backup (amministratore)
+
+`agesci` non è sudoer: lo script non può installare le unit e stampa i comandi da far eseguire a un
+amministratore, del tipo:
+
+```bash
+sudo bash -c 'cd /opt/timone && source scripts/_comune.sh && installa_servizio_systemd timone agesci-campania-web-frontend.service'
+sudo bash -c 'cd /opt/timone && source scripts/_comune.sh && source scripts/_timone.sh && installa_backup_systemd'
+```
+
+Usare di preferenza i comandi **stampati dallo script**. Verifica:
+
+```bash
+systemctl status timone timone-backup.timer
+systemctl list-dependencies --after timone
+```
+
+## 6. Caddy (repo del frontend)
+
+Nel repo `agesci-campania-web-frontend` aggiungere `caddy/sites/timone.caddy`:
+
+```caddy
+# Timone — piattaforma amministrativa di AGESCI Regione Campania
+# Repo: https://github.com/AGESCI-Campania/timone
+timone.agescicampania.net {
+	import comune
+	reverse_proxy timone-nginx:80
+}
+```
+
+e la riga del registro progetti in `docs/INTEGRAZIONE.md`:
+
+```
+| Timone | `timone.agescicampania.net` | `timone-nginx:80` | — | 04:00 |
+```
+
+Poi commit, push e, sul server, `/opt/agesci-campania-web-frontend/scripts/aggiorna.sh`. Verifica:
+
+```bash
+curl -I https://timone.agescicampania.net/healthz/   # 200
+curl -I http://timone.agescicampania.net/            # redirect a https
+```
+
+## 7. SSO Sestante ed email
+
+Si possono compilare anche dopo: senza, Timone parte lo stesso.
+
+- **SSO**: serve il provider di Timone su Sestante (issuer
+  `https://auth.agescicampania.net/application/o/timone/`). Client ID e secret vanno in `.env`
+  come `SOCIAL_SESTANTE_CLIENT_ID` e `SOCIAL_SESTANTE_CLIENT_SECRET`; finché sono vuoti il
+  pulsante «Accedi con SSO AGESCI Campania» è nascosto. `SESTANTE_INVITI_TOKEN` (token dell'account
+  `svc-timone-inviti`) serve solo per gli inviti: vuoto = nessun invito.
+- **Email**: casella mittente e server SMTP sono **ancora da decidere**. Vanno in `.env`
+  `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`,
+  `DEFAULT_FROM_EMAIL`, `SERVER_EMAIL` e `ADMIN_EMAILS` (notifiche degli errori). Con un relay che
+  controlla il nome del client impostare anche `EMAIL_EHLO` con il nome del server. Prova di invio:
+
+```bash
+docker compose exec web uv run python manage.py sendtestemail <indirizzo>
+```
+
+Dopo ogni modifica a `.env`: `docker compose up -d`. Un valore che contiene `$` va scritto tra apici
+singoli, altrimenti arriva troncato.
+
+## 8. Primo accesso
+
+`https://timone.agescicampania.net/accesso-emergenza/` con il superutente di emergenza. La pagina
+non è collegata da nessuna parte; al primo accesso va configurato il TOTP, obbligatorio. Serve
+quando Sestante non risponde: tutti gli altri utenti entrano con Sestante.
+
+## 9. Verifiche finali
+
+- [ ] `https://timone.agescicampania.net` risponde con certificato valido; HTTP reindirizza a HTTPS
+- [ ] `docker compose ps`: tutti i servizi `healthy`
+- [ ] accesso di emergenza con TOTP
+- [ ] `systemctl list-timers timone-backup.timer` mostra la prossima esecuzione
+- [ ] un backup fatto a mano (`scripts/backup.sh`) e **un ripristino provato** (§ 11)
+
+## 10. Aggiornare a una nuova release
+
+```bash
+sudo -iu agesci
+cd /opt/timone && scripts/aggiorna.sh            # ultima release
+cd /opt/timone && scripts/aggiorna.sh v0.2.0     # una release precisa
+```
+
+Rifiuta di partire con modifiche locali, mostra le novità del `CHANGELOG.md`, si ferma se la release
+chiede variabili nuove in `.env` (aggiungerle seguendo i commenti di `.env.template`), mette Timone
+in manutenzione, fa il backup del database in `backups/timone-db-*.sql.gz` (ultimi 10), costruisce le
+immagini tenendo quelle in uso come "precedenti", riavvia e attende `healthy`, poi lancia
+`manage.py dati_iniziali` e toglie la manutenzione. Con `--si` non chiede conferme, e passa solo a
+versioni successive.
+
+- Se la versione nuova non risponde **torna da sola** alla precedente.
+- Se nel frattempo il database era già stato migrato **resta in manutenzione** e indica il backup da
+  ripristinare (vedi sotto).
+
+Tornare a mano a una versione precedente non annulla le migrazioni già applicate: se la versione
+nuova ha cambiato il database va ripristinato anche il backup fatto prima dell'aggiornamento.
+
+### Aggiornamento non riuscito con il database cambiato
+
+`aggiorna.sh` ha già rimesso il codice e le immagini della versione precedente, fermato `web` e
+`scheduler` e lasciato acceso `nginx`, che mostra la pagina di manutenzione. Si ripristina il backup
+del database indicato nel messaggio e si riparte:
+
+```bash
+sudo -iu agesci
+cd /opt/timone
+docker compose exec -T db sh -c 'dropdb -U "$POSTGRES_USER" "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" "$POSTGRES_DB"'
+gunzip -c backups/<file indicato> | docker compose exec -T db sh -c 'psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" "$POSTGRES_DB"'
+docker compose up -d --wait
+docker compose exec web uv run python manage.py manutenzione disattiva
+```
+
+Poi segnalare il problema della release a chi la sviluppa, con l'output dell'aggiornamento.
+
+## 11. Backup e ripristino
+
+Ogni notte alle 04:00 (con un ritardo casuale fino a 5 minuti) viene creato
+`backups/timone-AAAAMMGG-HHMMSS.tar.gz` con:
+
+| File | Contenuto |
+| --- | --- |
+| `database.sql` | dump del database |
+| `env` | copia di `.env` |
+| `versione` | versione di Timone che ha fatto il backup |
+| `privati.tar` | file privati |
+
+A mano: `scripts/backup.sh` (deve essere acceso il servizio `db`; `web` può essere fermo). Cartella e giorni di
+conservazione si cambiano in `.env` con `BACKUP_DIR` e `BACKUP_GIORNI` (senza: `backups/` e 14
+giorni).
+
+> **L'archivio va protetto come un segreto**: contiene dati personali, le password dei servizi e la
+> chiave che cifra gli IBAN. Lo leggono solo `agesci` e il suo gruppo (`-rw-r-----`). La copia fuori
+> dal server è a cura dell'amministratore: solo verso destinazioni protette.
+
+### Ripristino sullo stesso server
+
+```bash
+sudo -iu agesci
+cd /opt/timone
+R="$(mktemp -d)"                                  # contiene segreti: va cancellata alla fine
+tar -xzf backups/<archivio> -C "$R"
+cat "$R/versione"                                 # serve la stessa versione, o una successiva
+docker compose stop web scheduler nginx
+docker compose exec -T db sh -c 'dropdb -U "$POSTGRES_USER" "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" "$POSTGRES_DB"'
+docker compose exec -T db sh -c 'psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" "$POSTGRES_DB"' < "$R/database.sql"
+docker compose up -d --wait web
+docker compose exec -T web tar -C /app -xf - < "$R/privati.tar"
+docker compose up -d --wait
+rm -rf "$R"
+```
+
+`.env` resta quello del server. Se è andato perso o è cambiato, rimettere quello del backup
+(`cp "$R/env" .env && chmod 600 .env`, prima di `docker compose up`): senza la stessa
+`TIMONE_CHIAVE_CIFRATURA` gli IBAN non si leggono.
+
+### Ripristino su un server nuovo
+
+1. Prerequisiti, DNS e codice (§ 1–3), con la versione indicata in `versione` o una successiva.
+2. **Prima di installare**, copiare `env` dell'archivio in `/opt/timone/.env` (`chmod 600`): così il
+   database nasce con la stessa password e la chiave di cifratura è quella dei dati.
+3. `scripts/installa.sh`. Se chiede l'email del superutente, indicarne una qualsiasi: il ripristino
+   del database sostituisce gli utenti con quelli del backup, e con loro la password appena mostrata.
+4. Ripristino come sopra.
+
+Il backup del database fatto da `aggiorna.sh` (`backups/timone-db-*.sql.gz`) contiene solo il
+database: si usa come nella sezione «Aggiornamento non riuscito con il database cambiato».
+
+## 12. Manutenzione manuale e diagnostica
+
+```bash
+cd /opt/timone
+docker compose exec web uv run python manage.py manutenzione attiva --messaggio "Lavori in corso"
+docker compose exec web uv run python manage.py manutenzione disattiva
+docker compose stop                             # ferma tutto; al boot successivo la unit lo riavvia
+docker compose ps                               # stato e salute dei servizi
+docker compose logs --tail 100 web scheduler    # gunicorn e lavori in background
+ls logs/                                        # log Django
+systemctl status timone timone-backup.timer
+```

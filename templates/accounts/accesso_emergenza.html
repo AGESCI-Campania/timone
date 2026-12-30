@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block page_title %}Accesso di emergenza{% endblock %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-12 md:col-6">
+      <h1>Accesso di emergenza</h1>
+      <p>Pagina riservata all'amministrazione tecnica.</p>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        {% if redirect_field_value %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">{% endif %}
+        <button type="submit" class="btn-solid theme-primary">Accedi</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}
