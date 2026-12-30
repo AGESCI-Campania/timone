@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Giustificativo</title>{% include "note_spese/_pdf_stile.html" %}</head><body>
+<p><strong>{{ nota }} · Giustificativo {{ numero }}</strong><br>Spese numero: {{ righe|join:", " }}</p>
+{% if illeggibile %}<p>Il file non è leggibile: chiedere una copia alla segreteria.</p>
+{% elif immagine %}<img src="data:image/jpeg;base64,{{ immagine }}" alt="">
+{% else %}<p>Il documento è nelle pagine che seguono.</p>{% endif %}
+</body></html>

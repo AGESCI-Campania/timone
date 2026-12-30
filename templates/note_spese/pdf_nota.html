@@ -1,0 +1,34 @@
+{% load timone %}<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>{{ nota }}</title>{% include "note_spese/_pdf_stile.html" %}</head><body>
+<p class="s">{{ ente.nome }} · C.F. {{ ente.codice_fiscale }} · {{ ente.indirizzo }}</p>
+<h1>{% if nota.numero %}Nota spese {{ nota.numero }}{% else %}Nota spese in bozza{% endif %}</h1>
+<table class="dati">
+  <tr><th>Beneficiario</th><td>{{ nota.beneficiario }}</td></tr>
+  {% if nota.gruppo %}<tr><th>Gruppo</th><td>{{ nota.gruppo }}</td></tr>{% endif %}
+  <tr><th>Evento</th><td>{{ nota.evento }}{% if nota.evento.dal %}, {{ nota.evento.dal|date:"d/m/Y" }}{% if nota.evento.al and nota.evento.al != nota.evento.dal %} – {{ nota.evento.al|date:"d/m/Y" }}{% endif %}{% endif %}{% if nota.evento.localita %}, {{ nota.evento.localita }}{% endif %}</td></tr>
+  <tr><th>Incarico</th><td>{{ nota.incarico }}</td></tr>
+  {% if nota.centro %}<tr><th>Centro di costo</th><td>{{ nota.centro }}</td></tr>{% endif %}
+  <tr><th>Stato</th><td>{{ nota.get_stato_display }}</td></tr>
+  {% if nota.iban_cifrato %}<tr><th>IBAN</th><td>{{ nota.iban_mascherato }}, intestato a {{ nota.intestatario }}</td></tr>{% endif %}
+</table>
+<h2>Spese</h2>
+<table>
+  <thead><tr><th>N.</th><th>Data</th><th>Spesa</th><th class="n">Importo</th></tr></thead>
+  <tbody>{% for r in righe %}<tr>
+    <td>{{ forloop.counter }}</td><td>{{ r.data|date:"d/m/Y" }}</td>
+    <td>{{ r.categoria }}{% if r.partenza %}: {{ r.partenza }} – {{ r.arrivo }}{% elif r.tratta %}: {{ r.tratta }}{% endif %}{% if r.descrizione %}<br>{{ r.descrizione }}{% endif %}
+      {% if r.categoria.in_auto %}<br><span class="s">Targa {{ r.targa }}{% if r.km is not None %} · {{ r.km|floatformat:1 }} km{% if r.distanza_corretta_km is not None %} (corretti){% endif %}{% endif %}{% if r.centesimi_km %} × {{ r.centesimi_km|euro }}{% endif %}{% if r.passeggeri.all %} · passeggeri: {% for p in r.passeggeri.all %}{{ p.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</span>{% endif %}
+      {% if r.corretta %}<br><span class="s">Importo chiesto: {{ r.importo_originale|euro }}</span>{% endif %}</td>
+    <td class="n">{% if r.importo is None %}da calcolare{% else %}{{ r.importo|euro }}{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table>
+<h2>Totali</h2>
+<table>
+  {% for voce, importo in totali %}<tr><td>{{ voce }}</td><td class="n">{{ importo|euro }}</td></tr>{% endfor %}
+  <tr><td><strong>Totale da rimborsare</strong></td><td class="n"><strong>{{ nota.totale|euro }}</strong></td></tr>
+</table>
+{% if nota.numero %}<h2>Dichiarazione e passaggi</h2>
+<p>«{{ ente.dichiarazione }}»: dichiarato all'invio, il {{ nota.inviata_il|date:"d/m/Y" }}.</p>
+{% for f in firme %}<p>Autorizzata da {{ f.nome }} il {{ f.quando|date:"d/m/Y" }}.</p>{% endfor %}
+{% if nota.pagata_il %}<p>Pagata il {{ nota.pagata_il|date:"d/m/Y" }}, riferimento {{ nota.riferimento_pagamento }}.</p>{% endif %}{% endif %}
+</body></html>

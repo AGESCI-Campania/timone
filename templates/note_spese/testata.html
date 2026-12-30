@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block page_title %}{{ titolo }}{% endblock %}
+{% block content %}
+  <h1>{{ titolo }}</h1>
+  <p class="fg-2">Una nota raccoglie le spese di una sola occasione: per un altro evento o un'altra riunione serve un'altra nota.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for campo in campi %}
+      {% include "note_spese/_ricerca.html" %}
+      {% if campo.nome == "persona" %}<p><a href="{% url 'note_spese:nuovo_esterno' %}">Non è nell'elenco: registra una persona non socia</a></p>{% endif %}
+      {% if campo.nome == "evento" %}<p><a href="{% url 'note_spese:nuovo_evento' %}?{{ ritorno }}">L'evento non c'è: crealo</a></p>{% endif %}
+    {% endfor %}
+    {{ form.incarico.as_field_group }}
+    {{ form.centro.as_field_group }}
+    <button type="submit" class="btn-solid theme-primary mt-5">{% if nota %}Salva{% else %}Crea la nota{% endif %}</button>
+  </form>
+{% endblock %}

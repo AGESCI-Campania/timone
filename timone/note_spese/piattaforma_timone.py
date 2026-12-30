@@ -1,0 +1,205 @@
+"""Collega il modulo a Timone: l'unico file che importa le altre app (D-03)."""
+
+from collections.abc import Iterable
+from typing import Any
+from urllib.parse import quote
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.http import FileResponse, HttpResponse, HttpResponseBase
+from django.utils import timezone
+from django.utils.http import content_disposition_header
+
+from timone.accounts import permessi
+from timone.accounts.models import Ruolo, User
+from timone.anagrafica.models import BeneficiarioEsterno, Capo, Incarico, TipoIncarico
+from timone.centri.budget import situazione
+from timone.centri.models import CentroDiCosto
+from timone.core.notifiche import Avviso, avvisa
+from timone.core.storico import registra
+from timone.eventi.models import Evento
+
+from .interfacce import Collegio, Ente, Persona, Titolare
+
+LIMITE = 15
+
+
+def _gruppo(capo: Capo) -> str:
+    censimento = capo.censimento
+    return censimento.gruppo.nome if censimento else ""
+
+
+def _persona(capo: Capo) -> Persona:
+    return Persona(f"capo-{capo.pk}", str(capo), _gruppo(capo))
+
+
+class PiattaformaTimone:
+    ente = Ente(
+        nome="AGESCI Regione Campania",
+        codice_fiscale="80094100635",
+        indirizzo="Via Strettola S. Anna alle Paludi 140, 80142 Napoli",
+        dichiarazione="Le spese sostenute sono nell'esclusivo interesse dell'AGESCI",
+    )
+
+    # --- Permessi -----------------------------------------------------------------------
+
+    def e_segreteria(self, utente: Any) -> bool:
+        return permessi.e_segreteria(utente)
+
+    def e_amministratore(self, utente: Any) -> bool:
+        return permessi.e_amministratore(utente)
+
+    def e_organizzazione(self, utente: Any) -> bool:
+        return permessi.e_iro(utente)
+
+    def capo_id(self, utente: Any) -> int | None:
+        return utente.capo_id if permessi.e_capo(utente) else None
+
+    def centri_incaricato(self, utente: Any) -> frozenset[int]:
+        return permessi.centri_incaricato(utente)
+
+    # --- Autorizzazione (D-19) ----------------------------------------------------------
+
+    def _titolari(self, codice: str) -> tuple[Titolare, ...]:
+        incarichi = (
+            Incarico.objects.attivi(timezone.localdate())
+            .filter(tipo__codice=codice)
+            .select_related("capo")
+            .order_by("capo__sesso", "pk")
+        )
+        return tuple({i.capo_id: Titolare(i.capo_id, str(i.capo)) for i in incarichi}.values())
+
+    def collegio(self) -> Collegio:
+        """Incaricati all'Organizzazione; se entrambi i posti sono vacanti, Responsabili regionali."""
+        titolari = self._titolari(TipoIncarico.IRO)
+        if titolari:
+            return Collegio("IRO", "Incaricati regionali all'Organizzazione", titolari)
+        return Collegio("RR", "Responsabili regionali", self._titolari(TipoIncarico.RR))
+
+    def _deleganti(self, utente: Any, organo: str) -> set[int]:
+        oggi = timezone.localdate()
+        deleghe = utente.ruoli.attivi(oggi).filter(tipo=organo, origine=Ruolo.Origine.DELEGA)
+        return set(
+            Ruolo.objects.attivi(oggi)
+            .filter(deleghe__in=deleghe, tipo=organo, utente__capo__isnull=False)
+            .values_list("utente__capo_id", flat=True)
+        )
+
+    def titolare_per(self, utente: Any, collegio: Collegio) -> Titolare | None:
+        capo = self.capo_id(utente)
+        for titolare in collegio.titolari:
+            if titolare.capo_id == capo:
+                return titolare
+        if not getattr(utente, "is_authenticated", False) or not utente.is_active:
+            return None
+        deleganti = self._deleganti(utente, collegio.organo)
+        return next((t for t in collegio.titolari if t.capo_id in deleganti), None)
+
+    # --- Persone ------------------------------------------------------------------------
+
+    def persona(self, chiave: str) -> Persona | None:
+        tipo, _, pk = chiave.partition("-")
+        if not pk.isdecimal() or len(pk) > 18:
+            return None
+        if tipo == "capo":
+            capo = Capo.objects.filter(pk=pk, anonimizzato_il=None).first()
+            return _persona(capo) if capo else None
+        if tipo == "esterno":
+            esterno = BeneficiarioEsterno.objects.filter(pk=pk, anonimizzato_il=None).first()
+            return Persona(f"esterno-{esterno.pk}", str(esterno), "non socio") if esterno else None
+        return None
+
+    def cerca_capi(self, testo: str) -> list[Persona]:
+        trovati = Capo.objects.attivi().cerca(testo)
+        return [_persona(c) for c in trovati[:LIMITE]]
+
+    def cerca_beneficiari(self, testo: str) -> list[Persona]:
+        esterni = BeneficiarioEsterno.objects.filter(attivo=True, anonimizzato_il=None)
+        for parola in testo.split():
+            esterni = esterni.filter(cognome__icontains=parola) | esterni.filter(
+                nome__icontains=parola
+            )
+        return self.cerca_capi(testo) + [
+            Persona(f"esterno-{e.pk}", str(e), "non socio") for e in esterni[:LIMITE]
+        ]
+
+    def crea_esterno(self, dati: dict[str, str], utente: Any) -> Persona:
+        esterno = BeneficiarioEsterno(**dati)
+        esterno.full_clean()
+        esterno.save()
+        registra("esterno.creato", esterno, utente=utente, descrizione="Beneficiario registrato")
+        return Persona(f"esterno-{esterno.pk}", str(esterno), "non socio")
+
+    def gruppo(self, capo_id: int) -> str:
+        return _gruppo(Capo.objects.get(pk=capo_id))
+
+    def incarichi(self, capo_id: int) -> list[str]:
+        attivi = Incarico.objects.attivi(timezone.localdate()).filter(capo=capo_id)
+        return list(dict.fromkeys(attivi.values_list("tipo__nome", flat=True)))
+
+    # --- Eventi e centri ----------------------------------------------------------------
+
+    def eventi(self) -> Any:
+        return Evento.objects.filter(unito_a=None)
+
+    def crea_evento(self, dati: dict[str, Any], utente: Any) -> Evento:
+        """Un evento della segreteria nasce già convalidato."""
+        evento = Evento(**dati, convalidato=self.e_segreteria(utente), creato_da=utente)
+        evento.full_clean()
+        evento.save()
+        registra("evento.creato", evento, utente=utente, descrizione="Creato dalle note spese")
+        return evento
+
+    def eventi_da_convalidare(self) -> Any:
+        return self.eventi().filter(convalidato=False).select_related("creato_da__capo", "centro")
+
+    def convalida_evento(self, evento: Evento, utente: Any) -> None:
+        evento.convalidato = True
+        evento.save(update_fields=["convalidato"])
+        registra("evento.convalidato", evento, utente=utente, descrizione="Evento convalidato")
+
+    def segna_unito(self, evento: Evento, destinazione: Evento, utente: Any) -> None:
+        # Un evento convalidato può avere bilanci e capicampo: si uniscono solo quelli dei capi
+        if evento.convalidato or destinazione.unito_a_id or evento.pk == destinazione.pk:
+            raise ValidationError("Questi due eventi non si possono unire.")
+        evento.unito_a = destinazione
+        evento.save(update_fields=["unito_a"])
+        evento.uniti.update(unito_a=destinazione)
+        registra(
+            "evento.unito",
+            evento,
+            utente=utente,
+            descrizione=f"Unito a «{destinazione}»",
+            destinazione=destinazione.pk,
+        )
+
+    def centri(self) -> Any:
+        return CentroDiCosto.objects.filter(attivo=True)
+
+    def conto_centro(self, centro_id: int, anno: int) -> Any:
+        return situazione(centro_id, anno)
+
+    # --- Avvisi e file ------------------------------------------------------------------
+
+    def avvisa(
+        self, utenti: Iterable[Any], titolo: str, testo: str, url: str, modello: str
+    ) -> None:
+        avvisa(utenti, Avviso(titolo, testo, url, modello))
+
+    def utente_del_capo(self, capo_id: int) -> Any:
+        return User.objects.filter(capo=capo_id).first()
+
+    def utenti_collegio(self, collegio: Collegio) -> list[Any]:
+        return list(User.objects.filter(capo__in=[t.capo_id for t in collegio.titolari]))
+
+    def servi_file(self, file: Any, nome: str, tipo: str) -> HttpResponseBase:
+        """In produzione il file lo manda l'nginx interno (A-06), altrimenti Django."""
+        risposta: HttpResponseBase
+        if settings.DIETRO_PROXY:
+            risposta = HttpResponse(content_type=tipo)
+            risposta["X-Accel-Redirect"] = "/protetti/" + quote(file.name)
+        else:
+            risposta = FileResponse(file.open("rb"), content_type=tipo)
+        risposta["Content-Disposition"] = content_disposition_header(False, nome) or "inline"
+        risposta["Cache-Control"] = "private, no-store"
+        return risposta
