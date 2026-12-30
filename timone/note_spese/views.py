@@ -183,7 +183,7 @@ def elenco(request: HttpRequest) -> HttpResponse:
             "centro": centro,
             "stati": Stato.choices,
             "anni": [(str(a), etichetta(a)) for a in range(anno_scout(), anno_scout() - 4, -1)],
-            "breadcrumb_items": _percorso(("Elenco", "")),
+            "percorso": _percorso(("Elenco", "")),
         },
     )
 
@@ -209,7 +209,7 @@ def lavoro(request: HttpRequest) -> HttpResponse:
     return render(
         request,
         "note_spese/lavoro.html",
-        {"sezioni": sezioni, "breadcrumb_items": _percorso(("Da lavorare", ""))},
+        {"sezioni": sezioni, "percorso": _percorso(("Da lavorare", ""))},
     )
 
 
@@ -285,7 +285,7 @@ def _pagina_testata(
             "nota": nota,
             "per_altri": per_altri,
             "ritorno": f"nota={nota.pk}" if nota else ("altri=1" if per_altri else ""),
-            "breadcrumb_items": _percorso_nota(nota, titolo) if nota else _percorso((titolo, "")),
+            "percorso": _percorso_nota(nota, titolo) if nota else _percorso((titolo, "")),
         },
     )
 
@@ -448,7 +448,7 @@ def dettaglio(request: HttpRequest, pk: int) -> HttpResponse:
             else None,
             "anno": anno,
             "storico": storico.di(nota),
-            "breadcrumb_items": _percorso((str(nota), "")),
+            "percorso": _percorso((str(nota), "")),
         },
     )
 
@@ -486,7 +486,7 @@ def azione(request: HttpRequest, pk: int, nome: str) -> HttpResponse:
             "segnalazioni": segnalazioni(nota)
             if nome in ("pagamento", "approva", "autorizza")
             else [],
-            "breadcrumb_items": _percorso_nota(nota, scelta.etichetta),
+            "percorso": _percorso_nota(nota, scelta.etichetta),
         },
     )
 
@@ -523,9 +523,7 @@ def iban_nota(request: HttpRequest, pk: int) -> HttpResponse:
         else:
             messages.success(request, "IBAN salvato.")
             return redirect("note_spese:dettaglio", pk)
-    return _modulo(
-        request, "IBAN per il rimborso", form, breadcrumb_items=_percorso_nota(nota, "IBAN")
-    )
+    return _modulo(request, "IBAN per il rimborso", form, percorso=_percorso_nota(nota, "IBAN"))
 
 
 @sensitive_post_parameters("iban")
@@ -554,7 +552,7 @@ def profilo(request: HttpRequest) -> HttpResponse:
         "Il mio IBAN",
         form,
         spiegazione="Lo vedi solo tu e la segreteria. Cambiarlo qui non modifica le note già create.",
-        breadcrumb_items=_percorso(("Il mio IBAN", "")),
+        percorso=_percorso(("Il mio IBAN", "")),
     )
 
 
@@ -589,7 +587,7 @@ def scegli_categoria(request: HttpRequest, pk: int) -> HttpResponse:
     return render(
         request,
         "note_spese/categorie.html",
-        {"nota": nota, "gruppi": gruppi, "breadcrumb_items": _percorso_nota(nota, "Nuova spesa")},
+        {"nota": nota, "gruppi": gruppi, "percorso": _percorso_nota(nota, "Nuova spesa")},
     )
 
 
@@ -625,7 +623,7 @@ def riga(
             if voce.richiede_giustificativo and not salvata.allegati.exists():
                 return redirect(f"{reverse('note_spese:carica', args=[pk])}?riga={salvata.pk}")
             return redirect("note_spese:dettaglio", pk)
-    return _modulo(request, voce.nome, form, breadcrumb_items=_percorso_nota(nota, voce.nome))
+    return _modulo(request, voce.nome, form, percorso=_percorso_nota(nota, voce.nome))
 
 
 def _riga_auto(
@@ -699,7 +697,7 @@ def _riga_auto(
             "andata_ritorno": categoria.calcolo == CategoriaSpesa.Calcolo.ANDATA_RITORNO,
             "form": form,
             "campi": campi,
-            "breadcrumb_items": _percorso_nota(nota, categoria.nome),
+            "percorso": _percorso_nota(nota, categoria.nome),
         },
     )
 
@@ -722,7 +720,7 @@ def ritorno(request: HttpRequest, pk: int, riga_pk: int) -> HttpResponse:
         form,
         spiegazione=f"Da {andata.arrivo} a {andata.partenza}, con la stessa auto e gli stessi "
         "passeggeri. Se qualcosa cambia, dopo puoi modificarlo.",
-        breadcrumb_items=_percorso_nota(nota, "Ritorno"),
+        percorso=_percorso_nota(nota, "Ritorno"),
     )
 
 
@@ -767,7 +765,7 @@ def correggi(request: HttpRequest, pk: int, riga_pk: int) -> HttpResponse:
         "Correggi i chilometri" if chilometri else "Correggi l'importo",
         form,
         spiegazione=f"{voce}. L'importo chiesto dal capo resta visibile.",
-        breadcrumb_items=_percorso_nota(nota, "Correzione"),
+        percorso=_percorso_nota(nota, "Correzione"),
     )
 
 
@@ -806,7 +804,7 @@ def carica(request: HttpRequest, pk: int) -> HttpResponse:
         form,
         spiegazione=f"Le fatture vanno intestate a: {piattaforma().ente.intestazione_fatture}.",
         con_file=True,
-        breadcrumb_items=_percorso_nota(nota, "Giustificativo"),
+        percorso=_percorso_nota(nota, "Giustificativo"),
     )
 
 
@@ -854,7 +852,7 @@ def chiusura(request: HttpRequest) -> HttpResponse:
                 (a, transizioni.bozze_che_decadono(a)) for a in transizioni.anni_da_chiudere()
             ],
             "corrente": anno_scout(),
-            "breadcrumb_items": _percorso(("Chiusura dell'anno", "")),
+            "percorso": _percorso(("Chiusura dell'anno", "")),
         },
     )
 
@@ -878,7 +876,7 @@ def impostazioni(request: HttpRequest) -> HttpResponse:
             "amministratore": amministratore,
             "categorie": CategoriaSpesa.objects.select_related("padre") if amministratore else [],
             "tariffe": TariffaChilometrica.objects.all(),
-            "breadcrumb_items": _percorso(("Impostazioni", "")),
+            "percorso": _percorso(("Impostazioni", "")),
         },
     )
 
@@ -902,9 +900,7 @@ def _modifica_modello(
         request,
         titolo,
         form,
-        breadcrumb_items=_percorso(
-            ("Impostazioni", reverse("note_spese:impostazioni")), (titolo, "")
-        ),
+        percorso=_percorso(("Impostazioni", reverse("note_spese:impostazioni")), (titolo, "")),
     )
 
 

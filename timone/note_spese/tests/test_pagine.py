@@ -206,3 +206,8 @@ def test_niente_codice_inline_ne_sigle(crea_nota, capo, segreteria, entra, porta
         corpo = testo[testo.index("<h1") :]
         for vietato in ("style=", "onclick=", "<style", " IRO", " RR", "CDC", "{#", "D-1"):
             assert vietato not in corpo, (indirizzo, vietato)
+
+
+def test_con_il_percorso_di_navigazione_resta_esci(segreteria, entra):
+    pagina = entra(segreteria).get(url("lavoro")).content.decode()
+    assert "breadcrumb" in pagina and reverse("account_logout") in pagina

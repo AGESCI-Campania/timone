@@ -17,7 +17,8 @@
     {% if evento.centro %}· centro di costo: {{ evento.centro }}{% endif %}
     {% if evento.codice_buonacaccia %}· <a href="{{ evento.link_buonacaccia }}" target="_blank" rel="noopener">Pagina su BuonaCaccia</a>{% endif %}
   </p>
-  <div class="mb-7">{% ag_stepper steps=passi current=passo %}</div>
+  <div class="mb-7 d-none md:d-block">{% ag_stepper steps=passi current=passo %}</div>
+  <div class="mb-7 md:d-none">{% ag_stepper steps=passi current=passo vertical=True %}</div>
 
   <div class="row g-5 mb-7">
     {% for scheda in schede %}

@@ -187,3 +187,10 @@ def test_pubblico_di_una_lista_non_lo_cambia_la_redazione(lista, tutti, crea_ute
         {"nome": "Cambiato", "destinatari": "CAPI", "form-TOTAL_FORMS": 0, "form-INITIAL_FORMS": 0},
     )
     assert Pubblico.objects.get().nome == "Capi censiti"
+
+
+@pytest.mark.parametrize("nome", ["nuova", "collega", "temporanea"])
+def test_la_scelta_con_ricerca_ha_un_segnaposto(nome, segretaria, entra):
+    """Senza, il componente del tema va in errore nel browser e non si apre."""
+    pagina = entra(segretaria).get(reverse(f"gruppi_google:{nome}")).content.decode()
+    assert "data-bs-placeholder=" in pagina and 'data-bs-placeholder=""' not in pagina

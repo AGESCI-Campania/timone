@@ -85,7 +85,7 @@ def dettaglio(request: HttpRequest, pk: int) -> HttpResponse:
             "gestisce": services.gestisce(request.user),
             "segreteria": e_segreteria(request.user),
             "storico": storico.di(centro)[:20] if services.gestisce(request.user) else [],
-            "breadcrumb_items": _percorso((centro.nome, "")),
+            "percorso": _percorso((centro.nome, "")),
         },
     )
 
@@ -102,7 +102,7 @@ def modifica(request: HttpRequest, pk: int | None = None) -> HttpResponse:
     return render(
         request,
         "centri/modulo.html",
-        {"form": form, "titolo": titolo, "breadcrumb_items": _percorso((titolo, ""))},
+        {"form": form, "titolo": titolo, "percorso": _percorso((titolo, ""))},
     )
 
 
@@ -134,7 +134,7 @@ def budget(request: HttpRequest, pk: int) -> HttpResponse:
         {
             "form": form,
             "titolo": f"Budget {etichetta(anno)} di {centro}",
-            "breadcrumb_items": _percorso(
+            "percorso": _percorso(
                 (centro.nome, reverse("centri:dettaglio", args=[pk])), ("Budget", "")
             ),
         },
@@ -165,7 +165,7 @@ def incaricati(request: HttpRequest, pk: int) -> HttpResponse:
             "centro": centro,
             "form": form,
             "trovati": trovati,
-            "breadcrumb_items": _percorso(
+            "percorso": _percorso(
                 (centro.nome, reverse("centri:dettaglio", args=[pk])), ("Aggiungi incaricato", "")
             ),
         },
@@ -215,7 +215,7 @@ def importa(request: HttpRequest) -> HttpResponse:
     form = ImportForm(request.POST or None, request.FILES or None)
     contesto: dict[str, Any] = {
         "form": form,
-        "breadcrumb_items": _percorso(("Importa da file", "")),
+        "percorso": _percorso(("Importa da file", "")),
     }
     if request.method == "POST" and form.is_valid():
         anno = form.cleaned_data["anno"]
