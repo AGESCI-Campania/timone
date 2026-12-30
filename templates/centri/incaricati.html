@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block page_title %}Aggiungi incaricato{% endblock %}
+{% block content %}
+  <h1>Aggiungi un incaricato a {{ centro }}</h1>
+  <p>Vedrà le note spese e il budget di questo centro, senza IBAN. Se non ha un account viene preparato con l'email dell'anagrafica.</p>
+  <form method="get">
+    {{ form.as_p }}
+    <button type="submit" class="btn-solid theme-primary">Cerca</button>
+  </form>
+  {% if form.is_bound %}
+    <ul class="list-unstyled mt-7">
+      {% for capo in trovati %}
+        <li class="mb-3">
+          <form method="post" class="d-flex flex-wrap align-items-center gap-3">
+            {% csrf_token %}<input type="hidden" name="capo" value="{{ capo.pk }}">
+            <span>{{ capo }} · {{ capo.codice_socio }}</span>
+            <button class="btn-outline theme-primary btn-sm">Aggiungi</button>
+          </form>
+        </li>
+      {% empty %}<li>Nessun capo trovato.</li>{% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}

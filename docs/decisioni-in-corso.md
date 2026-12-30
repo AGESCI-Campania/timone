@@ -37,3 +37,43 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Andrea le rive
 | F9 | «Un mese dopo la chiusura» | Lo stesso giorno del mese dopo, o l'ultimo se il mese è più corto. Se Google non risponde si riprova e la lista risulta «In distruzione» | `gruppi_google/temporanee.py` |
 | F9 | Gruppo Google già esistente | Chi è in anagrafica ma non nel pubblico esce; gli sconosciuti restano. Per i minorenni serve confermare anche le impostazioni | `gruppi_google/services.py` |
 | F9 | Lista spenta e rimossa | Il gruppo resta su Google | `gruppi_google/services.py` |
+| F4 | Note approvate non ancora pagate | Impegnano il budget dell'anno della prima spesa; dopo il pagamento contano nell'anno del pagamento | `impegnato` in `note_spese/conti.py` |
+| F4 | Celle di importo vuote nell'import dei centri | L'importo che c'è non cambia | `centri/importazione.py` |
+| F5 | Tutti i posti di chi autorizza vacanti | Autorizza l'amministratore; resta scritto sulla nota e sul PDF | `autorizza` in `note_spese/transizioni.py` |
+| F5 | Regola doppia | Firmano tutti quelli in carica. Se un posto si libera dopo la prima firma, chi ha firmato ripreme «Autorizza» | `_firme_sufficienti` in `note_spese/transizioni.py` |
+| F5 | Che cosa leggono i Responsabili regionali | Tutte le note inviate, ma solo quando autorizzano loro | `note_spese/visibilita.py` |
+| F5 | Distanza o tariffa mancante | La nota si invia; non si approva finché la segreteria non completa l'importo | `approva` in `note_spese/transizioni.py` |
+| F5 | Spese in auto prima del 12/10/2026 | Nessuna tariffa, quindi nessun calcolo automatico (V-08 aperta) | Tariffe, dal sito |
+| F5 | Andata e ritorno | Al massimo 2 righe per nota; gli altri viaggi sono «altri spostamenti» | `MAX_ANDATA_RITORNO` in `note_spese/chilometri.py` |
+| F5 | Categorie e tariffe | Le cambia solo l'amministratore | `note_spese/views.py` |
+| F5 | Anno chiuso | Non si riapre | `chiudi_anno` in `note_spese/transizioni.py` |
+| F5 | Eventi creati dai capi | Si uniscono solo quelli non ancora convalidati | `note_spese/piattaforma_timone.py` |
+| F5 | Avvisi sulle note | Motivi e dettagli solo nell'email; la notifica sul telefono dice solo che cosa è successo | `avvisa` in `note_spese/piattaforma_timone.py` |
+| F3 | Dichiarazione in perdita, con l'IBAN dei capicampo (**da confermare**) | La scaricano solo capicampo, delegati e segreteria; Incaricati all'Organizzazione e Responsabili regionali vedono che c'è ma non la aprono | `puo_scaricare` in `bilanci/documenti.py` |
+| F3 | Avanzo con l'IBAN della Regione non ancora inserito | Il consuntivo si invia lo stesso; la dichiarazione si crea dopo con un pulsante | `genera_dichiarazione` in `bilanci/documenti.py` |
+| F3 | Statistiche (**da confermare**) | Non ripetono due errori del foglio 10 del modello (quote di BuonaCaccia contate due volte, colonna della banca ignorata): i totali possono essere diversi dall'Excel. Ci sono tutti e sei i campi della segreteria del modello | `contesto_statistiche` in `bilanci/documenti.py` |
+| F3 | Quote a consuntivo | Tutte in cassa o in banca, anche dove il modello annerisce la banca; a preventivo solo cassa | `bilanci/voci.py` |
+| F3 | Delega per un evento | Una alla volta per capocampo, a un capo indicato con codice socio e cognome; senza data di fine dell'evento non scade | `eventi/services.py` |
+| F3 | «Consuntivo da compilare» | Comincia quando si indica il primo compilatore del consuntivo | `stato` in `bilanci/transizioni.py` |
+| F3 | Dati necessari per l'invio | Tipo, date e località; la versione del bilancio si fissa lì | `invia` in `bilanci/transizioni.py` |
+| F3 | Riapertura del preventivo | Bloccata se il consuntivo è inviato o ha già righe o entrate | `motivo_blocco_riapertura` in `bilanci/transizioni.py` |
+| F3 | Import degli eventi | Una sola anomalia blocca tutto; il capocampo 2 vuoto non toglie quello presente | `eventi/importa.py` |
+| F3 | Eventi creati dai capi | Nell'elenco degli eventi li vede solo la segreteria fino alla convalida; si uniscono solo se non hanno capicampo né bilancio | `eventi/visibilita.py`, `eventi/services.py` |
+| F3 | Promemoria dei bilanci | Dalle 8; a chi ha appena ricevuto l'evento niente promemoria arretrati | `bilanci/promemoria.py` |
+| F3 | Righe di prima nota | Al massimo 500 per fase (il modello ne ha 147) | `RIGHE_MASSIME` in `bilanci/services.py` |
+| F3 | Capicampo, delegati e compilatori di bilanci inviati | Restano identificabili per 10 anni, come chi ha note spese | `capo_trattenuto` in `bilanci/services.py` |
+| F10 | Da quando si contano i 24 mesi dei capi | Dalla fine (30 settembre) dell'ultimo anno scout di censimento, e solo per chi non è più attivo dopo un import: senza import nessuno scade | `scaduti` in `anagrafica/anonimizzazione.py` |
+| F10 | Registro della conservazione | Data, tipo di dato e quantità; lo vede la segreteria nelle impostazioni | `core/conservazione.py` |
+| F10 | Log degli accessi | Accessi riusciti nel database e file di log già ruotati, dopo 12 mesi; lo storico delle azioni resta | `togli_accessi_vecchi` in `core/conservazione.py` |
+| F8 | Disiscritto da un'app, presente in un import per l'altra (**da confermare**) | Non viene aggiunto a nessuna app | `Fuori` in `newsletter/iscritti.py` |
+| F8 | Si disiscrive un indirizzo usato da più persone | Restano fuori tutte, anche se cambiano email | `escludi` in `newsletter/iscritti.py` |
+| F8 | Persone su OneSignal che non sono in anagrafica (**da confermare**) | Restano, ma senza le etichette di Timone: non entrano nei segmenti | `_pulisci` in `newsletter/sincronizzazione.py` |
+| F8 | Chi non è più censito | Resta iscritto ma perde l'etichetta della branca, che ogni segmento richiede | `newsletter/etichette.py` |
+| F8 | Persona con più incarichi | Su OneSignal va solo il principale, il primo nell'ordine dei tipi di incarico | `_capi` in `newsletter/iscritti.py` |
+| F8 | Capo senza consenso all'iscrizione (2A) | Non si iscrive; se c'era, si toglie | `_capi` in `newsletter/iscritti.py` |
+| F8 | Indirizzo di più persone con dati diversi | Se è nuovo aspetta la scelta della segreteria, se c'è già resta com'è | `prepara` in `newsletter/iscritti.py` |
+| F8 | Persona tolta a mano da OneSignal | Non si rimette | `confronta` in `newsletter/sincronizzazione.py` |
+| F8 | Uscite numerose | Oltre 5 iscritti e oltre il 20% ci si ferma e conferma la segreteria | `troppi` in `newsletter/sincronizzazione.py` |
+| F8 | Zone e gruppi sotto i 5 | Si nasconde anche il più piccolo rimasto, se il dato si ricaverebbe per differenza | `newsletter/statistiche.py` |
+| F8 | App sospesa | Le cancellazioni restano in coda finché non si riattiva | `newsletter/sincronizzazione.py` |
+| F8, F9 | Impronte di disiscritti ed esclusi | Dipendono da `TIMONE_CHIAVE_CIFRATURA`: non va mai cambiata | `impronta` in `core/cifratura.py` |

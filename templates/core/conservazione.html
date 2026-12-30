@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block page_title %}Conservazione dei dati{% endblock %}
+{% block content %}
+  <p><a href="{% url 'core:impostazioni' %}">Impostazioni</a></p>
+  <h1>Conservazione dei dati</h1>
+  <p>Una volta al giorno Timone toglie da solo i dati scaduti. Non si può annullare.</p>
+  <table class="table sm:table-stacked">
+    <thead><tr><th scope="col">Dati</th><th scope="col">Quanto durano</th></tr></thead>
+    <tbody>{% for regola in regole %}<tr><td data-label="Dati">{{ regola.dati }}</td><td data-label="Quanto durano">{{ regola.tempo }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <h2 class="mt-7">Che cosa è stato tolto</h2>
+  <p class="fg-2">Il registro dice solo quanti dati, non di chi.</p>
+  <ul class="list-unstyled">
+    {% for voce in registro %}<li>{{ voce.quando|date:"d/m/Y" }} · {{ voce.dati }}: {{ voce.quanti }}</li>{% empty %}<li class="fg-2">Ancora niente.</li>{% endfor %}
+  </ul>
+{% endblock %}

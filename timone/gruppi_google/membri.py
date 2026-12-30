@@ -8,9 +8,9 @@ from typing import Any
 
 from django.conf import settings
 from django.utils import timezone
-from django.utils.crypto import salted_hmac
 
 from timone.anagrafica.models import Capo
+from timone.core import cifratura
 from timone.core.anno import anno_scout
 from timone.pubblici.models import SocioGiovane
 from timone.pubblici.services import membri as membri_del_pubblico
@@ -35,7 +35,7 @@ def canonico(indirizzo: str) -> str:
 
 def impronta(indirizzo: str) -> str:
     """Per riconoscere un indirizzo escluso senza conservarlo."""
-    return salted_hmac("gruppi_google.escluso", canonico(indirizzo), algorithm="sha256").hexdigest()
+    return cifratura.impronta("gruppi_google.escluso", canonico(indirizzo))
 
 
 def proprietario() -> str:

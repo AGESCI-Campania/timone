@@ -7,7 +7,11 @@ ENV PYTHONUNBUFFERED=1 \
     DJANGO_SETTINGS_MODULE=config.settings.prod \
     UV_NO_SYNC=1
 
-# Nessuna libreria di sistema per ora: quelle di WeasyPrint (Pango) arriveranno con i PDF.
+# Per i PDF: librerie di WeasyPrint (Pango, HarfBuzz) e i caratteri usati dai documenti
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-liberation fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
 
 # uv con versione fissata (UV_NO_SYNC: `uv run` usa l'ambiente costruito qui)
 COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /bin/

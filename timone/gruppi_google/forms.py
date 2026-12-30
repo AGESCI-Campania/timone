@@ -19,7 +19,9 @@ class ListaForm(forms.Form):
 
     nome = forms.CharField(label="Nome", max_length=70)
     pubblico = forms.ModelChoiceField(
-        Pubblico.objects.all(), label="Pubblico", widget=Combobox(ricerca=True)
+        Pubblico.objects.all(),
+        label="Pubblico",
+        widget=Combobox(ricerca=True, placeholder="Scegli…"),
     )
     indirizzo = forms.CharField(
         label="Indirizzo",
@@ -55,7 +57,9 @@ class TemporaneaForm(ListaForm):
     pubblico = None  # type: ignore[assignment]
     profilo = None  # type: ignore[assignment]
     evento = forms.ModelChoiceField(
-        Evento.objects.filter(unito_a__isnull=True), label="Evento", widget=Combobox(ricerca=True)
+        Evento.objects.filter(unito_a__isnull=True),
+        label="Evento",
+        widget=Combobox(ricerca=True, placeholder="Scegli…"),
     )
     data_chiusura = forms.DateField(
         label="Data di chiusura",

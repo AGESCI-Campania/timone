@@ -504,10 +504,9 @@ def aggiorna_newsletter() -> int:
 
 
 def pulisci() -> None:
-    """Lavoro periodico (A-08): anteprime dimenticate, coda già smaltita, esiti dopo 24 mesi."""
+    """Lavoro periodico (A-08): anteprime dimenticate, coda già smaltita."""
     adesso = timezone.now()
     Allineamento.objects.filter(
         stato=Allineamento.Stato.PRONTO, pronto_il__lt=adesso - DURATA_ANTEPRIMA
     ).update(stato=Allineamento.Stato.ANNULLATO, righe=[], concluso_il=adesso)
     Rimozione.objects.filter(fatta_il__lt=adesso - TEMPO_PER_SPARIRE).delete()
-    statistiche.elimina_scaduti()

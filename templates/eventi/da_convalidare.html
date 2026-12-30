@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block page_title %}Eventi da convalidare{% endblock %}
+{% block content %}
+  <h1>Eventi da convalidare</h1>
+  <p>Li hanno creati i capi compilando una nota spese. Convalidali, oppure uniscili all'evento giusto se c'è già.</p>
+  <ul class="list-group">{% for e in eventi %}
+    <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <span><strong>{{ e.titolo }}</strong>{% if e.dal %} · {{ e.dal|date:"d/m/Y" }}{% endif %}{% if e.localita %} · {{ e.localita }}{% endif %}{% if e.creato_da.capo %}<br><small>Creato da {{ e.creato_da.capo.nome_completo }}</small>{% endif %}</span>
+      <span class="d-flex flex-wrap gap-3">
+        <form method="post" action="{% url 'eventi:convalida' e.pk %}">{% csrf_token %}<button class="btn-solid btn-sm theme-primary">Convalida</button></form>
+        <a class="btn-outline btn-sm theme-primary" href="{% url 'eventi:unisci' e.pk %}">Unisci</a>
+        <a class="btn-outline btn-sm theme-secondary" href="{% url 'eventi:modifica' e.pk %}">Correggi</a>
+      </span></li>
+  {% empty %}<li class="list-group-item">Nessun evento da convalidare.</li>{% endfor %}</ul>
+{% endblock %}

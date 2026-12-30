@@ -1,0 +1,10 @@
+{% load timone %}
+<form method="get" class="d-flex align-items-end gap-3 mb-5">
+  <div>
+    <label class="form-label" for="scelta-anno">Anno scout</label>
+    <select class="form-control" id="scelta-anno" name="anno">
+      {% for valore, nome in anni %}<option value="{{ valore }}"{% if valore == anno %} selected{% endif %}>{{ nome }}</option>{% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn-outline theme-secondary">Mostra</button>
+</form>

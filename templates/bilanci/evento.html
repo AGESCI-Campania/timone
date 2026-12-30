@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load timone agesci_components %}
+{% block page_title %}{{ evento.titolo }}{% endblock %}
+{% block content %}
+  <p><a href="{% url 'bilanci:elenco' %}">Tutti gli eventi</a></p>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-4 mb-5">
+    <h1 class="mb-0">{{ evento.titolo }}</h1>
+    {% if segreteria %}<a class="btn-outline theme-primary" href="{% url 'eventi:modifica' evento.pk %}">Correggi l'evento</a>{% endif %}
+  </div>
+  {% if not evento.convalidato %}
+    <div class="alert theme-warning">Evento creato da un capo dalla nota spese. <a href="{% url 'eventi:da_convalidare' %}">Convalidalo o uniscilo a un altro</a>.</div>
+  {% endif %}
+  <p class="fg-2">
+    {{ evento.tipo|default:"Tipo da indicare" }}
+    {% if evento.dal %}· dal {{ evento.dal|date:"d/m/Y" }}{% endif %}{% if evento.al %} al {{ evento.al|date:"d/m/Y" }}{% endif %}
+    {% if evento.localita %}· {{ evento.localita }}{% endif %}
+    {% if evento.centro %}· centro di costo: {{ evento.centro }}{% endif %}
+    {% if evento.codice_buonacaccia %}· <a href="{{ evento.link_buonacaccia }}" target="_blank" rel="noopener">Pagina su BuonaCaccia</a>{% endif %}
+  </p>
+  <div class="mb-7 d-none md:d-block">{% ag_stepper steps=passi current=passo %}</div>
+  <div class="mb-7 md:d-none">{% ag_stepper steps=passi current=passo vertical=True %}</div>
+
+  <div class="row g-5 mb-7">
+    {% for scheda in schede %}
+      <div class="col-12 lg:col-6">
+        <section class="card h-100" aria-labelledby="fase-{{ scheda.nome }}">
+          <div class="card-body">
+            <h2 class="fs-xl" id="fase-{{ scheda.nome }}">{{ scheda.bilancio.get_fase_display }}
+              {% if scheda.ritardo %}<span class="badge theme-danger">In ritardo</span>{% endif %}
+              {% if scheda.bilancio.inviato_il %}<span class="badge theme-success">Inviato</span>{% endif %}
+            </h2>
+            {% if scheda.chiusa %}
+              <p>Si apre dopo l'invio del preventivo.{% if scheda.bilancio.scadenza %} Scadenza: {{ scheda.bilancio.scadenza|date:"d/m/Y" }}.{% endif %}</p>
+            {% else %}
+              <dl class="mb-5">
+                <dt>Scadenza</dt><dd>{{ scheda.bilancio.scadenza|date:"d/m/Y"|default:"Non indicata" }}</dd>
+                <dt>Compilatore</dt><dd>{% if scheda.bilancio.compilatore %}{{ scheda.bilancio.compilatore.nome_completo }}{% else %}Da indicare{% endif %}</dd>
+                {% if scheda.bilancio.inviato_il %}<dt>Inviato il</dt><dd>{{ scheda.bilancio.inviato_il|date:"d/m/Y H:i" }}</dd>{% endif %}
+                <dt>Entrate</dt><dd>{{ scheda.quadro.totale_entrate|euro }}</dd>
+                <dt>Uscite</dt><dd>{{ scheda.quadro.totale_uscite|euro }}</dd>
+                <dt>Saldo</dt><dd><strong>{{ scheda.quadro.saldo|euro }}</strong></dd>
+              </dl>
+              <p class="d-flex flex-wrap gap-3">
+                <a class="{% if scheda.compila %}btn-solid{% else %}btn-outline{% endif %} theme-primary" href="{% url 'bilanci:fase' evento.pk scheda.nome %}">{% if scheda.compila %}Compila{% else %}Vedi{% endif %} il {{ scheda.nome }}</a>
+                {% if not scheda.bilancio.inviato_il %}<a class="btn-outline theme-secondary" href="{% url 'bilanci:anteprima' evento.pk scheda.nome %}">PDF di prova</a>{% endif %}
+              </p>
+              {% if scheda.scelte %}
+                <form method="post" action="{% url 'bilanci:compilatore' evento.pk scheda.nome %}" class="d-flex flex-wrap align-items-end gap-3">
+                  {% csrf_token %}
+                  <div><label for="capo-{{ scheda.nome }}">{% if scheda.bilancio.compilatore %}Passa la compilazione a{% else %}Chi compila{% endif %}</label>
+                    <select class="form-control" name="capo" id="capo-{{ scheda.nome }}">{% for capo in scheda.scelte %}<option value="{{ capo.pk }}">{{ capo.nome_completo }}</option>{% endfor %}</select></div>
+                  <button class="btn-outline theme-primary">Conferma</button>
+                </form>
+              {% endif %}
+              {% if scheda.riapribile %}
+                <details class="mt-5"><summary>Riapri il {{ scheda.nome }}</summary>
+                  <form method="post" action="{% url 'bilanci:riapri' evento.pk scheda.nome %}">{% csrf_token %}
+                    <label for="motivo-{{ scheda.nome }}">Motivo (lo leggono i capicampo)</label>
+                    <textarea class="form-control mb-3" id="motivo-{{ scheda.nome }}" name="motivo" rows="2" maxlength="500" required></textarea>
+                    <button class="btn-outline theme-danger">Riapri</button>
+                  </form></details>
+              {% endif %}
+            {% endif %}
+          </div>
+        </section>
+      </div>
+    {% endfor %}
+  </div>
+
+  <section class="mb-7" aria-labelledby="documenti">
+    <h2 class="fs-xl" id="documenti">Documenti</h2>
+    {% if manca_dichiarazione %}
+      <div class="alert theme-warning">La dichiarazione sul saldo non è ancora disponibile: l'evento è in avanzo e manca l'IBAN della Regione, che inserisce la segreteria.
+        {% if segreteria %}<a href="{% url 'eventi:impostazioni' %}">Vai alle impostazioni</a>.{% endif %}</div>
+      {% if puo_generare %}<form method="post" action="{% url 'bilanci:dichiarazione' evento.pk %}" class="mb-5">{% csrf_token %}<button class="btn-outline theme-primary">Genera la dichiarazione</button></form>{% endif %}
+    {% endif %}
+    <ul>
+      {% for d in documenti %}
+        <li>{% if d.scaricabile %}<a href="{% url 'bilanci:documento' evento.pk d.documento.pk %}">{{ d.documento.get_tipo_display }}</a>{% else %}{{ d.documento.get_tipo_display }} (riservato: contiene un IBAN){% endif %}
+          del {{ d.documento.creato_il|date:"d/m/Y H:i" }}{% if d.documento.superato_il %} <span class="badge theme-secondary">Superato: la fase è stata riaperta</span>{% endif %}</li>
+      {% empty %}<li>I documenti definitivi nascono con l'invio.</li>{% endfor %}
+    </ul>
+  </section>
+
+  <section class="mb-7" aria-labelledby="persone">
+    <h2 class="fs-xl" id="persone">Capicampo e deleghe</h2>
+    <ul>{% for c in capicampo %}<li>{{ c.capo.nome_completo }}</li>{% empty %}<li>Nessun capocampo indicato.</li>{% endfor %}</ul>
+    {% for d in deleghe %}
+      <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+        <span>{{ d.delega.delegato.nome_completo }}, delegato da {{ d.delega.capocampo.capo.nome_completo }}{% if d.delega.scade_il %} fino al {{ d.delega.scade_il|date:"d/m/Y" }}{% endif %}.
+          {% if d.delega.email_da_indicare %}La segreteria deve indicare un'email per l'invito.{% elif not d.entrato %}Vale dal primo accesso a Timone.{% endif %}</span>
+        {% if d.revocabile %}<form method="post" action="{% url 'bilanci:revoca' evento.pk d.delega.pk %}">{% csrf_token %}<button class="btn-outline btn-sm theme-danger">Revoca</button></form>{% endif %}
+      </div>
+    {% endfor %}
+    {% if puo_delegare %}
+      <details><summary>Delega un altro capo</summary>
+        <form method="post" action="{% url 'bilanci:delega' evento.pk %}" class="mt-3">{% csrf_token %}
+          <p>Vedrà questo evento e potrai indicarlo come compilatore. Se non ha un account riceve l'invito all'email che ha su BuonaStrada.</p>
+          {{ form_delega.as_p }}<button class="btn-solid theme-primary">Delega</button>
+        </form></details>
+    {% endif %}
+  </section>
+
+  {% if segreteria %}
+    <section class="mb-7" aria-labelledby="segreteria">
+      <h2 class="fs-xl" id="segreteria">Per la segreteria</h2>
+      {% if note_liquidate is not None %}<p>Note spese liquidate per questo evento: <strong>{{ note_liquidate|euro }}</strong>. Non sono comprese nel bilancio.</p>{% endif %}
+      <p><a href="{% url 'bilanci:statistiche_evento' evento.pk %}">Statistiche e dati della segreteria</a></p>
+    </section>
+  {% endif %}
+
+  <section aria-labelledby="storico">
+    <h2 class="fs-xl" id="storico">Storico</h2>
+    <ul>{% for riga in storico %}<li>{{ riga.quando|date:"d/m/Y H:i" }} – {{ riga.testo }}{% if riga.chi %}. Da {{ riga.chi }}{% endif %}</li>{% empty %}<li>Ancora nulla.</li>{% endfor %}</ul>
+  </section>
+{% endblock %}

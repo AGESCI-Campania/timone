@@ -1,0 +1,8 @@
+<fieldset class="mb-5" id="ricerca-{{ campo.nome }}">
+  <legend class="fs-6 fw-semibold">{{ campo.etichetta }}</legend>
+  <label class="visually-hidden" for="cerca-{{ campo.nome }}">Cerca: {{ campo.etichetta }}</label>
+  <input class="form-control mb-3" type="search" id="cerca-{{ campo.nome }}" name="cerca_{{ campo.nome }}" value="{{ campo.testo }}" maxlength="100" autocomplete="off" placeholder="Scrivi almeno due lettere"
+    hx-get="{% url 'note_spese:cerca' campo.tipo %}?campo={{ campo.nome }}" hx-trigger="input changed delay:300ms, search" hx-target="#scelte-{{ campo.nome }}" hx-include="#ricerca-{{ campo.nome }}" hx-sync="this:replace">
+  {% for errore in campo.errori %}<p class="fg-danger">{{ errore }}</p>{% endfor %}
+  <div id="scelte-{{ campo.nome }}" aria-live="polite">{% include "note_spese/_scelte.html" %}</div>
+</fieldset>

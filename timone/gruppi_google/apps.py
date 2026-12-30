@@ -10,11 +10,17 @@ class GruppiGoogleConfig(AppConfig):
         from timone.core.management.commands.scheduler import LAVORI
         from timone.core.menu import Sezione, Voce, registra_sezione
         from timone.core.testi import ModelloTesto, Variabile, registra_modello
+        from timone.eventi.services import UNIONE
         from timone.pubblici.services import SOLO_SEGRETERIA, gestisce_pubblici
 
         from .aggiornamento import aggiorna_liste, senza_traccia
         from .services import usa_il_pubblico, vede_liste
-        from .temporanee import avvisa_scadenze, distruggi_scadute, scarta_file_vecchi
+        from .temporanee import (
+            avvisa_scadenze,
+            distruggi_scadute,
+            scarta_file_vecchi,
+            sposta_evento,
+        )
 
         registra_modello(
             ModelloTesto(
@@ -44,6 +50,7 @@ class GruppiGoogleConfig(AppConfig):
                 ),
             )
         )
+        UNIONE.append(sposta_evento)
         SOLO_SEGRETERIA.append(usa_il_pubblico)
         for lavoro in (scarta_file_vecchi, avvisa_scadenze, distruggi_scadute, aggiorna_liste):
             LAVORI.append(senza_traccia(lavoro))

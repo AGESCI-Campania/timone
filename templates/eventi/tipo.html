@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block page_title %}{{ tipo.nome|default:"Nuovo tipo di evento" }}{% endblock %}
+{% block content %}
+  <h1>{{ tipo.nome|default:"Nuovo tipo di evento" }}</h1>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn-solid theme-primary">Salva</button>
+    <a class="btn-outline theme-secondary" href="{% url 'eventi:tipi' %}">Annulla</a></form>
+{% endblock %}

@@ -87,12 +87,12 @@ I dubbi risolti da soli vanno nel rapporto: li riporta in `docs/decisioni-in-cor
 | F0 | Impianto: impostazioni, `accounts.User`, tema, PWA, compose, script, unit systemd, CI, guida di installazione | fatta |
 | F1 | Nucleo: struttura, alias, anagrafica, import, doppioni, incarichi, anno scout | fatta |
 | F2 | Accessi: Sestante, ruoli, richieste, inviti, deleghe, impersonificazione, email e push | fatta |
-| F3 | Bilancio eventi | da fare |
-| F4 | Centri di costo e budget | da fare |
-| F5 | Nota spese | da fare |
+| F3 | Bilancio eventi | fatta |
+| F4 | Centri di costo e budget | fatta |
+| F5 | Nota spese | fatta |
 | F6 | Anticipi | da fare |
 | F7 | Promemoria e report delle note, export, copie su Drive | da fare |
-| F8 | Newsletter | da fare |
+| F8 | Newsletter | fatta |
 | F9 | Gruppi Google | fatta |
 | F10 | Conservazione automatica, informativa, manuale completo | da fare |
 | F11 | Prova completa, consegne agli altri repo, `v1.0.0`, produzione | da fare |

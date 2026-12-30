@@ -1,0 +1,1 @@
+<span class="badge theme-{% if nota.stato == 'LIQUIDATA' or nota.stato == 'AUTORIZZATA' %}success{% elif nota.stato == 'RESPINTA' %}danger{% elif nota.stato == 'DA_INTEGRARE' or nota.stato == 'DA_CONFERMARE' %}warning{% elif nota.stato == 'BOZZA' or nota.stato == 'ANNULLATA' or nota.stato == 'DECADUTA' %}secondary{% else %}primary{% endif %}">{{ nota.get_stato_display }}</span>

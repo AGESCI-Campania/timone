@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}Invio del {{ fase }}{% endblock %}
+{% block content %}
+  <p><a href="{% url 'bilanci:fase' evento.pk fase %}">Torna alla compilazione</a></p>
+  <h1>Invio del {{ fase }}</h1>
+  <p>«{{ evento.titolo }}». Con l'invio la compilazione si chiude e nasce il PDF da caricare su BuonaCaccia. Se poi serve una correzione, solo la segreteria può riaprire.</p>
+  <dl>
+    <dt>Entrate</dt><dd>{{ quadro.totale_entrate|euro }}</dd>
+    <dt>Uscite</dt><dd>{{ quadro.totale_uscite|euro }}</dd>
+    <dt>Saldo</dt><dd><strong>{{ quadro.saldo|euro }}</strong></dd>
+  </dl>
+  <form method="post">{% csrf_token %}
+    {% if form %}
+      <p>L'evento è in perdita: con la dichiarazione i capicampo chiedono alla Regione di versare la differenza su questo conto.</p>
+      {{ form.as_p }}
+    {% elif consuntivo and quadro.saldo > 0 %}
+      <p>L'evento è in avanzo: con la dichiarazione i capicampo si impegnano a versarlo alla Regione.</p>
+    {% endif %}
+    <button class="btn-solid theme-primary">Invia il {{ fase }}</button>
+  </form>
+{% endblock %}

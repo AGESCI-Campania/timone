@@ -8,14 +8,12 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from django.conf import settings
-from django.core.exceptions import ImproperlyConfigured
 from django.db import transaction
 from django.db.models import Q, QuerySet
 from django.utils import timezone
-from django.utils.crypto import salted_hmac
 
 from timone.anagrafica.models import Capo, Censimento, Incarico, TipoIncarico
+from timone.core import cifratura
 from timone.gruppi_google.membri import canonico
 from timone.pubblici.models import Destinatari, SocioGiovane
 from timone.pubblici.ricerca_soci import nati_entro
@@ -27,16 +25,8 @@ S = Iscritto.Stato
 
 
 def impronta(email: str) -> str:
-    """Riconosce un indirizzo disiscritto senza conservarlo. Usa la chiave di cifratura, che non si
-    cambia mai: con un'altra i disiscritti non si riconoscerebbero più."""
-    if not settings.TIMONE_CHIAVE_CIFRATURA:
-        raise ImproperlyConfigured("Manca TIMONE_CHIAVE_CIFRATURA.")
-    return salted_hmac(
-        "newsletter.escluso",
-        canonico(email),
-        secret=settings.TIMONE_CHIAVE_CIFRATURA,
-        algorithm="sha256",
-    ).hexdigest()
+    """Riconosce un indirizzo disiscritto senza conservarlo."""
+    return cifratura.impronta("newsletter.escluso", canonico(email))
 
 
 def campo_di(persona: Any) -> str:

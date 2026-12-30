@@ -6,6 +6,7 @@ import hashlib
 from cryptography.fernet import Fernet, InvalidToken
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
+from django.utils.crypto import salted_hmac
 
 
 class ValoreIllegibile(Exception):
@@ -17,6 +18,16 @@ def _fernet() -> Fernet:
         raise ImproperlyConfigured("Manca TIMONE_CHIAVE_CIFRATURA.")
     chiave = hashlib.sha256(settings.TIMONE_CHIAVE_CIFRATURA.encode()).digest()
     return Fernet(base64.urlsafe_b64encode(chiave))
+
+
+def impronta(uso: str, valore: str) -> str:
+    """Riconosce un valore senza conservarlo. Usa la chiave di cifratura, che non si cambia mai:
+    con un'altra non si riconoscerebbe più."""
+    if not settings.TIMONE_CHIAVE_CIFRATURA:
+        raise ImproperlyConfigured("Manca TIMONE_CHIAVE_CIFRATURA.")
+    return salted_hmac(
+        uso, valore, secret=settings.TIMONE_CHIAVE_CIFRATURA, algorithm="sha256"
+    ).hexdigest()
 
 
 def cifra(valore: str) -> str:

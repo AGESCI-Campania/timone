@@ -218,3 +218,19 @@ class RichiestaAggiornamento(models.Model):
     @property
     def aperta(self) -> bool:
         return self.stato in (self.Stato.IN_ATTESA, self.Stato.IN_CORSO)
+
+
+class RegistroConservazione(models.Model):
+    """Quanti dati ha tolto la conservazione automatica (A-08). Mai di chi."""
+
+    quando = models.DateTimeField(auto_now_add=True, db_index=True)
+    dati = models.CharField(max_length=120)
+    quanti = models.PositiveIntegerField()
+
+    class Meta:
+        verbose_name = "voce del registro di conservazione"
+        verbose_name_plural = "registro di conservazione"
+        ordering = ("-quando", "-pk")
+
+    def __str__(self) -> str:
+        return f"{self.dati}: {self.quanti}"

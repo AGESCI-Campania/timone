@@ -9,6 +9,7 @@ class NewsletterConfig(AppConfig):
         from timone.accounts.permessi import e_amministratore, e_segreteria
         from timone.anagrafica.anonimizzazione import ANONIMIZZA_ANCHE
         from timone.core import cose_da_fare
+        from timone.core.conservazione import Regola, registra_regola
         from timone.core.impostazioni import Pannello, registra_pannello
         from timone.core.management.commands.scheduler import LAVORI
         from timone.core.menu import Sezione, Voce, registra_sezione
@@ -19,6 +20,7 @@ class NewsletterConfig(AppConfig):
         from .iscritti import dimentica
         from .services import da_fare
         from .sincronizzazione import aggiorna_newsletter, pulisci
+        from .statistiche import elimina_scaduti
 
         registra_modello(
             ModelloTesto(
@@ -58,6 +60,9 @@ class NewsletterConfig(AppConfig):
             )
         )
         cose_da_fare.registra(da_fare)
+        registra_regola(
+            Regola("Statistiche della newsletter per persona", "24 mesi", elimina_scaduti)
+        )
         ANONIMIZZA_ANCHE.append(dimentica)
         for lavoro in (pulisci, aggiorna_newsletter):
             LAVORI.append(senza_traccia(lavoro))

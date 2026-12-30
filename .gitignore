@@ -31,6 +31,8 @@ htmlcov/
 *.csv
 *.xlsx
 !fixtures/*.csv
+# Elenco pubblico dei comuni (ISTAT)
+!timone/note_spese/dati/comuni_italiani.csv
 
 # Appunti privati
 /note/

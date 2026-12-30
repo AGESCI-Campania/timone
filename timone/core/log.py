@@ -1,5 +1,6 @@
 """Logging di produzione: file, console ed email agli amministratori senza i 503."""
 
+import datetime
 import logging
 import re
 import traceback
@@ -17,7 +18,16 @@ FILE_CONSERVATI = 5
 # Librerie che a livello INFO scrivono indirizzi email (hijack) o URL con token (httpx: la revoca
 # di un invito ha il token nel percorso)
 LOGGER_SILENZIOSI: dict[str, Any] = {
-    nome: {"level": "WARNING"} for nome in ("hijack", "httpx", "httpcore", "urllib3")
+    nome: {"level": "WARNING"}
+    for nome in (
+        "hijack",
+        "httpx",
+        "httpcore",
+        "urllib3",
+        "weasyprint",  # a INFO questi tre scrivono ogni passo del PDF
+        "weasyprint.progress",
+        "fontTools",
+    )
 }
 
 
@@ -59,6 +69,21 @@ def ruota_log() -> None:
         if vecchio.exists():
             vecchio.replace(corrente.with_name(f"{NOME_FILE}.{n + 1}"))
     corrente.replace(corrente.with_name(f"{NOME_FILE}.1"))
+
+
+def elimina_log_vecchi(limite: datetime.datetime) -> int:
+    """I file già ruotati, scritti l'ultima volta prima del limite. Quello in uso non si tocca."""
+    cartella = getattr(settings, "LOG_DIR", None)
+    if cartella is None:
+        return 0
+    vecchi = [
+        file
+        for file in Path(cartella).glob(f"{NOME_FILE}.*")
+        if file.stat().st_mtime < limite.timestamp()
+    ]
+    for file in vecchi:
+        file.unlink()
+    return len(vecchi)
 
 
 def non_manutenzione(record: logging.LogRecord) -> bool:

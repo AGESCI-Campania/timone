@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}{{ bilancio.get_fase_display }} – {{ evento.titolo }}{% endblock %}
+{% block content %}
+  <p><a href="{% url 'bilanci:evento' evento.pk %}">{{ evento.titolo }}</a></p>
+  <h1>{{ bilancio.get_fase_display }}</h1>
+  {% if bilancio.inviato_il %}
+    <div class="alert theme-success">Inviato il {{ bilancio.inviato_il|date:"d/m/Y H:i" }}: non si può più modificare.</div>
+  {% elif not compila %}
+    <div class="alert theme-info">Stai leggendo: modifica solo il compilatore{% if bilancio.compilatore %}, {{ bilancio.compilatore.nome_completo }}{% else %}, che è ancora da indicare{% endif %}.</div>
+  {% endif %}
+
+  {% if compila %}
+    <details class="mb-7"{% if dati_mancanti or form_dati.errors %} open{% endif %}>
+      <summary><strong>Dati dell'evento</strong>{% if dati_mancanti %} <span class="badge theme-warning">Da completare</span>{% endif %}</summary>
+      <form method="post" action="{% url 'bilanci:dati_evento' evento.pk fase %}" class="mt-3">{% csrf_token %}
+        {{ form_dati.as_p }}<button class="btn-solid theme-primary">Salva i dati</button>
+      </form>
+    </details>
+  {% endif %}
+
+  <section id="prima-nota" class="mb-7" aria-labelledby="titolo-uscite">
+    <h2 class="fs-xl" id="titolo-uscite">Uscite</h2>
+    {% if compila %}
+      <form method="post" class="card mb-5"
+            action="{% if modifica %}{% url 'bilanci:riga' evento.pk fase modifica %}{% else %}{% url 'bilanci:riga_nuova' evento.pk fase %}{% endif %}"
+            hx-post="{% if modifica %}{% url 'bilanci:riga' evento.pk fase modifica %}{% else %}{% url 'bilanci:riga_nuova' evento.pk fase %}{% endif %}"
+            hx-target="#prima-nota" hx-select="#prima-nota" hx-select-oob="#riepilogo" hx-swap="outerHTML" hx-disabled-elt="find button">
+        <div class="card-body">
+          <h3 class="fs-lg">{% if modifica %}Correggi la riga{% else %}Aggiungi una spesa{% endif %}</h3>
+          {% csrf_token %}{{ form_riga.non_field_errors }}
+          <div class="row g-5 mb-5">
+            <div class="col-12">{% include "bilanci/_campo.html" with campo=form_riga.descrizione %}</div>
+            <div class="col-6 md:col-3">{% include "bilanci/_campo.html" with campo=form_riga.costo_unitario_cent %}</div>
+            <div class="col-6 md:col-2">{% include "bilanci/_campo.html" with campo=form_riga.quantita %}</div>
+            <div class="col-12 md:col-4">{% include "bilanci/_campo.html" with campo=form_riga.causale %}</div>
+            {% if consuntivo %}<div class="col-12 md:col-3">{% include "bilanci/_campo.html" with campo=form_riga.conto %}</div>{% endif %}
+          </div>
+          <div class="d-flex gap-3">
+            <button class="btn-solid theme-primary">{% if modifica %}Salva{% else %}Aggiungi{% endif %}</button>
+            {% if modifica %}<a class="btn-outline theme-secondary" href="{% url 'bilanci:fase' evento.pk fase %}#prima-nota">Annulla</a>{% endif %}
+          </div>
+        </div>
+      </form>
+    {% endif %}
+    <ul class="list-group">
+      {% for riga in righe reversed %}
+        <li class="list-group-item{% if riga.pk == modifica %} active{% endif %}">
+          <div class="d-flex justify-content-between gap-3"><span class="text-break">{{ riga.descrizione }}</span><strong class="text-nowrap">{{ riga.importo_cent|euro }}</strong></div>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <small>{{ riga.get_causale_display }} ({{ riga.causale }}) · {{ riga.costo_unitario_cent|euro }} × {{ riga.quantita.normalize|floatformat }}{% if consuntivo %} · {{ riga.get_conto_display|lower }}{% endif %}</small>
+            {% if compila %}
+              <span class="d-flex gap-3">
+                <a class="btn-outline btn-sm theme-primary" href="{% url 'bilanci:fase' evento.pk fase %}?modifica={{ riga.pk }}#prima-nota" hx-get="{% url 'bilanci:fase' evento.pk fase %}?modifica={{ riga.pk }}" hx-target="#prima-nota" hx-select="#prima-nota" hx-swap="outerHTML show:top" aria-label="Correggi {{ riga.descrizione }}">Correggi</a>
+                <form method="post" action="{% url 'bilanci:togli_riga' evento.pk fase riga.pk %}" hx-confirm="Togliere questa riga?" hx-post="{% url 'bilanci:togli_riga' evento.pk fase riga.pk %}" hx-target="#prima-nota" hx-select="#prima-nota" hx-select-oob="#riepilogo" hx-swap="outerHTML">{% csrf_token %}<button class="btn-outline btn-sm theme-danger" aria-label="Togli {{ riga.descrizione }}">Togli</button></form>
+              </span>
+            {% endif %}
+          </div>
+        </li>
+      {% empty %}
+        <li class="list-group-item">Nessuna spesa inserita.</li>
+      {% endfor %}
+    </ul>
+    <p class="d-flex justify-content-between mt-3"><span>Totale uscite</span><strong>{{ quadro.totale_uscite|euro }}</strong></p>
+  </section>
+
+  {% if compila %}
+    <section id="entrate" class="mb-7" aria-labelledby="titolo-entrate">
+      <h2 class="fs-xl" id="titolo-entrate">Entrate e note</h2>
+      <p>Quote e iscritti di BuonaCaccia si scrivono a mano. Il fondo gestione è proposto dalla Regione e si può cambiare.</p>
+      <form method="post" action="{% url 'bilanci:entrate' evento.pk fase %}">{% csrf_token %}{{ form_entrate.non_field_errors }}
+        {% for gruppo in form_entrate.gruppi %}
+          <fieldset class="mb-5"><legend class="fs-md">{{ gruppo.definizione.etichetta }} ({{ gruppo.definizione.causale }})</legend>
+            <div class="row g-5">{% for campo in gruppo.campi %}<div class="col-6 md:col-4">{% include "bilanci/_campo.html" %}</div>{% endfor %}</div>
+          </fieldset>
+        {% endfor %}
+        {% for campo in form_entrate.campi_note %}<div class="mb-5">{% include "bilanci/_campo.html" %}</div>{% endfor %}
+        <button class="btn-solid theme-primary">Salva entrate e note</button>
+      </form>
+    </section>
+  {% endif %}
+
+  <section id="riepilogo" aria-labelledby="titolo-riepilogo">
+    <h2 class="fs-xl" id="titolo-riepilogo">Riepilogo</h2>
+    <div class="table-responsive"><table class="table">
+      <thead><tr><th scope="col">Voce</th>{% if consuntivo %}<th scope="col" class="text-end">Preventivo</th>{% endif %}<th scope="col" class="text-end">{{ bilancio.get_fase_display }}</th></tr></thead>
+      <tbody>
+        {% for r in confronto.entrate %}<tr><td>{{ r.etichetta }}</td>{% if consuntivo %}<td class="text-end">{{ r.prima|euro }}</td>{% endif %}<td class="text-end">{{ r.importo|euro }}</td></tr>{% endfor %}
+        <tr><th scope="row">Totale entrate</th>{% if consuntivo %}<th class="text-end">{{ prima.totale_entrate|euro }}</th>{% endif %}<th class="text-end">{{ quadro.totale_entrate|euro }}</th></tr>
+        {% for r in confronto.uscite %}<tr><td>{{ r.etichetta }}</td>{% if consuntivo %}<td class="text-end">{{ r.prima|euro }}</td>{% endif %}<td class="text-end">{{ r.importo|euro }}</td></tr>{% endfor %}
+        <tr><th scope="row">Totale uscite</th>{% if consuntivo %}<th class="text-end">{{ prima.totale_uscite|euro }}</th>{% endif %}<th class="text-end">{{ quadro.totale_uscite|euro }}</th></tr>
+        <tr><th scope="row">Saldo</th>{% if consuntivo %}<th class="text-end">{{ prima.saldo|euro }}</th>{% endif %}<th class="text-end">{{ quadro.saldo|euro }}</th></tr>
+      </tbody>
+    </table></div>
+    {% if consuntivo %}<p>{% if quadro.saldo > 0 %}Avanzo: somma da restituire alla Regione.{% elif quadro.saldo < 0 %}Perdita: somma che la Regione invia ai capi evento.{% else %}Nulla da dare né da ricevere.{% endif %}</p>{% endif %}
+    {% if not compila and bilancio.note %}<h3 class="fs-lg">Note</h3><p>{{ bilancio.note|linebreaksbr }}</p>{% endif %}
+    {% if not compila and bilancio.note_fatture %}<h3 class="fs-lg">Fatture o acquisti pagati dalla segreteria</h3><p>{{ bilancio.note_fatture|linebreaksbr }}</p>{% endif %}
+    {% if not bilancio.inviato_il %}
+      <p class="d-flex flex-wrap gap-3">
+        <a class="btn-outline theme-secondary" href="{% url 'bilanci:anteprima' evento.pk fase %}">PDF di prova</a>
+        {% if compila %}<a class="btn-solid theme-primary" href="{% url 'bilanci:invia' evento.pk fase %}">Vai all'invio</a>{% endif %}
+      </p>
+    {% endif %}
+  </section>
+{% endblock %}

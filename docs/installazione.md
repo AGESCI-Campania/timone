@@ -167,6 +167,10 @@ docker compose exec web uv run python manage.py sendtestemail <indirizzo>
 - **Newsletter su OneSignal**: le app e le chiavi si inseriscono in Timone, seguendo
   [`newsletter.md`](newsletter.md). In `.env` va solo `ONESIGNAL_EVENTI_SEGRETO`, per ricevere subito le
   disiscrizioni; vuoto = si leggono ogni notte.
+- **Distanze stradali**: `OPENROUTESERVICE_API_KEY` serve ai rimborsi chilometrici delle note spese.
+  Chiave gratuita da <https://openrouteservice.org/dev/#/home> → Tokens. Il container `web` deve poter
+  uscire verso `api.openrouteservice.org`. Vuota: le note si inviano lo stesso, ma i chilometri li
+  scrive la segreteria. Al servizio arrivano solo coordinate di comuni e nomi di località estere.
 
 Dopo ogni modifica a `.env`: `docker compose up -d`. Un valore che contiene `$` va scritto tra apici
 singoli, altrimenti arriva troncato.
@@ -188,6 +192,8 @@ segreteria e controllare che i servizi collegati risultino configurati.
 - [ ] accesso di emergenza con TOTP
 - [ ] accesso con Sestante di una persona della segreteria, che vede il menù **Accessi**
 - [ ] un invito di prova arriva e il link apre la pagina di Sestante
+- [ ] la segreteria ha inserito IBAN e intestatario della Regione in *Eventi e bilanci → Impostazioni*
+      (senza, non si creano le dichiarazioni degli eventi in avanzo)
 - [ ] `systemctl list-timers timone-backup.timer` mostra la prossima esecuzione
 - [ ] un backup fatto a mano (`scripts/backup.sh`) e **un ripristino provato** (§ 11)
 

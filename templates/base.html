@@ -59,6 +59,8 @@
       </form>
     </div>
   {% endif %}
+  {# Non `breadcrumb_items`: il tema lo mette al posto di «Profilo» ed «Esci» #}
+  {% if percorso %}<div class="mb-5">{% ag_breadcrumb items=percorso %}</div>{% endif %}
   {{ block.super }}
 {% endblock %}
 
