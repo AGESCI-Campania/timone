@@ -9,19 +9,25 @@ class NoteSpeseConfig(AppConfig):
         from timone.anagrafica.anonimizzazione import ANONIMIZZA_ANCHE, TRATTIENI
         from timone.centri.budget import FONTI_IMPEGNATO, FONTI_SPESO
         from timone.core import cose_da_fare
+        from timone.core.impostazioni import Pannello, registra_pannello
         from timone.core.management.commands.dati_iniziali import CARICAMENTI
+        from timone.core.management.commands.scheduler import LAVORI
         from timone.core.menu import Sezione, Voce, registra_sezione
         from timone.core.testi import registra_modello
 
-        from . import caricamento, compilazione, conti, visibilita
+        from . import caricamento, compilazione, conti, copie, promemoria, visibilita
+        from .anticipi import DOPO_RESTITUZIONE
         from .compiti import da_fare
         from .interfacce import piattaforma
         from .testi import MODELLI
-        from .transizioni import puo_cambiare_regola
+        from .transizioni import DOPO_LIQUIDAZIONE, puo_cambiare_regola
 
         CARICAMENTI.append(caricamento.note_spese)
         FONTI_SPESO.append(conti.speso)
-        FONTI_IMPEGNATO.append(conti.impegnato)
+        FONTI_IMPEGNATO.extend((conti.impegnato, conti.impegnato_anticipi))
+        DOPO_LIQUIDAZIONE.append(copie.accoda)
+        DOPO_RESTITUZIONE.append(copie.accoda)
+        LAVORI.extend((promemoria.promemoria, promemoria.riepilogo, copie.copie_su_drive))
 
         for modello in MODELLI:
             registra_modello(modello)
@@ -30,6 +36,15 @@ class NoteSpeseConfig(AppConfig):
         ANONIMIZZA_ANCHE.append(lambda capo: compilazione.cancella_iban_profilo(capo.pk))
 
         p = piattaforma()
+
+        registra_pannello(
+            Pannello(
+                "Riepilogo delle note spese",
+                "Giorni e ora dell'email con ciò che aspetta la segreteria e chi autorizza.",
+                "note_spese:riepilogo",
+                p.e_amministratore,
+            )
+        )
 
         def capo(utente) -> bool:
             return p.capo_id(utente) is not None
@@ -42,10 +57,14 @@ class NoteSpeseConfig(AppConfig):
                 20,
                 (
                     Voce("Nuova nota", "note_spese:nuova", capo),
+                    Voce("Anticipi", "note_spese:anticipi", visibilita.accede),
                     Voce("Il mio IBAN", "note_spese:profilo", capo),
                     Voce("Da lavorare", "note_spese:lavoro", visibilita.lavora),
                     Voce("Tutte le note", "note_spese:elenco", visibilita.vede_oltre_alle_proprie),
                     Voce("Nota per altri", "note_spese:nuova_per_altri", p.e_segreteria),
+                    Voce("Anticipo per altri", "note_spese:anticipo_per_altri", p.e_segreteria),
+                    Voce("Report", "note_spese:report", p.e_segreteria),
+                    Voce("Copie su Drive", "note_spese:copie", p.e_segreteria),
                     Voce("Eventi da convalidare", "note_spese:eventi", p.e_segreteria),
                     Voce("Chiusura dell'anno", "note_spese:chiusura", p.e_segreteria),
                     Voce("Impostazioni", "note_spese:impostazioni", puo_cambiare_regola),

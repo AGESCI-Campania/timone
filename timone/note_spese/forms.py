@@ -232,10 +232,69 @@ class CentroForm(forms.Form):
 
 
 class PagamentoForm(forms.Form):
+    """`importo_visto`: l'importo mostrato nella pagina, per fermarsi se intanto è cambiato."""
+
     data = forms.DateField(label="Data del bonifico", widget=Data)  # type: ignore[assignment]
     riferimento = forms.CharField(
         label="Riferimento", max_length=60, help_text="Il codice CRO o TRN del bonifico."
     )
+    importo_visto = forms.IntegerField(widget=forms.HiddenInput, required=False)
+
+    def __init__(self, *args: Any, senza_bonifico: bool = False, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields["data"].widget.attrs["max"] = timezone.localdate().isoformat()
+        if senza_bonifico:
+            self.fields["data"].label = "Data di chiusura"
+            del self.fields["riferimento"]
+
+
+class RestituzioneForm(PagamentoForm):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields["data"].label = "Data della restituzione"
+        self.fields["riferimento"].help_text = "Il riferimento del bonifico ricevuto."
+
+
+class AnticipoForm(forms.Form):
+    """L'evento e, per la segreteria, il beneficiario si scelgono a parte, con la ricerca."""
+
+    importo = CampoImporto(label="Quanto ti serve, in euro")
+    scopo = forms.CharField(
+        label="A che cosa serve",
+        max_length=500,
+        widget=forms.Textarea(attrs={"rows": 3}),
+        help_text="Per esempio: caparra della casa, materiale per le attività.",
+    )
+    centro = forms.ModelChoiceField(  # type: ignore[var-annotated]
+        queryset=None,
+        required=False,
+        label="Centro di costo",
+        empty_label="Non lo so",
+        help_text="È una proposta: la segreteria può cambiarlo.",
+    )
+    iban = forms.CharField(
+        label="IBAN",
+        max_length=45,
+        required=False,
+        widget=forms.TextInput(attrs={"autocomplete": "off", "autocapitalize": "characters"}),
+    )
+    intestatario = forms.CharField(label="Intestato a", max_length=150, required=False)
+
+    def __init__(self, *args: Any, centri: Any, per_altri: bool = False, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields["centro"].queryset = centri  # type: ignore[attr-defined]
+        if per_altri:
+            self.fields["importo"].label = "Importo in euro"
+            self.fields["iban"].help_text = "Vuoto per usare quello già salvato della persona."
+
+    def clean_iban(self) -> str:
+        valore = self.cleaned_data["iban"]
+        return iban.normalizza(valore) if valore else ""
+
+
+class AnticipoImportoForm(MotivoForm):
+    importo = CampoImporto(label="Importo riconosciuto in euro")
+    field_order = ("importo", "motivo")
 
 
 class ImpostazioniForm(forms.ModelForm):
@@ -243,6 +302,29 @@ class ImpostazioniForm(forms.ModelForm):
         model = Impostazioni
         fields = ("regola", "originali")
         widgets = {"regola": forms.RadioSelect}
+
+
+class RiepilogoForm(forms.Form):
+    GIORNI = (
+        (0, "Lunedì"),
+        (1, "Martedì"),
+        (2, "Mercoledì"),
+        (3, "Giovedì"),
+        (4, "Venerdì"),
+        (5, "Sabato"),
+        (6, "Domenica"),
+    )
+    giorni = forms.TypedMultipleChoiceField(
+        label="Giorni",
+        choices=GIORNI,
+        coerce=int,
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+        help_text="Nessun giorno scelto: il riepilogo non parte.",
+    )
+    ora = forms.TypedChoiceField(
+        label="Dalle ore", choices=[(h, f"{h}:00") for h in range(24)], coerce=int
+    )
 
 
 class CategoriaForm(forms.ModelForm):

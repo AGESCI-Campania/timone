@@ -21,7 +21,8 @@ from timone.core import storico
 from timone.core.anno import anno_scout, etichetta
 from timone.core.storico import registra
 
-from . import azioni, compilazione, pdf, ricerca, transizioni
+from . import anticipi, azioni, compilazione, passaggi, pdf, ricerca, transizioni
+from .filtri import Filtri
 from .forms import (
     CategoriaForm,
     EsternoForm,
@@ -46,11 +47,12 @@ from .models import (
     ProfiloPagamento,
     RigaSpesa,
     Stato,
+    StatoAnticipo,
     TariffaChilometrica,
 )
 from .openrouteservice import ServizioNonDisponibile
 from .segnalazioni import segnalazioni
-from .visibilita import accede, iban_in_chiaro, lavora, visibili
+from .visibilita import accede, anticipi_visibili, iban_in_chiaro, lavora, visibili
 
 PER_PAGINA = 50
 CON_DATI = ("capo", "esterno", "evento", "centro")
@@ -144,6 +146,11 @@ def panoramica(request: HttpRequest) -> HttpResponse:
             "pagina": Paginator(note, PER_PAGINA).get_page(request.GET.get("pagina")),
             "e_capo": capo is not None,
             "lavora": lavora(request.user),
+            "anticipi": anticipi_visibili(request.user)
+            .filter(capo=capo)
+            .select_related("evento")[:PER_PAGINA]
+            if capo is not None
+            else [],
         },
     )
 
@@ -152,23 +159,8 @@ def panoramica(request: HttpRequest) -> HttpResponse:
 @richiede(accede)
 def elenco(request: HttpRequest) -> HttpResponse:
     note = visibili(request.user).select_related(*CON_DATI).prefetch_related("righe")
-    testo = request.GET.get("cerca", "").strip()[:100]
-    for parola in testo.split():
-        note = note.filter(
-            Q(numero__icontains=parola)
-            | Q(evento__titolo__icontains=parola)
-            | Q(capo__cognome__icontains=parola)
-            | Q(capo__nome__icontains=parola)
-            | Q(esterno__cognome__icontains=parola)
-            | Q(esterno__nome__icontains=parola)
-        )
-    stato, anno, centro = (request.GET.get(c, "") for c in ("stato", "anno", "centro"))
-    if stato in Stato.values:
-        note = note.filter(stato=stato)
-    if anno.isdecimal() and len(anno) == 4:
-        note = note.filter(anno_spesa=int(anno))
-    if centro.isdecimal() and len(centro) < 10:
-        note = note.filter(centro=int(centro))
+    filtri = Filtri.da(request.GET)
+    note = filtri.note(note)
     parametri = request.GET.copy()
     parametri.pop("pagina", None)
     return render(
@@ -177,11 +169,10 @@ def elenco(request: HttpRequest) -> HttpResponse:
         {
             "pagina": Paginator(note, PER_PAGINA).get_page(request.GET.get("pagina")),
             "parametri": parametri.urlencode(),
-            "cerca": testo,
-            "stato": stato,
-            "anno": anno,
-            "centro": centro,
+            "filtri": filtri,
             "stati": Stato.choices,
+            "esporta": _e_segreteria(request.user),
+            "esportabili": [("note", "Note"), ("righe", "Spese")],
             "anni": [(str(a), etichetta(a)) for a in range(anno_scout(), anno_scout() - 4, -1)],
             "breadcrumb_items": _percorso(("Elenco", "")),
         },
@@ -201,6 +192,23 @@ def lavoro(request: HttpRequest) -> HttpResponse:
             ("Da pagare", (Stato.AUTORIZZATA,)),
             ("In attesa del capo", (Stato.DA_INTEGRARE, Stato.DA_CONFERMARE)),
         ]
+    stati_anticipo: list[tuple[str, Q]] = [
+        ("Anticipi da autorizzare", Q(stato=StatoAnticipo.APPROVATO))
+    ]
+    if _e_segreteria(request.user):
+        stati_anticipo = [
+            (
+                "Anticipi da verificare",
+                Q(stato__in=(StatoAnticipo.RICHIESTO, StatoAnticipo.IN_VERIFICA)),
+            ),
+            *stati_anticipo,
+            ("Anticipi da versare", Q(stato=StatoAnticipo.AUTORIZZATO)),
+            (
+                "Anticipi da farsi restituire",
+                Q(stato=StatoAnticipo.EROGATO, nota__stato=Stato.LIQUIDATA),
+            ),
+        ]
+    da_vedere = anticipi_visibili(request.user).select_related(*CON_DATI)
     note = visibili(request.user).select_related(*CON_DATI).prefetch_related("righe")
     sezioni = []
     for titolo, stati in gruppi:
@@ -209,7 +217,14 @@ def lavoro(request: HttpRequest) -> HttpResponse:
     return render(
         request,
         "note_spese/lavoro.html",
-        {"sezioni": sezioni, "breadcrumb_items": _percorso(("Da lavorare", ""))},
+        {
+            "sezioni": sezioni,
+            "anticipi": [
+                (titolo, da_vedere.filter(quali).order_by("creato_il")[:200])
+                for titolo, quali in stati_anticipo
+            ],
+            "breadcrumb_items": _percorso(("Da lavorare", "")),
+        },
     )
 
 
@@ -317,7 +332,8 @@ def nuovo_esterno(request: HttpRequest) -> HttpResponse:
         except ValidationError as errore:
             _errori(form, errore)
         else:
-            return redirect(f"{reverse('note_spese:nuova_per_altri')}?persona={persona.chiave}")
+            ritorno = "anticipo_per_altri" if "anticipo" in request.GET else "nuova_per_altri"
+            return redirect(f"{reverse(f'note_spese:{ritorno}')}?persona={persona.chiave}")
     return _modulo(
         request,
         "Nuovo beneficiario non socio",
@@ -339,6 +355,11 @@ def nuovo_evento(request: HttpRequest) -> HttpResponse:
             nota = request.GET.get("nota", "")
             if nota.isdecimal() and len(nota) < 18:
                 ritorno = reverse("note_spese:testata", args=[int(nota)])
+            elif "anticipo" in request.GET:
+                per_altri = "altri" in request.GET and _e_segreteria(request.user)
+                ritorno = reverse(
+                    "note_spese:anticipo_per_altri" if per_altri else "note_spese:nuovo_anticipo"
+                )
             elif "altri" in request.GET and _e_segreteria(request.user):
                 ritorno = reverse("note_spese:nuova_per_altri")
             elif _e_capo(request.user):
@@ -415,7 +436,7 @@ def dettaglio(request: HttpRequest, pk: int) -> HttpResponse:
         )
     )
     segreteria = _e_segreteria(request.user)
-    decide = transizioni.puo_decidere(request.user, nota)
+    decide = passaggi.puo_decidere(request.user, nota)
     verifica = nota.numero is not None and (
         segreteria or decide or piattaforma().e_organizzazione(request.user)
     )
@@ -427,6 +448,7 @@ def dettaglio(request: HttpRequest, pk: int) -> HttpResponse:
         {
             "nota": nota,
             "righe": righe,
+            "conto_nota": anticipi.conto(nota),
             "in_bozza": titolare and nota.stato == Stato.BOZZA,
             "corregge": segreteria and nota.stato == Stato.IN_VERIFICA,
             "manca_ritorno": viaggi[0].pk if len(viaggi) == 1 else None,
@@ -453,41 +475,56 @@ def dettaglio(request: HttpRequest, pk: int) -> HttpResponse:
     )
 
 
-@richiede(accede)
-def azione(request: HttpRequest, pk: int, nome: str) -> HttpResponse:
-    """GET chiede conferma (o i dati che servono); POST esegue."""
-    nota = _nota(request, pk)
-    if nome not in azioni.AZIONI:
+def esegui_azione(
+    request: HttpRequest,
+    documento: Any,
+    nome: str,
+    elenco: dict[str, azioni.Azione],
+    possibili: list[str],
+    **contesto: Any,
+) -> HttpResponse:
+    """GET chiede conferma (o i dati che servono); POST esegue. Per note e anticipi."""
+    if nome not in elenco:
         raise Http404
-    scelta = azioni.AZIONI[nome]
-    if nome not in azioni.possibili(nota, request.user):
-        messages.error(request, "In questo momento non puoi fare questa operazione sulla nota.")
-        return redirect("note_spese:dettaglio", pk)
-    form = scelta.form(nota, data=request.POST or None) if scelta.form else None
+    scelta = elenco[nome]
+    if nome not in possibili:
+        messages.error(request, "In questo momento non puoi fare questa operazione.")
+        return redirect(documento.percorso)
+    form = scelta.form(documento, data=request.POST or None) if scelta.form else None
     if request.method == "POST" and (form is None or form.is_valid()):
         try:
-            scelta.esegui(nota, request.user, form.cleaned_data if form else {})
+            scelta.esegui(documento, request.user, form.cleaned_data if form else {})
         except ValidationError as errore:
             if form is None:
                 messages.error(request, " ".join(errore.messages))
-                return redirect("note_spese:dettaglio", pk)
+                return redirect(documento.percorso)
             _errori(form, errore)
         else:
             messages.success(request, scelta.fatto)
-            return redirect("note_spese:dettaglio", pk)
+            return redirect(documento.percorso)
     return render(
         request,
         "note_spese/azione.html",
-        {
-            "nota": nota,
-            "azione": scelta,
-            "form": form,
-            "iban": iban_in_chiaro(request.user, nota) if nome == "pagamento" else "",
-            "segnalazioni": segnalazioni(nota)
-            if nome in ("pagamento", "approva", "autorizza")
-            else [],
-            "breadcrumb_items": _percorso_nota(nota, scelta.etichetta),
-        },
+        {"documento": documento, "azione": scelta, "form": form, **contesto},
+    )
+
+
+@richiede(accede)
+def azione(request: HttpRequest, pk: int, nome: str) -> HttpResponse:
+    nota = _nota(request, pk)
+    return esegui_azione(
+        request,
+        nota,
+        nome,
+        azioni.AZIONI,
+        azioni.possibili(nota, request.user),
+        importo=nota.totale,
+        conto_nota=anticipi.conto(nota),
+        iban=iban_in_chiaro(request.user, nota) if nome == "pagamento" else "",
+        segnalazioni=segnalazioni(nota) if nome in ("pagamento", "approva", "autorizza") else [],
+        breadcrumb_items=_percorso_nota(
+            nota, azioni.AZIONI[nome].etichetta if nome in azioni.AZIONI else ""
+        ),
     )
 
 

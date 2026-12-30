@@ -1,0 +1,9 @@
+{% if esporta %}
+  <div class="d-flex flex-wrap align-items-center gap-3 mb-5">
+    <span class="fg-2">Scarica ciò che vedi, con questi filtri:</span>
+    {% for cosa, nome in esportabili %}
+      <form method="post" action="{% url 'note_spese:esporta' cosa 'xlsx' %}?{{ parametri }}">{% csrf_token %}<button class="btn-outline theme-secondary btn-sm">{{ nome }}, Excel</button></form>
+      <form method="post" action="{% url 'note_spese:esporta' cosa 'csv' %}?{{ parametri }}">{% csrf_token %}<button class="btn-outline theme-secondary btn-sm">{{ nome }}, CSV</button></form>
+    {% endfor %}
+  </div>
+{% endif %}

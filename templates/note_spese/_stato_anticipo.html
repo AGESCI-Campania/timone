@@ -1,0 +1,1 @@
+<span class="badge theme-{% if anticipo.stato == 'AUTORIZZATO' or anticipo.stato == 'CHIUSO' %}success{% elif anticipo.stato == 'RESPINTO' %}danger{% elif anticipo.stato == 'EROGATO' %}warning{% elif anticipo.stato == 'ANNULLATO' %}secondary{% else %}primary{% endif %}">{{ anticipo.get_stato_display }}</span>

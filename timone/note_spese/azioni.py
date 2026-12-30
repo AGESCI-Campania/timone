@@ -6,18 +6,25 @@ from typing import Any
 
 from django import forms
 
-from . import transizioni
+from . import anticipi, passaggi, transizioni
 from .compilazione import agisce_come_titolare, riprova_distanze
-from .forms import CentroForm, MotivoForm, PagamentoForm, RilievoForm
+from .forms import (
+    AnticipoImportoForm,
+    CentroForm,
+    MotivoForm,
+    PagamentoForm,
+    RestituzioneForm,
+    RilievoForm,
+)
 from .interfacce import piattaforma
-from .models import Impostazioni, NotaSpese, Stato
+from .models import Anticipo, Impostazioni, NotaSpese, Stato, StatoAnticipo
 
 
 @dataclass(frozen=True)
 class Azione:
     etichetta: str
     spiegazione: str
-    esegui: Callable[[NotaSpese, Any, dict[str, Any]], object]
+    esegui: Callable[[Any, Any, dict[str, Any]], object]
     form: Callable[..., forms.Form] | None = None
     tema: str = "primary"
     fatto: str = "Fatto."
@@ -27,8 +34,21 @@ def _righe(nota: NotaSpese, **kwargs: Any) -> forms.Form:
     return RilievoForm(righe=nota.righe.select_related("categoria"), **kwargs)
 
 
-def _centro(nota: NotaSpese, **kwargs: Any) -> forms.Form:
-    return CentroForm(centri=piattaforma().centri(), initial={"centro": nota.centro_id}, **kwargs)
+def _centro(documento: NotaSpese | Anticipo, **kwargs: Any) -> forms.Form:
+    return CentroForm(
+        centri=piattaforma().centri(), initial={"centro": documento.centro_id}, **kwargs
+    )
+
+
+def _pagamento(nota: NotaSpese, **kwargs: Any) -> forms.Form:
+    da_pagare = anticipi.conto(nota).da_pagare
+    return PagamentoForm(
+        senza_bonifico=da_pagare == 0, initial={"importo_visto": da_pagare}, **kwargs
+    )
+
+
+def _restituzione(anticipo: Anticipo, **kwargs: Any) -> forms.Form:
+    return RestituzioneForm(initial={"importo_visto": anticipo.da_restituire}, **kwargs)
 
 
 AZIONI: dict[str, Azione] = {
@@ -105,9 +125,10 @@ AZIONI: dict[str, Azione] = {
     ),
     "pagamento": Azione(
         "Registra il pagamento",
-        "Fai prima il bonifico, poi registralo qui. Una nota pagata non si può più cambiare.",
-        lambda n, u, d: transizioni.liquida(n, u, data=d["data"], riferimento=d["riferimento"]),
-        lambda nota, **k: PagamentoForm(**k),
+        "Fai prima il bonifico, poi registralo qui. Se l'anticipo copre tutte le spese il bonifico "
+        "non serve: indica solo la data. Una nota pagata non si può più cambiare.",
+        lambda n, u, d: transizioni.liquida(n, u, **d),
+        _pagamento,
         fatto="Pagamento registrato.",
     ),
     "originali-ricevuti": Azione(
@@ -154,7 +175,7 @@ def possibili(nota: NotaSpese, utente: Any) -> list[str]:
             nomi.append(
                 "originali-mancanti" if nota.originali_ricevuti_il else "originali-ricevuti"
             )
-    if transizioni.puo_decidere(utente, nota):
+    if passaggi.puo_decidere(utente, nota):
         nomi += ["autorizza", "rimanda"]
     if titolare:
         if nota.stato == Stato.DA_INTEGRARE and transizioni.integrazione_pronta(nota):
@@ -167,5 +188,109 @@ def possibili(nota: NotaSpese, utente: Any) -> list[str]:
     if da_calcolare and nota.righe_da_calcolare:
         nomi.append("ricalcola")
     if titolare and nota.stato in (Stato.BOZZA, Stato.INVIATA):
+        nomi.append("annulla")
+    return nomi
+
+
+AZIONI_ANTICIPO: dict[str, Azione] = {
+    "prendi-in-carico": Azione(
+        "Prendi in carico",
+        "L'anticipo passa in verifica e il capo non può più annullarlo.",
+        lambda a, u, d: anticipi.prendi_in_carico(a, u),
+        fatto="Anticipo preso in carico.",
+    ),
+    "approva": Azione(
+        "Approva",
+        "L'anticipo passa a chi deve autorizzarlo. Il capo riceve un avviso.",
+        lambda a, u, d: anticipi.approva(a, u),
+        tema="success",
+        fatto="Anticipo approvato.",
+    ),
+    "importo": Azione(
+        "Correggi l'importo",
+        "L'importo chiesto dal capo resta visibile.",
+        lambda a, u, d: anticipi.correggi_importo(a, u, d["importo"], d["motivo"]),
+        lambda anticipo, **k: AnticipoImportoForm(initial={"importo": anticipo.importo}, **k),
+        "secondary",
+        "Importo corretto.",
+    ),
+    "centro": Azione(
+        "Cambia centro di costo",
+        "Il cambio resta nello storico.",
+        lambda a, u, d: anticipi.imposta_centro(a, u, d["centro"]),
+        _centro,
+        fatto="Centro di costo salvato.",
+    ),
+    "respingi": Azione(
+        "Respingi",
+        "La richiesta si chiude e non si può riaprire. Il capo riceve il motivo.",
+        lambda a, u, d: anticipi.respingi(a, u, d["motivo"]),
+        lambda anticipo, **k: MotivoForm(**k),
+        "danger",
+        "Anticipo respinto.",
+    ),
+    "autorizza": Azione(
+        "Autorizza",
+        "La tua autorizzazione resta registrata sull'anticipo e non si può ritirare.",
+        lambda a, u, d: anticipi.autorizza(a, u),
+        tema="success",
+        fatto="Autorizzazione registrata.",
+    ),
+    "rimanda": Azione(
+        "Rimanda alla segreteria",
+        "L'anticipo torna in verifica. Le autorizzazioni già date andranno ripetute.",
+        lambda a, u, d: anticipi.rimanda(a, u, d["motivo"]),
+        lambda anticipo, **k: MotivoForm(**k),
+        "secondary",
+        "Anticipo rimandato alla segreteria.",
+    ),
+    "eroga": Azione(
+        "Registra il versamento",
+        "Fai prima il bonifico, poi registralo qui. Da questo momento l'importo è impegnato sul "
+        "budget, finché l'anticipo non si chiude.",
+        lambda a, u, d: anticipi.eroga(a, u, data=d["data"], riferimento=d["riferimento"]),
+        lambda anticipo, **k: PagamentoForm(**k),
+        fatto="Versamento registrato.",
+    ),
+    "restituzione": Azione(
+        "Registra la restituzione",
+        "Registrala solo quando il denaro è arrivato: l'anticipo si chiude.",
+        lambda a, u, d: anticipi.registra_restituzione(a, u, **d),
+        _restituzione,
+        fatto="Restituzione registrata: l'anticipo è chiuso.",
+    ),
+    "annulla-autorizzato": Azione(
+        "Annulla, non serve più",
+        "Per esempio perché l'evento non si fa. Il denaro non è ancora stato versato. Il capo riceve "
+        "il motivo.",
+        lambda a, u, d: anticipi.annulla(a, u, d["motivo"]),
+        lambda anticipo, **k: MotivoForm(**k),
+        "danger",
+        "Anticipo annullato.",
+    ),
+    "annulla": Azione(
+        "Annulla la richiesta",
+        "La richiesta resta nell'elenco come annullata.",
+        lambda a, u, d: anticipi.annulla(a, u),
+        tema="danger",
+        fatto="Richiesta annullata.",
+    ),
+}
+
+
+def possibili_anticipo(anticipo: Anticipo, utente: Any) -> list[str]:
+    nomi: list[str] = []
+    if piattaforma().e_segreteria(utente):
+        if anticipo.stato == StatoAnticipo.RICHIESTO:
+            nomi.append("prendi-in-carico")
+        if anticipo.stato == StatoAnticipo.IN_VERIFICA:
+            nomi += ["approva", "importo", "centro", "respingi"]
+        if anticipo.stato == StatoAnticipo.AUTORIZZATO:
+            nomi += ["eroga", "annulla-autorizzato"]
+        if anticipi.si_puo_restituire(anticipo):
+            nomi.append("restituzione")
+    if passaggi.puo_decidere(utente, anticipo):
+        nomi += ["autorizza", "rimanda"]
+    if anticipo.stato == StatoAnticipo.RICHIESTO and agisce_come_titolare(utente, anticipo):
         nomi.append("annulla")
     return nomi
