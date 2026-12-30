@@ -19,6 +19,7 @@ from . import chilometri, giustificativi, iban, openrouteservice
 from .interfacce import Persona, piattaforma
 from .models import (
     Allegato,
+    Anticipo,
     CategoriaSpesa,
     Localita,
     NotaSpese,
@@ -27,29 +28,20 @@ from .models import (
     RigaSpesa,
     Stato,
 )
+from .passaggi import avvisa_titolare, blocca, richiedi_segreteria
 from .visibilita import e_beneficiario
 
 Calcolo = CategoriaSpesa.Calcolo
 
 
-def agisce_come_titolare(utente: Any, nota: NotaSpese) -> bool:
-    """Il beneficiario; la segreteria solo sulle note che ha compilato per altri."""
+def agisce_come_titolare(utente: Any, nota: NotaSpese | Anticipo) -> bool:
+    """Il beneficiario; la segreteria solo su ciò che ha compilato per altri."""
     return e_beneficiario(utente, nota) or (nota.per_conto and piattaforma().e_segreteria(utente))
 
 
-def richiedi_titolare(utente: Any, nota: NotaSpese) -> None:
+def richiedi_titolare(utente: Any, nota: NotaSpese | Anticipo) -> None:
     if not agisce_come_titolare(utente, nota):
         raise PermissionDenied
-
-
-def richiedi_segreteria(utente: Any) -> None:
-    if not piattaforma().e_segreteria(utente):
-        raise PermissionDenied
-
-
-def blocca(nota: NotaSpese) -> NotaSpese:
-    """La nota riletta e bloccata fino alla fine della transazione."""
-    return NotaSpese.objects.select_for_update(of=("self",)).get(pk=nota.pk)
 
 
 def _bozza(nota: NotaSpese, utente: Any) -> NotaSpese:
@@ -63,7 +55,7 @@ def _bozza(nota: NotaSpese, utente: Any) -> NotaSpese:
 # --- Testata ------------------------------------------------------------------------------
 
 
-def _campi_persona(persona: Persona) -> dict[str, int]:
+def campi_persona(persona: Persona) -> dict[str, int]:
     tipo, _, pk = persona.chiave.partition("-")
     return {f"{tipo}_id": int(pk)}
 
@@ -80,7 +72,7 @@ def crea_nota(
         richiedi_segreteria(utente)
     elif capo is None:
         raise PermissionDenied
-    campi: dict[str, Any] = _campi_persona(persona) if persona else {"capo_id": capo}
+    campi: dict[str, Any] = campi_persona(persona) if persona else {"capo_id": capo}
     nota = NotaSpese(
         **campi,
         evento=evento,
@@ -160,20 +152,6 @@ def imposta_iban(
         di = {"capo_id": nota.capo_id} if nota.capo_id else {"esterno_id": nota.esterno_id}
         salva_profilo(utente, valore, intestatario, di=di)  # type: ignore[arg-type]
     return nota
-
-
-def avvisa_titolare(nota: NotaSpese, titolo: str, testo: str, modello: str) -> None:
-    """Un beneficiario esterno non ha un account: lo informa la segreteria."""
-    if nota.capo_id is None:
-        return
-    p = piattaforma()
-    p.avvisa(
-        [p.utente_del_capo(nota.capo_id)],
-        f"{nota}: {titolo.lower()}" if nota.numero else titolo,
-        f"{testo}\n\nEvento: {nota.evento}",
-        f"/note-spese/{nota.pk}/",
-        modello,
-    )
 
 
 # --- Righe --------------------------------------------------------------------------------
@@ -274,7 +252,7 @@ def salva_viaggio(
             if persona.chiave not in chiavi:
                 chiavi.add(persona.chiave)
                 Passeggero.objects.create(
-                    riga=riga, nome=persona.nome, capo_id=_campi_persona(persona)["capo_id"]
+                    riga=riga, nome=persona.nome, capo_id=campi_persona(persona)["capo_id"]
                 )
         for nome in altri or []:
             Passeggero.objects.create(riga=riga, nome=nome)

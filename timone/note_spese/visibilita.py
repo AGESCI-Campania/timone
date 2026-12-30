@@ -5,10 +5,10 @@ from typing import Any
 from django.db.models import Q, QuerySet
 
 from .interfacce import piattaforma
-from .models import NotaSpese, ProfiloPagamento
+from .models import Anticipo, NotaSpese, ProfiloPagamento
 
 
-def e_beneficiario(utente: Any, oggetto: NotaSpese | ProfiloPagamento) -> bool:
+def e_beneficiario(utente: Any, oggetto: NotaSpese | Anticipo | ProfiloPagamento) -> bool:
     capo = piattaforma().capo_id(utente)
     return capo is not None and capo == oggetto.capo_id
 
@@ -33,28 +33,39 @@ def accede(utente: Any) -> bool:
     return piattaforma().capo_id(utente) is not None or vede_oltre_alle_proprie(utente)
 
 
+def _regola(utente: Any, inviate: Q) -> Q | None:
+    """La regola di § 8, uguale per note e anticipi. None = tutto."""
+    p = piattaforma()
+    if p.e_segreteria(utente):
+        return None
+    capo = p.capo_id(utente)
+    proprie = Q(capo=capo) if capo is not None else Q(pk__in=())
+    if p.e_organizzazione(utente) or p.titolare_per(utente, p.collegio()):
+        return proprie | inviate
+    return proprie | inviate & Q(centro__in=p.centri_incaricato(utente))
+
+
 def visibili(utente: Any) -> QuerySet[NotaSpese]:
     """Segreteria e amministratore: tutte. Le bozze degli altri non le vede nessun altro.
 
     Chi autorizza (Incaricati all'Organizzazione; Responsabili regionali solo se quelli mancano)
     vede tutte le note inviate; un incaricato quelle dei propri centri; un capo le proprie.
     """
-    p = piattaforma()
-    if p.e_segreteria(utente):
-        return NotaSpese.objects.all()
-    capo = p.capo_id(utente)
-    proprie = Q(capo=capo) if capo is not None else Q(pk__in=())
-    inviate = Q(numero__isnull=False)
-    if p.e_organizzazione(utente) or p.titolare_per(utente, p.collegio()):
-        return NotaSpese.objects.filter(proprie | inviate)
-    return NotaSpese.objects.filter(proprie | inviate & Q(centro__in=p.centri_incaricato(utente)))
+    regola = _regola(utente, Q(numero__isnull=False))
+    return NotaSpese.objects.all() if regola is None else NotaSpese.objects.filter(regola)
 
 
-def vede_iban(utente: Any, oggetto: NotaSpese | ProfiloPagamento) -> bool:
+def anticipi_visibili(utente: Any) -> QuerySet[Anticipo]:
+    """Stessa regola delle note. Un anticipo non ha bozza: è inviato appena si chiede."""
+    regola = _regola(utente, Q(pk__isnull=False))
+    return Anticipo.objects.all() if regola is None else Anticipo.objects.filter(regola)
+
+
+def vede_iban(utente: Any, oggetto: NotaSpese | Anticipo | ProfiloPagamento) -> bool:
     """In chiaro solo al titolare e alla segreteria."""
     return e_beneficiario(utente, oggetto) or piattaforma().e_segreteria(utente)
 
 
-def iban_in_chiaro(utente: Any, oggetto: NotaSpese | ProfiloPagamento) -> str:
+def iban_in_chiaro(utente: Any, oggetto: NotaSpese | Anticipo | ProfiloPagamento) -> str:
     """L'IBAN per chi lo può vedere, mascherato per tutti gli altri."""
     return oggetto._iban() if vede_iban(utente, oggetto) else oggetto.iban_mascherato
