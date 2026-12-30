@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}Import di Rover e Scolte{% endblock %}
+{% block content %}
+  <h1>Import di Rover e Scolte</h1>
+  {% if not da_confermare %}<p>Questo import è concluso: {{ voce.get_stato_display|lower }}.</p>{% endif %}
+  <ul>
+    <li>Anno scout: <strong>{{ voce.anno_scout|anno_scout|default:"nessuno" }}</strong></li>
+    <li>Righe nel file: {{ riepilogo.righe }}</li>
+    <li>Rover e Scolte da salvare: <strong>{{ riepilogo.validi }}</strong> (nuovi: {{ riepilogo.nuovi }}; già presenti: {{ riepilogo.gia_presenti }})</li>
+    <li>Senza email: {{ riepilogo.senza_email }}</li>
+    {% for branca, quanti in riepilogo.altre_branche.items %}<li>{{ branca }}: {{ quanti }}, non caricati</li>{% endfor %}
+    <li>Righe lasciate fuori per un'anomalia: <strong>{{ riepilogo.anomalie }}</strong></li>
+    <li>Non più presenti, da segnare come non censiti: <strong>{{ riepilogo.non_piu_presenti }}</strong></li>
+  </ul>
+  {% if da_confermare %}
+    {% if molti_escono %}<div class="alert theme-warning" role="alert"><p>Sono molte le persone che non risultano più. Controlla che il file sia di tutta la regione.</p></div>{% endif %}
+    <form method="post" class="d-flex flex-wrap gap-3 mb-5">
+      {% csrf_token %}
+      {% if voce.righe %}<button type="submit" name="conferma" value="1" class="btn-solid theme-primary">Conferma l'import</button>{% endif %}
+      <button type="submit" name="annulla" value="1" class="btn-outline theme-secondary">Annulla</button>
+    </form>
+  {% endif %}
+  {% if voce.anomalie %}
+    <h2>Anomalie</h2>
+    <p>Queste righe non vengono salvate. Il numero è quello della riga nel file.</p>
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th scope="col">Riga</th><th scope="col">Motivo</th></tr></thead>
+        <tbody>{% for riga, motivo in voce.anomalie %}<tr><td>{{ riga }}</td><td>{{ motivo }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  {% endif %}
+  {% if persone.object_list %}
+    <h2>Persone da salvare</h2>
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th scope="col">Nome</th><th scope="col">Codice socio</th><th scope="col">Email</th><th scope="col">Ordinale del gruppo</th></tr></thead>
+        <tbody>{% for p in persone %}<tr><th scope="row">{{ p.nome }} {{ p.cognome }}</th><td>{{ p.codice_socio }}</td><td>{{ p.email|default:"manca" }}</td><td>{{ p.ordinale }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    {% include "pubblici/_pagine.html" with pagina=persone %}
+  {% endif %}
+  <p><a href="{% url 'pubblici:giovani' %}">Torna a Rover e Scolte</a></p>
+{% endblock %}

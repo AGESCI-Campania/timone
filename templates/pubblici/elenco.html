@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block page_title %}Pubblici{% endblock %}
+{% block content %}
+  <h1>Pubblici</h1>
+  <p>Un pubblico è un insieme di persone scelto con dei criteri. Si aggiorna da solo e si può usare per una mailing list o per la newsletter.</p>
+  <p class="d-flex flex-wrap gap-3">
+    <a href="{% url 'pubblici:nuovo' %}" class="btn-solid theme-primary">Nuovo pubblico</a>
+    {% if segreteria %}<a href="{% url 'pubblici:giovani' %}" class="btn-outline theme-primary">Rover e Scolte</a>{% endif %}
+  </p>
+  {% if righe %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th scope="col">Nome</th><th scope="col">Chi comprende</th><th scope="col">Destinatari previsti</th><th scope="col">Azioni</th></tr></thead>
+        <tbody>
+          {% for riga in righe %}
+            <tr>
+              <th scope="row">{{ riga.pubblico.nome }}{% if riga.in_uso %} <span class="badge theme-info">In uso</span>{% endif %}</th>
+              <td>{{ riga.descrizione }}</td>
+              <td>{{ riga.numero }}</td>
+              <td>{% if riga.modificabile %}<a href="{% url 'pubblici:modifica' riga.pubblico.pk %}">Modifica</a>{% else %}Lo modifica la segreteria{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>Non c'è ancora nessun pubblico.</p>
+  {% endif %}
+{% endblock %}

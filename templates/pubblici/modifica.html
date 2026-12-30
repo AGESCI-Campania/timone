@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block page_title %}{% if pubblico %}Modifica pubblico{% else %}Nuovo pubblico{% endif %}{% endblock %}
+{% block content %}
+  <h1>{% if pubblico %}Modifica pubblico{% else %}Nuovo pubblico{% endif %}</h1>
+  {% if in_uso %}<div class="alert theme-warning" role="alert"><p>Il pubblico è in uso: cambiandolo cambia anche chi riceve i messaggi.</p></div>{% endif %}
+  {% if numero is not None %}<div class="alert theme-info" role="status"><p>Destinatari previsti: <strong>{{ numero }}</strong>. {{ descrizione }}. Non è ancora salvato.</p></div>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    {{ blocchi.management_form }}
+    {{ blocchi.non_form_errors }}
+    <p>I criteri dello stesso riquadro valgono tutti insieme. Fra un riquadro e l'altro ne basta uno. Senza criteri il pubblico comprende tutti.</p>
+    {% for blocco in blocchi %}
+      <fieldset class="card mb-5">
+        <div class="card-body">
+          <legend class="fs-lg">{% if forloop.first %}Criteri{% else %}Oppure{% endif %}</legend>
+          {{ blocco.as_p }}
+        </div>
+      </fieldset>
+    {% endfor %}
+    <p class="d-flex flex-wrap gap-3">
+      <button type="submit" class="btn-solid theme-primary">Salva</button>
+      <button type="submit" name="calcola" value="1" class="btn-outline theme-primary">Calcola i destinatari</button>
+      {% if altre_possibili %}<button type="submit" name="aggiungi" value="1" class="btn-outline theme-secondary">Aggiungi un'alternativa</button>{% endif %}
+      <a href="{% url 'pubblici:elenco' %}" class="btn-outline theme-secondary">Annulla</a>
+    </p>
+  </form>
+  {% if pubblico and not in_uso %}
+    <form method="post" action="{% url 'pubblici:elimina' pubblico.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn-outline theme-danger">Elimina il pubblico</button>
+    </form>
+  {% endif %}
+{% endblock %}
