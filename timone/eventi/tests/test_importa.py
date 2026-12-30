@@ -4,8 +4,10 @@ import datetime
 import io
 
 import pytest
+from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
+from django.utils import timezone
 from openpyxl import Workbook, load_workbook
 
 from timone.accounts.models import User
@@ -170,3 +172,27 @@ def test_file_non_validi(carica, riga):
     ignota = xlsx([*riga(), "x"], colonne=[*importa.COLONNE.values(), "Altro"])
     assert "colonne sconosciute" in carica(ignota).text
     assert not ImportEventi.objects.exists()
+
+
+def test_il_file_dura_30_giorni(db, segreteria, django_capture_on_commit_callbacks):
+    def crea(giorni, stato):
+        caricato = ImportEventi.objects.create(
+            caricato_da=segreteria, file=ContentFile(b"x", name="eventi.xlsx"), stato=stato
+        )
+        quando = timezone.now() - datetime.timedelta(days=giorni)
+        ImportEventi.objects.filter(pk=caricato.pk).update(caricato_il=quando)
+        return caricato
+
+    fatto, lasciato, recente = (
+        crea(31, "CONFERMATO"),
+        crea(31, "ANTEPRIMA"),
+        crea(29, "ANTEPRIMA"),
+    )
+    archivio, nome = fatto.file.storage, fatto.file.name
+    with django_capture_on_commit_callbacks(execute=True):
+        assert importa.elimina_file_scaduti() == 2
+    for caricato in (fatto, lasciato, recente):
+        caricato.refresh_from_db()
+    assert not archivio.exists(nome) and not fatto.file and fatto.stato == "CONFERMATO"
+    assert lasciato.stato == "ANNULLATO"
+    assert recente.file and recente.stato == "ANTEPRIMA"

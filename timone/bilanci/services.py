@@ -8,18 +8,17 @@ from django.db.models.signals import post_save
 
 from timone.accounts import permessi
 from timone.anagrafica.models import Capo
-from timone.core.anno import anno_scout, inizio
 from timone.core.storico import registra
 from timone.eventi.models import Evento, TipoEvento
 from timone.eventi.services import RegolaViolata, aggiorna_campi
 from timone.eventi.services import blocca as blocca_evento
 
 from .calcolo import quadro, variante_di
+from .conservazione import bilanci_da_conservare
 from .models import Bilancio, DatiSegreteria, EntrataBilancio, FondoGestione, RigaPrimaNota
 from .transizioni import blocca, per_modifica
 from .voci import A_QUOTA, Conto, Fase, Voce, entrate
 
-ANNI_CONSERVAZIONE = 10  # dalla fine dell'anno scout dell'evento
 RIGHE_MASSIME = 500  # il modello nazionale ne ha 147; oltre, il PDF diventa lento
 
 
@@ -189,9 +188,7 @@ def impedimento_unione(origine: Evento) -> str:
 def capo_trattenuto(capo: Capo) -> bool:
     """Capicampo, delegati e compilatori di bilanci inviati, per dieci anni (A-08)."""
     return (
-        Bilancio.objects.filter(
-            inviato_il__isnull=False, evento__al__gte=inizio(anno_scout() - ANNI_CONSERVAZIONE)
-        )
+        bilanci_da_conservare()
         .filter(
             Q(compilatore=capo)
             | Q(evento__capicampo__capo=capo)

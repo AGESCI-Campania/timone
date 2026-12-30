@@ -144,7 +144,7 @@ def test_importo_corretto_conserva_quello_chiesto(crea_anticipo, capo, segreteri
 
 def test_firma_doppia_vacante_e_rinvio(crea_anticipo, capo, nomina, segreteria):
     """Le stesse regole delle note: una firma per posto, chi è solo basta, il rinvio azzera."""
-    Impostazioni.objects.create(regola="DOPPIA")
+    Impostazioni.objects.create(pk=1, regola="DOPPIA")
     lei, lui = nomina("IRO", "F"), nomina("IRO", "M")
     a = anticipi.autorizza(crea_anticipo(capo, "APPROVATO"), lei)
     assert a.stato == "APPROVATO"

@@ -496,8 +496,9 @@ def _file_dopo_la_fine(importazione: ImportAnagrafica) -> None:
         transaction.on_commit(lambda: _elimina_file(importazione), robust=True)
 
 
-def elimina_file_scaduti() -> None:
-    """Lavoro periodico (A-08): 30 giorni, o appena possibile se il file contiene ragazzi."""
+def elimina_file_scaduti() -> int:
+    """Quanti file ha tolto. Lavoro periodico (A-08): 30 giorni, o appena possibile se il file contiene ragazzi."""
+    quanti = 0
     for importazione in ImportAnagrafica.objects.exclude(file=""):
         in_attesa = importazione.stato == Stato.ANTEPRIMA
         giorni = GIORNI_ANTEPRIMA_RAGAZZI if importazione.file_da_eliminare_subito else GIORNI_FILE
@@ -509,6 +510,8 @@ def elimina_file_scaduti() -> None:
                 continue
         if scaduto or (importazione.file_da_eliminare_subito and not in_attesa):
             _elimina_file(importazione)
+            quanti += 1
+    return quanti
 
 
 # --- Scrittura --------------------------------------------------------------------------------

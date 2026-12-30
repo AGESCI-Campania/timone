@@ -3,23 +3,25 @@
 Una nota raccoglie le spese di **una sola occasione**: un campo, uno stage, una riunione. Per un'altra
 occasione serve un'altra nota. Si compila anche dal telefono e si può interrompere: resta in bozza.
 
+![Una nota spese da integrare, dal telefono](immagini/nota-spese.png)
+
 ## Compilare la nota
 
-1. Apri **Note spese** → **Nuova nota**.
+1. Apri «Note spese» → «Nuova nota».
 2. Cerca l'evento e sceglilo dall'elenco. Se non c'è, tocca «L'evento non c'è: crealo»: puoi usarlo
    subito, la segreteria lo controllerà dopo.
 3. Scrivi con quale incarico hai partecipato e, se lo sai, scegli il centro di costo.
-4. Inserisci l'**IBAN**. La volta dopo lo trovi già scritto; lo puoi cambiare in **Il mio IBAN**.
-5. Tocca **Aggiungi una spesa** per ogni spesa.
+4. Inserisci l'«IBAN». La volta dopo lo trovi già scritto; lo puoi cambiare in «Il mio IBAN».
+5. Tocca «Aggiungi una spesa» per ogni spesa.
 
 ## Le spese in auto
 
-- **Auto, andata e ritorno**: il viaggio da casa all'evento. Inserisci l'andata, poi tocca **Aggiungi
-  il ritorno**: Timone copia tutto e inverte partenza e arrivo.
+- **Auto, andata e ritorno**: il viaggio da casa all'evento. Inserisci l'andata, poi tocca «Aggiungi
+  il ritorno»: Timone copia tutto e inverte partenza e arrivo.
 - **Auto, altri spostamenti**: i viaggi durante l'evento.
 
 Cerca il comune di partenza e quello di arrivo: i chilometri li calcola Timone. Per una città fuori
-dall'Italia scrivi il nome e tocca **Cerca all'estero**. Indica la targa e chi era in auto con te; chi non
+dall'Italia scrivi il nome e tocca «Cerca all'estero». Indica la targa e chi era in auto con te; chi non
 è nell'elenco si scrive a nome libero.
 
 Rimborso per le spese dal 12 ottobre 2026:
@@ -34,7 +36,7 @@ Se all'andata e al ritorno eravate in numero diverso, conta il tratto più lungo
 spostamenti ogni tratta conta da sola e il numero di persone non cambia il rimborso.
 
 Se compare «da calcolare», il servizio delle distanze non rispondeva o manca la tariffa di quel giorno.
-Tocca **Riprova a calcolare**, oppure invia lo stesso: completerà la segreteria.
+Tocca «Riprova a calcolare», oppure invia lo stesso: completerà la segreteria.
 
 ## I giustificativi
 
@@ -46,8 +48,9 @@ Tocca **Riprova a calcolare**, oppure invia lo stesso: completerà la segreteria
 
 ## Inviare
 
-In fondo alla nota spunta la dichiarazione e tocca **Invia**. La nota riceve un numero e non si può più
-modificare. Puoi annullarla finché la segreteria non la prende in carico.
+In fondo alla nota spunta la dichiarazione e tocca «Invia». Ogni spesa che lo richiede deve avere il
+giustificativo, e serve l'IBAN. La nota riceve un numero e non si può più
+modificare. Con «Annulla la nota» puoi annullarla finché la segreteria non la prende in carico.
 
 ## Se hai ricevuto un anticipo
 
@@ -67,6 +70,8 @@ toglie l'anticipo dal totale e mostra quanto riceverai o quanto devi restituire.
 | Autorizzata, da pagare | aspetta il bonifico |
 | Liquidata | pagata, o chiusa senza bonifico se bastava l'anticipo |
 | Respinta | chiusa senza rimborso, con il motivo |
+| Annullata | l'hai annullata tu |
+| Decaduta | era ancora in bozza quando l'anno è stato chiuso |
 
 Quando la segreteria chiude un anno scout (dopo il 30 settembre), le bozze di quell'anno decadono: invia
 le note prima possibile.

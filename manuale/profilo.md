@@ -1,0 +1,73 @@
+# Pagina iniziale, profilo, avvisi e deleghe
+
+Guida per tutti.
+
+![Pagina iniziale di un capo dal telefono](immagini/pagina-iniziale.png)
+
+## La pagina iniziale
+
+In «Cose da fare» trovi quello che aspetta proprio te, per esempio una nota in bozza o un bilancio da
+compilare. Le voci urgenti sono in cima. Tocca una voce per andare alla pagina giusta. Se non c'è niente
+leggi «Niente in sospeso».
+
+Il menù mostra solo le parti che puoi usare.
+
+Timone si usa anche dal telefono e si può aggiungere alla schermata Home.
+
+## Il tuo profilo
+
+Si apre in alto a destra, con «Profilo» o con la tua foto. Ci trovi l'email di accesso, il codice socio e
+«I tuoi ruoli».
+
+Password, email di accesso e foto si cambiano su Sestante. I dati anagrafici li corregge il tuo gruppo su
+BuonaStrada.
+
+Se l'account non è collegato a te, usa «Collega l'account al tuo codice socio»: scrivi il codice socio e la
+segreteria controlla.
+
+## Avvisi per email
+
+Di norma arrivano all'email di accesso. Per usarne un'altra:
+
+1. Scrivila in «Email per gli avvisi» e premi «Salva».
+2. Apri il link che ricevi a quell'indirizzo e conferma. Il link vale 3 giorni.
+
+Finché non confermi, gli avvisi arrivano dove arrivavano prima. Per tornare all'email di accesso lascia il
+campo vuoto e salva.
+
+## Notifiche push
+
+1. Su ogni telefono o computer apri il profilo e premi «Attiva su questo dispositivo».
+2. Su iPhone e iPad prima aggiungi Timone alla schermata Home, poi aprilo da lì.
+
+Per non riceverle più togli la spunta a «Mandami le notifiche sui dispositivi qui sotto» e premi «Salva la
+preferenza». Con «Togli» elimini un solo dispositivo.
+
+Se leggi «Le notifiche push non sono ancora attive», non sono state configurate sul sito.
+
+## Dare una delega sul tuo ruolo
+
+Possono farlo gli Incaricati regionali all'Organizzazione, i Responsabili regionali e gli incaricati di un
+centro di costo.
+
+1. Apri il profilo e premi «Le tue deleghe».
+2. In «Nuova delega» scegli «Ruolo da delegare».
+3. Scrivi codice socio e cognome della persona a cui dai la delega.
+4. Scrivi l'«Ultimo giorno della delega» e premi «Dai la delega».
+
+- La persona può fare le stesse cose che fai tu con quel ruolo, ma non può delegare a sua volta.
+- Se non ha un account riceve un invito all'email di BuonaStrada.
+- Se quell'email manca o è già usata, la delega non si crea. La segreteria viene avvisata: ripeti la delega
+  quando la persona ha un account.
+- La delega finisce nel giorno indicato, quando premi «Revoca» o quando finisce il tuo ruolo.
+
+La delega sul bilancio di un evento è un'altra cosa: vedi [Bilancio di un evento](bilanci-eventi.md).
+
+## Quando la segreteria usa Timone al tuo posto
+
+Succede per assistenza. Resta sempre registrato chi ha agito davvero. Le scelte del tuo profilo e le tue
+deleghe non le può cambiare.
+
+## Informativa sulla privacy
+
+Si apre da «Privacy», in fondo a ogni pagina.

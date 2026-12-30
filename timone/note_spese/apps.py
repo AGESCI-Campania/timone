@@ -10,6 +10,7 @@ class NoteSpeseConfig(AppConfig):
         from timone.bilanci.ganci import NOTE_LIQUIDATE
         from timone.centri.budget import FONTI_IMPEGNATO, FONTI_SPESO
         from timone.core import cose_da_fare
+        from timone.core.conservazione import Regola, registra_regola
         from timone.core.impostazioni import Pannello, registra_pannello
         from timone.core.management.commands.dati_iniziali import CARICAMENTI
         from timone.core.management.commands.scheduler import LAVORI
@@ -17,7 +18,7 @@ class NoteSpeseConfig(AppConfig):
         from timone.core.testi import registra_modello
         from timone.eventi.services import UNIONE
 
-        from . import anticipi, caricamento, compilazione, conti, copie, promemoria, visibilita
+        from . import anticipi, caricamento, conservazione, conti, copie, promemoria, visibilita
         from .compiti import da_fare
         from .interfacce import piattaforma
         from .testi import MODELLI
@@ -36,7 +37,21 @@ class NoteSpeseConfig(AppConfig):
             registra_modello(modello)
         cose_da_fare.registra(da_fare)
         TRATTIENI.append(conti.capo_trattenuto)
-        ANONIMIZZA_ANCHE.append(lambda capo: compilazione.cancella_iban_profilo(capo.pk))
+        ANONIMIZZA_ANCHE.append(lambda capo: conservazione.dimentica_capo(capo.pk))
+        registra_regola(
+            Regola(
+                "Note spese, anticipi, giustificativi e loro copie su Drive",
+                "10 anni dalla fine dell'anno scout",
+                conservazione.elimina_documenti_scaduti,
+            )
+        )
+        registra_regola(
+            Regola(
+                "IBAN salvati nel profilo",
+                "24 mesi dall'ultimo censimento o, per chi non è socio, dall'ultima richiesta",
+                conservazione.elimina_iban_scaduti,
+            )
+        )
 
         p = piattaforma()
 

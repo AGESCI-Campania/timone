@@ -6,13 +6,13 @@ doppio clic trovano lo stato nuovo. Le chiamate a OpenRouteService si fanno prim
 
 import datetime
 from decimal import Decimal
-from functools import partial
 from typing import Any
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 
+from timone.core.file_privati import elimina_file_dopo
 from timone.core.storico import registra
 
 from . import chilometri, giustificativi, iban, openrouteservice
@@ -318,11 +318,10 @@ def riprova_distanze(nota: NotaSpese, utente: Any) -> int:
     return nota.righe_da_calcolare
 
 
-def _elimina_allegati(allegati: Any) -> None:
+def elimina_allegati(allegati: Any) -> None:
     for allegato in allegati:
-        archivio, nome = allegato.file.storage, allegato.file.name
+        elimina_file_dopo(allegato.file)
         allegato.delete()
-        transaction.on_commit(partial(archivio.delete, nome))
 
 
 @transaction.atomic
@@ -331,7 +330,7 @@ def elimina_riga(riga: RigaSpesa, utente: Any) -> None:
     nota = _bozza(riga.nota, utente)
     collegati = list(riga.allegati.all())
     riga.delete()
-    _elimina_allegati(a for a in collegati if not a.righe.exists())
+    elimina_allegati(a for a in collegati if not a.righe.exists())
     chilometri.ricalcola(nota)
 
 
@@ -371,10 +370,4 @@ def carica(nota: NotaSpese, utente: Any, file: Any, righe: list[RigaSpesa]) -> A
 @transaction.atomic
 def elimina_allegato(allegato: Allegato, utente: Any) -> None:
     _bozza(allegato.nota, utente)
-    _elimina_allegati([allegato])
-
-
-@transaction.atomic
-def cancella_iban_profilo(capo_id: int) -> None:
-    """Per la conservazione dei dati (A-08): toglie l'IBAN proposto, non quello delle note."""
-    ProfiloPagamento.objects.filter(capo=capo_id).delete()
+    elimina_allegati([allegato])

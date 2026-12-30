@@ -37,3 +37,8 @@ def di(oggetto: models.Model) -> models.QuerySet[Storico]:
     return Storico.objects.filter(
         tipo_oggetto=ContentType.objects.get_for_model(oggetto), id_oggetto=str(oggetto.pk)
     ).select_related("utente", "utente_reale")
+
+
+def dimentica(oggetto: models.Model) -> None:
+    """Prima di eliminare un documento scaduto (A-08): le sue voci possono contenere nomi."""
+    di(oggetto).delete()

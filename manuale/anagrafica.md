@@ -1,13 +1,15 @@
 # Anagrafica: guida per la segreteria
 
-Le pagine sono nel menù **Anagrafica**. Le vedono solo la segreteria e l'amministratore.
+Le pagine sono nel menù «Anagrafica». Le vedono solo la segreteria e l'amministratore.
+
+![Gli incarichi regionali e i posti vacanti](immagini/incarichi.png)
 
 ## Importare i capi da BuonaStrada
 
 1. Da BuonaStrada scarica l'export «Ricerca Soci» in CSV. Non aprirlo e non salvarlo con Excel: il
    formato cambierebbe.
-2. In **Import da BuonaStrada** carica il file. Si apre l'anteprima: niente è ancora cambiato.
-3. Controlla l'anteprima, poi **Conferma l'import** o **Annulla l'import**.
+2. In «Import da BuonaStrada» carica il file e premi «Carica e vedi l'anteprima». Si apre l'anteprima: niente è ancora cambiato.
+3. Controlla l'anteprima, poi «Conferma l'import» o «Annulla l'import».
 
 Che cosa guardare nell'anteprima:
 
@@ -51,7 +53,7 @@ un altro codice socio?».
 
 ## Incarichi regionali
 
-La pagina mostra chi è in carica oggi e i posti vacanti. Con **Assegna** cerchi il capo e indichi le
+La pagina mostra chi è in carica oggi e i posti vacanti. Con «Assegna» cerchi il capo e indichi le
 date; Timone propone la fine dell'anno scout.
 
 - Responsabili regionali e Incaricati hanno un posto maschile e uno femminile.
@@ -64,7 +66,7 @@ solo: la pagina lo segnala.
 
 ## Zone e gruppi
 
-Nascono con la conferma di un import. Se rinomini una zona, il nome di prima resta come nome
+Nascono con la conferma di un import; una zona si può aggiungere anche a mano, con «Aggiungi una zona». Se rinomini una zona, il nome di prima resta come nome
 equivalente. Una zona creata due volte si può unire a quella giusta: l'unione non si annulla.
 
 ## Beneficiari esterni

@@ -2,7 +2,7 @@
 {% block page_title %}Zone{% endblock %}
 {% block content %}
   <h1>Zone</h1>
-  <p>Le zone nuove si creano da sole quando confermi un import che le contiene.</p>
+  <p>Le zone nuove si creano da sole quando confermi un import che le contiene. Puoi anche aggiungerne una qui sotto.</p>
   <ul class="list-group">
     {% for z in zone %}
       <li class="list-group-item"><a href="{% url 'organizzazione:zona' z.pk %}">{{ z }}</a>{% if not z.attiva %} <span class="badge theme-secondary">Non in uso</span>{% endif %}

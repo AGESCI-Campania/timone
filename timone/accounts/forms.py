@@ -76,8 +76,8 @@ class RuoloForm(forms.Form):
 
 class DelegaForm(forms.Form):
     ruolo = forms.ModelChoiceField(Ruolo.objects.none(), label="Ruolo da delegare")
-    codice_socio = CampoCodiceSocio("Codice socio di chi deleghi")
-    cognome = forms.CharField(label="Cognome di chi deleghi", max_length=100)
+    codice_socio = CampoCodiceSocio("Codice socio della persona a cui dai la delega")
+    cognome = forms.CharField(label="Cognome della persona a cui dai la delega", max_length=100)
     al = _data("Ultimo giorno della delega")
 
     def __init__(self, *args: Any, utente: User, **kwargs: Any) -> None:

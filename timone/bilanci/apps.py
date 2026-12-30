@@ -9,12 +9,13 @@ class BilanciConfig(AppConfig):
         from timone.accounts.permessi import e_segreteria
         from timone.anagrafica.anonimizzazione import TRATTIENI
         from timone.core import cose_da_fare
+        from timone.core.conservazione import Regola, registra_regola
         from timone.core.management.commands.scheduler import LAVORI
         from timone.core.menu import Sezione, Voce, registra_sezione
         from timone.eventi import services as eventi
         from timone.eventi.visibilita import vede_il_modulo
 
-        from . import services
+        from . import conservazione, services
         from .compiti import da_fare
         from .promemoria import promemoria_scadenze
         from .transizioni import ricontrolla_compilatori
@@ -24,6 +25,13 @@ class BilanciConfig(AppConfig):
         eventi.CONTROLLI_MODIFICA.append(services.controlla_cambio_tipo)
         eventi.IMPEDIMENTI_UNIONE.append(services.impedimento_unione)
         TRATTIENI.append(services.capo_trattenuto)
+        registra_regola(
+            Regola(
+                "Eventi, bilanci e loro documenti",
+                "10 anni dalla fine dell'anno scout",
+                conservazione.elimina_eventi_scaduti,
+            )
+        )
         cose_da_fare.registra(da_fare)
         LAVORI.append(promemoria_scadenze)
         registra_sezione(

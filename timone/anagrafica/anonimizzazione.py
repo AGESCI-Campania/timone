@@ -3,19 +3,20 @@
 Restano la riga, gli incarichi e tutto ciò che punta alla persona; spariscono i dati personali.
 """
 
+import datetime
 from collections.abc import Callable
 from typing import Any
 
 from django.db import transaction
-from django.db.models import Exists, OuterRef, Q, QuerySet
+from django.db.models import Exists, OuterRef, ProtectedError, Q, QuerySet
 from django.utils import timezone
 
 from timone.core.anno import anno_scout
-from timone.core.storico import registra
+from timone.core.storico import di, dimentica, registra
 
 from .blocco import blocca_anagrafica
 from .incarichi import incarichi_attivi
-from .models import Capo, Censimento, PossibileDoppione
+from .models import BeneficiarioEsterno, Capo, Censimento, PossibileDoppione
 
 # Un modulo che conserva documenti contabili di un capo aggiunge qui, da `ready()`, una funzione che
 # risponde vero finché servono: la persona resta identificabile.
@@ -72,3 +73,23 @@ def scaduti() -> QuerySet[Capo]:
 
 def anonimizza_scaduti() -> int:
     return sum(anonimizza(capo) for capo in scaduti())
+
+
+ESTERNI_SENZA_DOCUMENTI = datetime.timedelta(days=731)  # 24 mesi, per eccesso
+
+
+def elimina_esterni_scaduti() -> int:
+    """Persone non socie senza più note né anticipi, che nessuno ha toccato da 24 mesi."""
+    limite, quanti = timezone.now() - ESTERNI_SENZA_DOCUMENTI, 0
+    for esterno in BeneficiarioEsterno.objects.all():
+        ultima = di(esterno).first()  # la prima è la più recente
+        if ultima is None or ultima.quando >= limite:
+            continue
+        try:
+            with transaction.atomic():
+                dimentica(esterno)
+                esterno.delete()
+        except ProtectedError:  # ha ancora documenti
+            continue
+        quanti += 1
+    return quanti

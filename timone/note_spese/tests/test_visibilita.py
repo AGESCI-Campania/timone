@@ -7,7 +7,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.urls import reverse
 
 from timone.core.models import Storico
-from timone.note_spese import compilazione, iban, pdf, visibilita
+from timone.note_spese import compilazione, conservazione, iban, pdf, visibilita
 from timone.note_spese.models import NotaSpese, ProfiloPagamento
 
 from .conftest import ALTRO_IBAN, IBAN
@@ -105,7 +105,7 @@ def test_il_profilo_si_ritrova_nelle_note_nuove(crea_nota, capo, evento):
     compilazione.salva_profilo(capo, IBAN, "Nome Cognome", di={"capo_id": capo.capo_id})
     nota = compilazione.crea_nota(capo, evento=evento, incarico="Staff")
     assert (nota.iban_mascherato, nota.intestatario) == ("IT•• •••• 3456", "Nome Cognome")
-    compilazione.cancella_iban_profilo(capo.capo_id)
+    conservazione.dimentica_capo(capo.capo_id)
     assert not ProfiloPagamento.objects.exists()
 
 

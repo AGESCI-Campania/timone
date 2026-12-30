@@ -1,5 +1,7 @@
 """Bilanci, note spese, liste e conservazione: i punti in cui i moduli si toccano."""
 
+import datetime
+
 from django.utils import timezone
 
 from timone.anagrafica.anonimizzazione import trattenuto
@@ -27,6 +29,10 @@ def test_i_capicampo_di_un_bilancio_inviato_restano_identificabili(crea_capo):
     vecchio = timezone.localdate().replace(day=1)
     Evento.objects.filter(pk=evento.pk).update(
         dal=vecchio.replace(year=vecchio.year - 12), al=vecchio.replace(year=vecchio.year - 12)
+    )
+    assert trattenuto(capo)  # inviato quest'anno
+    Bilancio.objects.filter(evento=evento, fase="PREVENTIVO").update(
+        inviato_il=timezone.now() - datetime.timedelta(days=366 * 12)
     )
     assert not trattenuto(capo)
 

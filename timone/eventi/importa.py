@@ -24,6 +24,7 @@ from openpyxl.utils import get_column_letter
 
 from timone.accounts.models import User
 from timone.anagrafica.models import Capo
+from timone.core.file_privati import elimina_file_dopo
 from timone.core.storico import registra
 
 from . import buonacaccia
@@ -356,11 +357,10 @@ def annulla(caricato: ImportEventi, *, utente: Any) -> None:
     """L'import annullato non serve più: si toglie anche il file."""
     _solo_segreteria(utente)
     caricato = _blocca(caricato)
-    nome, archivio = caricato.file.name, caricato.file.storage
+    elimina_file_dopo(caricato.file)
     caricato.stato, caricato.concluso_il = ImportEventi.Stato.ANNULLATO, timezone.now()
     caricato.file = ""
     caricato.save()
-    transaction.on_commit(lambda: archivio.delete(nome))
 
 
 def modello() -> bytes:
@@ -390,3 +390,22 @@ def modello() -> bytes:
     uscita = io.BytesIO()
     libro.save(uscita)
     return uscita.getvalue()
+
+
+GIORNI_FILE = 30
+
+
+@transaction.atomic
+def elimina_file_scaduti() -> int:
+    """Il file contiene nomi ed email dei capicampo (A-08). Senza file l'anteprima si annulla."""
+    limite = timezone.now() - datetime.timedelta(days=GIORNI_FILE)
+    scaduti = ImportEventi.objects.select_for_update().filter(caricato_il__lt=limite)
+    quanti = 0
+    for caricato in scaduti.exclude(file=""):
+        elimina_file_dopo(caricato.file)
+        caricato.file = ""
+        if caricato.stato == ImportEventi.Stato.ANTEPRIMA:
+            caricato.stato, caricato.concluso_il = ImportEventi.Stato.ANNULLATO, timezone.now()
+        caricato.save()
+        quanti += 1
+    return quanti

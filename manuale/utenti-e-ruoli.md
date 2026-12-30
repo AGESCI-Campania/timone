@@ -1,6 +1,8 @@
-# Utenti, ruoli e impostazioni
+# Accessi, utenti e ruoli
 
-Guida per la segreteria e gli amministratori.
+Guida per la segreteria e gli amministratori. Tutto parte dal menù «Accessi».
+
+![La scheda di una persona in «Accessi»](immagini/scheda-utente.png)
 
 ## Da dove vengono i ruoli
 
@@ -8,8 +10,8 @@ Guida per la segreteria e gli amministratori.
 | --- | --- | --- |
 | Amministratore, Segreteria | gruppo su Sestante | dal gruppo su Sestante; vale dal prossimo accesso della persona |
 | Incaricato regionale all'Organizzazione, Responsabile regionale | dall'incarico regionale in anagrafica | chiudendo l'incarico |
-| Incaricato di centro di costo, Redazione newsletter | **Accessi › Assegna un ruolo** | dalla scheda della persona, subito |
-| Delega | la dà chi ha il ruolo, dal suo profilo | da chi l'ha data o dalla scheda della persona |
+| Incaricato di centro di costo, Redazione newsletter | «Accessi» → «Assegna un ruolo» | dalla scheda della persona, subito |
+| Delega | la dà chi ha il ruolo, [dal suo profilo](profilo.md#dare-una-delega-sul-tuo-ruolo) | da chi l'ha data o dalla scheda della persona |
 
 I ruoli chiusi restano nella scheda, con le date.
 
@@ -18,7 +20,7 @@ I ruoli chiusi restano nella scheda, con le date.
 
 ## Richieste di accesso
 
-**Accessi › Richieste**. Arrivano solo quelle con codice socio ed email giusti; le altre Timone le
+«Accessi» → «Richieste». Arrivano solo quelle con codice socio ed email giusti; le altre Timone le
 elimina. Prima di approvare guarda gli avvisi:
 
 - **email già di un altro account**: va cambiata, altrimenti non si può approvare;
@@ -37,26 +39,41 @@ Nella stessa pagina trovi:
 
 ## Inviti
 
-L'invito vale 7 giorni. Se non parte ricevi un avviso e lo trovi in **Accessi**, filtro «Inviti da
-sistemare». Timone **non riprova da solo**: usa «Manda l'invito» nella scheda. Se l'email era
-sbagliata, «Correggi e invita di nuovo» annulla il vecchio link.
+L'invito vale 7 giorni. Se non parte ricevi un avviso e lo trovi in «Accessi»: in «Mostra» scegli «Inviti da
+sistemare». Timone **non riprova da solo**: usa «Manda l'invito» nella scheda. «Revoca l'invito» annulla il link. Se l'email era
+sbagliata, «Correggi e invita di nuovo» annulla il vecchio link. Si può fare solo finché la persona non è
+entrata.
+
+## Assegnare un ruolo
+
+1. Apri «Accessi» → «Assegna un ruolo» e cerca il capo.
+2. Scegli «Ruolo»: incaricato di un centro di costo (con il «Centro di costo») oppure redazione della
+   newsletter.
+3. Scrivi «Dal» e, se serve, «Al». Senza «Al» il ruolo non scade.
+4. Premi «Assegna». Se il capo non ha un account, riceve un invito.
 
 ## La scheda di una persona
 
-- **Collega / Scollega**: lega l'account a un capo. Se il capo ha già un altro account serve la
-  spunta per spostarlo. Il proprio collegamento lo deve cambiare un'altra persona.
-- **Dimentica l'account Sestante**: solo per chi ha rifatto l'account su Sestante.
-- **Disattiva**: la persona esce subito e non può rientrare.
-- **Usa Timone al suo posto**: per assistenza. Un avviso rosso resta sempre visibile e lo storico
-  registra entrambi i nomi. La segreteria non può farlo con chi autorizza le note spese né con gli
-  amministratori; nessuno può farlo con l'account di emergenza.
+Si apre da «Accessi», cercando per nome, cognome o email.
 
-## Impostazioni
+- «Ruoli attivi»: con «Togli» chiudi un ruolo assegnato dalla segreteria o una delega.
+- «Collega» e «Scollega»: legano l'account a un capo. Se il capo ha già un altro account serve la spunta per
+  spostare il collegamento. Il tuo collegamento lo deve cambiare un'altra persona.
+- «Dimentica l'account Sestante»: solo per chi ha rifatto l'account su Sestante.
+- «Disattiva l'account»: la persona esce subito e non può rientrare. «Riattiva l'account» la riammette.
+- «Storico»: le operazioni sull'account.
 
-- **Piattaforma**: email della segreteria (compare nei messaggi) e apertura delle richieste.
-- **Testi delle email**: cambia oggetto e testo, guarda l'anteprima, salva. Le parole fra graffe, per
-  esempio `{nome}`, le sostituisce Timone. «Torna al testo originale» annulla le modifiche.
-- **Informativa sulla privacy**: la segreteria prepara la bozza; la pubblica un amministratore, dopo
-  l'approvazione della Regione. Finché contiene parti «[Da completare…]» non si può pubblicare.
-- **Aggiornamenti** (amministratori): versione installata e, se attivato sul server, aggiornamento
-  dalla pagina. Serve essere entrati da meno di 5 minuti.
+La segreteria non può cambiare l'account di un amministratore.
+
+## Usare Timone al posto di una persona
+
+Serve per assistenza.
+
+1. Apri la scheda della persona e premi «Usa Timone al suo posto».
+2. Un avviso rosso resta sempre in alto. Lo storico registra il tuo nome e il suo.
+3. Quando hai finito premi «Torna al tuo account».
+
+- La segreteria non può farlo con chi autorizza le note né con gli amministratori.
+- Nessuno può farlo con l'account di emergenza o con un account disattivato.
+- Al posto di un altro non si cambiano profilo, notifiche e deleghe. Solo un amministratore può autorizzare
+  note e anticipi mentre lo fa.

@@ -6,13 +6,10 @@ from typing import Any
 
 from django.db.models import F, Q, Sum
 from django.db.models.functions import Coalesce, Greatest
-from django.utils import timezone
 
-from timone.core.anno import fine
+from timone.core.anno import primo_anno_documenti
 
 from .models import Anticipo, NotaSpese, Stato, StatoAnticipo
-
-ANNI_CONSERVAZIONE = 10  # A-08, dalla fine dell'anno scout del documento
 
 
 def _per_centro(note: Any) -> dict[int, int]:
@@ -61,27 +58,20 @@ def totale_liquidato_evento(evento: Any) -> int:
     return note.aggregate(somma=Sum("righe__importo"))["somma"] or 0
 
 
-def primo_anno_da_conservare(giorno: datetime.date | None = None) -> int:
-    """fine(anno) è il 30 settembre: da ottobre l'anno di dieci anni prima è scaduto (A-08)."""
-    giorno = giorno or timezone.localdate()
-    primo = giorno.year - ANNI_CONSERVAZIONE
-    return primo + 1 if giorno > fine(giorno.year) else primo
-
-
 def note_da_conservare(giorno: datetime.date | None = None) -> Any:
     """Note inviate per cui non sono passati dieci anni dalla fine dell'anno scout (A-08)."""
     ultimo_anno = Greatest(F("anno_spesa"), Coalesce(F("anno_pagamento"), F("anno_spesa")))
     return (
         NotaSpese.objects.filter(numero__isnull=False)
         .annotate(ultimo_anno=ultimo_anno)
-        .filter(ultimo_anno__gte=primo_anno_da_conservare(giorno))
+        .filter(ultimo_anno__gte=primo_anno_documenti(giorno))
     )
 
 
 def anticipi_da_conservare(giorno: datetime.date | None = None) -> Any:
     """Stessa regola delle note; un anticipo ancora aperto si conserva comunque."""
     return Anticipo.objects.filter(
-        Q(stato=StatoAnticipo.EROGATO) | Q(ultimo_anno__gte=primo_anno_da_conservare(giorno))
+        Q(stato=StatoAnticipo.EROGATO) | Q(ultimo_anno__gte=primo_anno_documenti(giorno))
     )
 
 

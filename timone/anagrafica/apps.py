@@ -12,7 +12,7 @@ class AnagraficaConfig(AppConfig):
         from timone.core.management.commands.scheduler import LAVORI
         from timone.core.menu import Sezione, Voce, registra_sezione
 
-        from .anonimizzazione import anonimizza_scaduti
+        from .anonimizzazione import anonimizza_scaduti, elimina_esterni_scaduti
         from .importazione import elimina_file_scaduti
         from .incarichi import carica_tipi_iniziali
 
@@ -25,6 +25,14 @@ class AnagraficaConfig(AppConfig):
                 anonimizza_scaduti,
             )
         )
+        registra_regola(
+            Regola(
+                "Beneficiari non soci senza note né anticipi",
+                "24 mesi dall'ultima modifica",
+                elimina_esterni_scaduti,
+            )
+        )
+        registra_regola(Regola("File degli import dei capi", "30 giorni", elimina_file_scaduti))
         voci = (
             ("Capi", "anagrafica:capi"),
             ("Incarichi regionali", "anagrafica:incarichi"),

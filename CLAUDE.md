@@ -94,7 +94,7 @@ I dubbi risolti da soli vanno nel rapporto: li riporta in `docs/decisioni-in-cor
 | F7 | Promemoria e report delle note, export, copie su Drive | fatta |
 | F8 | Newsletter | fatta |
 | F9 | Gruppi Google | fatta |
-| F10 | Conservazione automatica, informativa, manuale completo | da fare |
+| F10 | Conservazione automatica, informativa, manuale completo | fatta |
 | F11 | Prova completa, consegne agli altri repo, `v1.0.0`, produzione | da fare |
 
 Da F1 a F10 si procede senza fermarsi, con commit e push su `main` a controlli locali passati; F11 aspetta il

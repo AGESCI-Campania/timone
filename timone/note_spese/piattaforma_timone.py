@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from timone.accounts import permessi
 from timone.accounts.models import Ruolo, User
+from timone.anagrafica.anonimizzazione import scaduti
 from timone.anagrafica.models import BeneficiarioEsterno, Capo, Incarico, TipoIncarico
 from timone.centri.budget import situazione
 from timone.centri.models import CentroDiCosto
@@ -170,6 +171,9 @@ class PiattaformaTimone:
 
     def utenti_collegio(self, collegio: Collegio) -> list[Any]:
         return list(User.objects.filter(capo__in=[t.capo_id for t in collegio.titolari]))
+
+    def capi_non_piu_censiti(self) -> Any:
+        return scaduti()
 
     def _con_ruolo(self, tipo: str) -> list[User]:
         ruoli = Ruolo.objects.attivi().filter(tipo=tipo)

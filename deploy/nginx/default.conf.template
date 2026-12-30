@@ -7,6 +7,17 @@
 # aggiorna.sh ricrea il container web (nuovo IP) non resta un indirizzo vecchio in cache (502).
 resolver ${NGINX_LOCAL_RESOLVERS} valid=10s ipv6=off;
 
+# Log degli accessi senza parametri né pagina di provenienza: le ricerche contengono nomi di persona
+map $request_uri $indirizzo {
+    "~^(?<solo_percorso>[^?]*)" $solo_percorso;
+}
+log_format timone '$remote_addr [$time_local] "$request_method $indirizzo" $status '
+                  '$body_bytes_sent $request_time $upstream_status "$http_x_forwarded_for"';
+access_log /var/log/nginx/access.log timone;
+# Il log degli errori riporta l'indirizzo intero: solo quelli gravi. Se Django non risponde si vede
+# sopra (stato 503, con 502 o 504 da Django)
+error_log /var/log/nginx/error.log crit;
+
 server {
     listen 80;
     server_name _;

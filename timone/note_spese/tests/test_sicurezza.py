@@ -31,7 +31,7 @@ def _anche(utente, tipo):
 
 def test_una_persona_sola_non_da_le_due_firme(entra, crea_nota, capo, porta, nomina):
     """Un Incaricato che è anche in segreteria può usare Timone al posto dell'altro, non firmare."""
-    Impostazioni.objects.create(regola="DOPPIA")
+    Impostazioni.objects.create(pk=1, regola="DOPPIA")
     lei, lui = nomina("IRO", "F"), nomina("IRO", "M")
     _anche(lei, "SEGRETERIA")
     nota = porta(crea_nota(capo), capo, "APPROVATA")

@@ -32,6 +32,8 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 - Promemoria ai capi per note e anticipi aperti; riepilogo alla segreteria e a chi autorizza.
 - Report delle note spese ed esportazione in Excel e CSV.
 - Copia delle note pagate e dei giustificativi su un Drive condiviso, spenta finché non si configura.
+- Conservazione automatica: i dati scaduti si eliminano da soli, con un registro senza nomi.
+- Manuale d'uso per ruolo, con schermate.
 - Compose di produzione e di sviluppo, script di installazione, aggiornamento e backup, CI.
 - Pubblici: chi riceve una comunicazione, scelto per zona, gruppo, branca, anno e incarico.
 - Rover e Scolte: import dal file «Ricerca Soci» di BuonaStrada, solo dai 16 anni e con il consenso.
