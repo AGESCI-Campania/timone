@@ -271,8 +271,9 @@ dorato `#FFCC1E`, come nell'icona di Plancia.
 - Notifiche push su Android: `badge-notifiche-96.png` come `badge`.
 
 ### D-70 — Colore del sito
-Approvata il 30/12/2026 (era la proposta P-01): viola dei capi, `AGESCI_THEME_BRANCA = "capi"`. Le pagine
-d'errore e di manutenzione e il `theme_color` del manifest usano lo stesso viola del tema, `#7A1E99`.
+Approvata il 30/12/2026 (era la proposta P-01, che prevedeva il viola dei capi): lo stesso viola dell'icona,
+`#462D7B`, con la variante del tema `AGESCI_THEME_BRANCA = "generico2"`. Lo usano anche le pagine d'errore e
+di manutenzione e il `theme_color` del manifest.
 
 ### D-26 — Titolari del trattamento
 - Note spese, anticipi, IBAN, spostamenti, targhe, giustificativi, bilanci: **AGESCI Regione

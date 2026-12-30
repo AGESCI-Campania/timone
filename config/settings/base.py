@@ -121,8 +121,8 @@ STORAGES = {
 }
 
 # --- Tema regionale ---------------------------------------------------------------------
-# Viola dei capi (D-70): lo stesso colore è scritto nelle pagine d'errore statiche e nel manifest
-AGESCI_THEME_BRANCA = "capi"
+# Viola dell'icona (D-70): lo stesso colore è scritto nelle pagine d'errore statiche e nel manifest
+AGESCI_THEME_BRANCA = "generico2"
 AGESCI_THEME_NOME = "Timone"
 AGESCI_THEME_FAVICON_32 = "timone/img/pwa/icona-32.png"
 AGESCI_THEME_FAVICON_16 = "timone/img/pwa/icona-16.png"

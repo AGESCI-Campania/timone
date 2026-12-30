@@ -210,10 +210,10 @@ def test_icone_presenti(client, db):
 
 
 def test_stesso_colore_nel_sito_e_nelle_pagine_statiche(client, db):
-    assert 'data-branca="capi"' in client.get("/").content.decode()
-    assert json.loads(client.get("/manifest.webmanifest").content)["theme_color"] == "#7a1e99"
+    assert 'data-branca="generico2"' in client.get("/").content.decode()
+    assert json.loads(client.get("/manifest.webmanifest").content)["theme_color"] == "#462d7b"
     for pagina in ("/non-esiste/", "/senza-rete/"):
-        assert "#7a1e99" in client.get(pagina).content.decode()
+        assert "#462d7b" in client.get(pagina).content.decode()
 
 
 # --- Rete, storage, scheduler ------------------------------------------------------------
