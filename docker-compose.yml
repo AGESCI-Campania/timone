@@ -14,6 +14,7 @@ x-app-env: &app-env
   LOG_DIR: /app/logs
   # In .env il percorso della chiave è quello sul server; nel container è sempre questo
   GRUPPI_SERVICE_ACCOUNT_FILE: ${GRUPPI_SERVICE_ACCOUNT_FILE:+/run/secrets/gruppi-service-account.json}
+  DRIVE_SERVICE_ACCOUNT_FILE: ${DRIVE_SERVICE_ACCOUNT_FILE:+/run/secrets/drive-service-account.json}
 
 # Un'unica immagine, costruita dal servizio web e riusata dallo scheduler: mai da un registry.
 x-app: &app
@@ -27,6 +28,7 @@ x-app: &app
     - timone_privati:/app/privati
     - ./aggiornamenti:/app/aggiornamenti   # richieste di aggiornamento dal web
     - ${GRUPPI_SERVICE_ACCOUNT_FILE:-/dev/null}:/run/secrets/gruppi-service-account.json:ro
+    - ${DRIVE_SERVICE_ACCOUNT_FILE:-/dev/null}:/run/secrets/drive-service-account.json:ro
   depends_on:
     db:
       condition: service_healthy

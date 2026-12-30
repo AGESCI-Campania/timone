@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block page_title %}Copie su Drive{% endblock %}
+{% block content %}
+  <h1>Copie su Drive</h1>
+  <p class="fg-2">Dopo il pagamento Timone copia il PDF della nota e i giustificativi sul Drive condiviso della segreteria.</p>
+  {% if not configurato %}<div class="alert theme-warning mb-5"><div>Le copie sono spente: manca il collegamento con Drive, che si prepara sul server. Le note pagate restano in coda e partiranno da sole.</div></div>{% endif %}
+  <dl class="row">{% for nome, numero in numeri %}<dt class="col-7 md:col-3">{{ nome }}</dt><dd class="col-5 md:col-9">{{ numero }}</dd>{% endfor %}</dl>
+  {% if errori %}
+    <h2>Non riuscite</h2>
+    <ul class="list-unstyled mb-5">
+      {% for c in errori %}<li class="mb-3">{% if c.nota %}<a href="{{ c.nota.percorso }}">Nota {{ c.numero }}</a>{% else %}Nota {{ c.numero }}{% endif %} · {{ c.errore }} <span class="fg-2">Tentativi: {{ c.tentativi }}, il prossimo dal {{ c.prossimo_tentativo|date:"d/m/Y H:i" }}</span></li>{% endfor %}
+    </ul>
+    <form method="post">{% csrf_token %}<button class="btn-solid theme-primary">Riprova ora</button></form>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}{{ anticipo }}{% endblock %}
+{% block content %}
+  <h1>{{ anticipo }}</h1>
+  <p class="mb-5">{% include "note_spese/_stato_anticipo.html" %} {{ anticipo.beneficiario }}{% if anticipo.gruppo %} · {{ anticipo.gruppo }}{% endif %}</p>
+
+  {% if anticipo.motivo_respinta %}<div class="alert theme-danger mb-5"><div>Motivo: {{ anticipo.motivo_respinta }}</div></div>{% endif %}
+  {% if anticipo.stato == "IN_VERIFICA" and anticipo.motivo_rinvio %}<div class="alert theme-warning mb-5"><div>Rimandato da chi autorizza: {{ anticipo.motivo_rinvio }}</div></div>{% endif %}
+  {% if si_restituisce %}<div class="alert theme-warning mb-5"><div><strong>Da restituire: {{ anticipo.da_restituire|euro }}</strong><br>Le spese della nota sono state meno dell'anticipo. La segreteria indica come restituire la differenza.</div></div>
+  {% elif anticipo.stato == "EROGATO" and not anticipo.nota %}<div class="alert theme-info mb-5"><div>Dopo l'evento va compilata la nota spese: l'anticipo si scala da solo.</div></div>{% endif %}
+  {% if segnalazioni %}
+    <div class="alert theme-warning mb-5"><div><strong>Da controllare</strong><ul class="mb-0">{% for s in segnalazioni %}<li>{{ s }}</li>{% endfor %}</ul></div></div>
+  {% endif %}
+  {% if propria %}<div class="alert theme-info mb-5"><div>Stai decidendo su un anticipo tuo: resterà scritto nello storico.</div></div>{% endif %}
+
+  <dl class="row">
+    <dt class="col-5 md:col-3">Importo</dt><dd class="col-7 md:col-9"><strong>{{ anticipo.importo|euro }}</strong>{% if anticipo.corretto %} (chiesti {{ anticipo.importo_richiesto|euro }}){% endif %}</dd>
+    <dt class="col-5 md:col-3">A che cosa serve</dt><dd class="col-7 md:col-9">{{ anticipo.scopo }}</dd>
+    <dt class="col-5 md:col-3">Evento</dt><dd class="col-7 md:col-9">{{ anticipo.evento }}{% if anticipo.evento.dal %}, {{ anticipo.evento.dal|date:"d/m/Y" }}{% endif %}{% if not anticipo.evento.convalidato %} (da convalidare){% endif %}</dd>
+    <dt class="col-5 md:col-3">Centro di costo</dt><dd class="col-7 md:col-9">{{ anticipo.centro|default:"Da scegliere" }}</dd>
+    <dt class="col-5 md:col-3">IBAN</dt><dd class="col-7 md:col-9">{{ anticipo.iban_mascherato }}, intestato a {{ anticipo.intestatario }}{% if cambia_iban %} · <a href="{% url 'note_spese:iban_anticipo' anticipo.pk %}">Cambia</a>{% endif %}</dd>
+    <dt class="col-5 md:col-3">Richiesto il</dt><dd class="col-7 md:col-9">{{ anticipo.creato_il|date:"d/m/Y" }}</dd>
+    {% for f in firme %}<dt class="col-5 md:col-3">Autorizzato da</dt><dd class="col-7 md:col-9">{{ f.nome }}, {{ f.quando|date:"d/m/Y" }}</dd>{% endfor %}
+    {% if anticipo.erogato_il %}<dt class="col-5 md:col-3">Versato il</dt><dd class="col-7 md:col-9">{{ anticipo.erogato_il|date:"d/m/Y" }}, riferimento {{ anticipo.riferimento }}</dd>{% endif %}
+    {% if anticipo.nota %}<dt class="col-5 md:col-3">Scalato</dt><dd class="col-7 md:col-9">{{ anticipo.scalato|euro }} dalla <a href="{{ anticipo.nota.percorso }}">nota {{ anticipo.nota.numero }}</a></dd>{% endif %}
+    {% if anticipo.restituito_il %}<dt class="col-5 md:col-3">Restituito</dt><dd class="col-7 md:col-9">{{ anticipo.restituito|euro }} il {{ anticipo.restituito_il|date:"d/m/Y" }}, riferimento {{ anticipo.riferimento_restituzione }}</dd>{% endif %}
+  </dl>
+
+  {% if conto %}<div class="card mb-5"><div class="card-body"><h2>Centro di costo: {{ anticipo.centro }}</h2>{% include "centri/_conto.html" %}</div></div>{% endif %}
+
+  {% if azioni %}
+    <h2>Che cosa puoi fare</h2>
+    {% if collegio %}<p class="fg-2">Autorizzano: {% for t in collegio.titolari %}{{ t.nome }}{% if not forloop.last %}, {% endif %}{% empty %}nessuno in carica{% endfor %} ({{ collegio.nome }}). {{ regola }}.</p>{% endif %}
+    <div class="d-flex flex-wrap gap-3 mb-7">
+      {% for nome, a in azioni %}<a class="btn-outline theme-{{ a.tema }}" href="{% url 'note_spese:azione_anticipo' anticipo.pk nome %}">{{ a.etichetta }}</a>{% endfor %}
+    </div>
+  {% endif %}
+
+  <h2>Storico</h2>
+  <ul class="list-unstyled">
+    {% for voce in storico %}<li>{{ voce.quando|date:"d/m/Y H:i" }} · {{ voce.descrizione }}{% if voce.utente %} · {{ voce.utente.capo|default:"Amministratore" }}{% endif %}</li>{% endfor %}
+  </ul>
+{% endblock %}

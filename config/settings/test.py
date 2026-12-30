@@ -11,6 +11,7 @@ GRUPPI_SERVICE_ACCOUNT_JSON = GRUPPI_SERVICE_ACCOUNT_FILE = GRUPPI_PROPRIETARIO 
 GRUPPI_DOMINIO = "example.org"
 ONESIGNAL_EVENTI_SEGRETO = ""
 TIMONE_CHIAVE_CIFRATURA = "chiave-di-prova"
+DRIVE_SERVICE_ACCOUNT_JSON = DRIVE_SERVICE_ACCOUNT_FILE = DRIVE_CONDIVISO_ID = ""
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},

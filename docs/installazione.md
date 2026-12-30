@@ -167,6 +167,11 @@ docker compose exec web uv run python manage.py sendtestemail <indirizzo>
 - **Newsletter su OneSignal**: le app e le chiavi si inseriscono in Timone, seguendo
   [`newsletter.md`](newsletter.md). In `.env` va solo `ONESIGNAL_EVENTI_SEGRETO`, per ricevere subito le
   disiscrizioni; vuoto = si leggono ogni notte.
+- **Copie delle note spese su Google Drive**: Drive condiviso, account di servizio e chiave si
+  preparano seguendo [`google-drive.md`](google-drive.md). In `.env` vanno `DRIVE_CONDIVISO_ID` e
+  `DRIVE_SERVICE_ACCOUNT_JSON` (oppure `DRIVE_SERVICE_ACCOUNT_FILE`). Finché mancano nessuna copia
+  parte: le note pagate restano in coda. Il container `scheduler` deve poter uscire verso
+  `www.googleapis.com` e `oauth2.googleapis.com`.
 - **Distanze stradali**: `OPENROUTESERVICE_API_KEY` serve ai rimborsi chilometrici delle note spese.
   Chiave gratuita da <https://openrouteservice.org/dev/#/home> → Tokens. Il container `web` deve poter
   uscire verso `api.openrouteservice.org`. Vuota: le note si inviano lo stesso, ma i chilometri li

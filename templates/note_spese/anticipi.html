@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}Anticipi{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-5">
+    <h1>Anticipi</h1>
+    {% if e_capo %}<a class="btn-solid theme-primary" href="{% url 'note_spese:nuovo_anticipo' %}">Chiedi un anticipo</a>{% endif %}
+  </div>
+  {% include "note_spese/_filtri.html" %}
+  {% include "note_spese/_esporta.html" %}
+  {% if pagina.object_list %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Anticipo</th><th>Beneficiario</th><th>Evento</th><th>Centro di costo</th><th>Stato</th><th class="text-end">Importo</th></tr></thead>
+        <tbody>
+          {% for anticipo in pagina %}
+            <tr>
+              <td><a href="{{ anticipo.percorso }}">{{ anticipo }}</a></td>
+              <td>{{ anticipo.beneficiario }}</td><td>{{ anticipo.evento }}</td><td>{{ anticipo.centro|default:"—" }}</td>
+              <td>{% include "note_spese/_stato_anticipo.html" %}</td>
+              <td class="text-end">{{ anticipo.importo|euro }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "note_spese/_pagine.html" %}
+  {% else %}<p>Nessun anticipo trovato.</p>{% endif %}
+{% endblock %}

@@ -25,10 +25,14 @@
 <h2>Totali</h2>
 <table>
   {% for voce, importo in totali %}<tr><td>{{ voce }}</td><td class="n">{{ importo|euro }}</td></tr>{% endfor %}
-  <tr><td><strong>Totale da rimborsare</strong></td><td class="n"><strong>{{ nota.totale|euro }}</strong></td></tr>
+  {% if conto.anticipi %}<tr><td>Totale delle spese</td><td class="n">{{ conto.spese|euro }}</td></tr>
+  {% for a in conto.anticipi %}<tr><td>Anticipo ricevuto il {{ a.erogato_il|date:"d/m/Y" }} (n. {{ a.pk }})</td><td class="n">− {{ a.importo|euro }}</td></tr>{% endfor %}{% endif %}
+  {% if conto.da_restituire %}<tr><td><strong>Saldo da restituire</strong></td><td class="n"><strong>{{ conto.da_restituire|euro }}</strong></td></tr>
+  {% else %}<tr><td><strong>Totale da rimborsare</strong></td><td class="n"><strong>{{ conto.da_pagare|euro }}</strong></td></tr>{% endif %}
 </table>
 {% if nota.numero %}<h2>Dichiarazione e passaggi</h2>
 <p>«{{ ente.dichiarazione }}»: dichiarato all'invio, il {{ nota.inviata_il|date:"d/m/Y" }}.</p>
 {% for f in firme %}<p>Autorizzata da {{ f.nome }} il {{ f.quando|date:"d/m/Y" }}.</p>{% endfor %}
-{% if nota.pagata_il %}<p>Pagata il {{ nota.pagata_il|date:"d/m/Y" }}, riferimento {{ nota.riferimento_pagamento }}.</p>{% endif %}{% endif %}
+{% if nota.pagata_il %}<p>{% if nota.riferimento_pagamento %}Pagata il {{ nota.pagata_il|date:"d/m/Y" }}, riferimento {{ nota.riferimento_pagamento }}{% else %}Chiusa il {{ nota.pagata_il|date:"d/m/Y" }} senza bonifico: spese coperte dall'anticipo{% endif %}.</p>{% endif %}
+{% for a in conto.anticipi %}{% if a.restituito_il %}<p>Restituiti {{ a.restituito|euro }} dell'anticipo il {{ a.restituito_il|date:"d/m/Y" }}, riferimento {{ a.riferimento_restituzione }}.</p>{% endif %}{% endfor %}{% endif %}
 </body></html>

@@ -2,8 +2,9 @@
 
 import datetime
 
+from . import anticipi
 from .interfacce import piattaforma
-from .models import CategoriaSpesa, Impostazioni, NotaSpese, RigaSpesa, Stato
+from .models import Anticipo, CategoriaSpesa, Impostazioni, NotaSpese, RigaSpesa, Stato
 
 # Una nota chiusa senza rimborso non può essere un doppio rimborso
 _SENZA_RIMBORSO = (Stato.BOZZA, Stato.RESPINTA, Stato.ANNULLATA, Stato.DECADUTA)
@@ -62,6 +63,16 @@ def _targhe_sovrapposte(riga: RigaSpesa) -> list[str]:
     return trovate
 
 
+def _non_ancora_impegnato(nota: NotaSpese) -> int:
+    """Quanto la nota aggiungerebbe all'impegnato: ciò che copre l'anticipo c'è già."""
+    gia = sum(
+        a.importo
+        for a in anticipi.conto(nota).anticipi
+        if (a.centro_id, a.anno_erogazione) == (nota.centro_id, nota.anno_spesa)
+    )
+    return max(0, nota.totale - gia)
+
+
 def segnalazioni(nota: NotaSpese) -> list[str]:
     testi: list[str] = []
     for riga in nota.righe.select_related("categoria", "partenza", "arrivo", "nota"):
@@ -85,9 +96,18 @@ def segnalazioni(nota: NotaSpese) -> list[str]:
         testi.append("Gli originali di carta non sono ancora arrivati.")
     if not nota.evento.convalidato:
         testi.append(f"L'evento «{nota.evento}» è da convalidare.")
+    if nota.numero and nota.stato not in (*_SENZA_RIMBORSO, Stato.LIQUIDATA):
+        in_corso = Anticipo.objects.filter(
+            stato__in=anticipi.NON_EROGATI, **anticipi.stessa_occasione(nota)
+        )
+        testi += [
+            f"Per lo stesso evento c'è l'{str(a).lower()}, non ancora versato: se paghi la nota "
+            "non serve più."
+            for a in in_corso
+        ]
     if nota.centro_id and nota.anno_spesa and nota.stato != Stato.LIQUIDATA:
         conto = piattaforma().conto_centro(nota.centro_id, nota.anno_spesa)
-        in_piu = 0 if nota.stato in (Stato.APPROVATA, Stato.AUTORIZZATA) else nota.totale
+        in_piu = 0 if nota.stato in anticipi.IN_ATTESA_DI_PAGAMENTO else _non_ancora_impegnato(nota)
         if conto.budget is not None and conto.residuo_indicativo - in_piu < 0:
             testi.append(f"Con questa nota il centro «{nota.centro}» supera il budget.")
     return list(dict.fromkeys(testi))

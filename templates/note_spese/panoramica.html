@@ -6,10 +6,17 @@
     <h1>Note spese</h1>
     <div class="d-flex flex-wrap gap-3">
       {% if lavora %}<a class="btn-outline theme-primary" href="{% url 'note_spese:lavoro' %}">Da lavorare</a>{% endif %}
-      {% if e_capo %}<a class="btn-solid theme-primary" href="{% url 'note_spese:nuova' %}">Nuova nota</a>{% endif %}
+      {% if e_capo %}<a class="btn-outline theme-primary" href="{% url 'note_spese:nuovo_anticipo' %}">Chiedi un anticipo</a>
+      <a class="btn-solid theme-primary" href="{% url 'note_spese:nuova' %}">Nuova nota</a>{% endif %}
     </div>
   </div>
   {% if e_capo %}
+    {% if anticipi %}
+      <h2>I miei anticipi</h2>
+      <ul class="list-unstyled mb-7">
+        {% for anticipo in anticipi %}<li class="mb-3"><a href="{{ anticipo.percorso }}">{{ anticipo.evento }}</a> · {{ anticipo.importo|euro }} {% include "note_spese/_stato_anticipo.html" %}</li>{% endfor %}
+      </ul>
+    {% endif %}
     <h2>Le mie note</h2>
     {% for nota in pagina %}
       <div class="card mb-5">

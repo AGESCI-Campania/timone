@@ -171,5 +171,21 @@ class PiattaformaTimone:
     def utenti_collegio(self, collegio: Collegio) -> list[Any]:
         return list(User.objects.filter(capo__in=[t.capo_id for t in collegio.titolari]))
 
+    def _con_ruolo(self, tipo: str) -> list[User]:
+        ruoli = Ruolo.objects.attivi().filter(tipo=tipo)
+        return list(User.objects.filter(is_active=True, ruoli__in=ruoli).distinct())
+
+    def utenti_segreteria(self) -> list[Any]:
+        return self._con_ruolo(Ruolo.Tipo.SEGRETERIA)
+
+    def utenti_che_autorizzano(self) -> list[Any]:
+        collegio = self.collegio()
+        if not collegio.titolari:
+            return self._con_ruolo(Ruolo.Tipo.ADMIN)
+        # Il ruolo da solo non basta: conta chi può firmare oggi, per sé o per delega
+        candidati = {u.pk: u for u in self.utenti_collegio(collegio)}
+        candidati |= {u.pk: u for u in self._con_ruolo(collegio.organo)}
+        return [u for u in candidati.values() if self.titolare_per(u, collegio)]
+
     def servi_file(self, file: Any, nome: str, tipo: str) -> HttpResponseBase:
         return rispondi(file, tipo, nome=nome)

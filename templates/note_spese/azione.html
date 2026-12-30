@@ -3,16 +3,17 @@
 {% block page_title %}{{ azione.etichetta }}{% endblock %}
 {% block content %}
   <h1>{{ azione.etichetta }}</h1>
-  <p>{{ nota }} di {{ nota.beneficiario }}, {{ nota.evento }}: <strong>{{ nota.totale|euro }}</strong></p>
+  <p>{{ documento }} di {{ documento.beneficiario }}, {{ documento.evento }}: <strong>{{ importo|euro }}</strong></p>
+  {% if conto_nota.anticipi %}{% include "note_spese/_conto_nota.html" %}{% endif %}
   <p class="fg-2">{{ azione.spiegazione }}</p>
-  {% if iban %}<dl class="row"><dt class="col-4 md:col-2">IBAN</dt><dd class="col-8 md:col-10">{{ iban }}</dd><dt class="col-4 md:col-2">Intestato a</dt><dd class="col-8 md:col-10">{{ nota.intestatario }}</dd></dl>{% endif %}
+  {% if iban %}<dl class="row"><dt class="col-12 md:col-2">IBAN</dt><dd class="col-12 md:col-10">{{ iban }}</dd><dt class="col-4 md:col-2">Intestato a</dt><dd class="col-8 md:col-10">{{ documento.intestatario }}</dd></dl>{% endif %}
   {% if segnalazioni %}<div class="alert theme-warning"><div><strong>Da controllare</strong><ul class="mb-0">{% for s in segnalazioni %}<li>{{ s }}</li>{% endfor %}</ul></div></div>{% endif %}
   <form method="post">
     {% csrf_token %}
     {% if form %}{{ form.as_p }}{% endif %}
     <div class="d-flex flex-wrap gap-3">
       <button type="submit" class="btn-solid theme-{{ azione.tema }}">{{ azione.etichetta }}</button>
-      <a class="btn-outline theme-secondary" href="{% url 'note_spese:dettaglio' nota.pk %}">Torna alla nota</a>
+      <a class="btn-outline theme-secondary" href="{{ documento.percorso }}">Torna indietro</a>
     </div>
   </form>
 {% endblock %}

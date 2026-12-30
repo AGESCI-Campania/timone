@@ -13,6 +13,7 @@ from pypdf import PdfReader, PdfWriter
 from weasyprint import HTML
 from weasyprint.urls import URLFetcher
 
+from .anticipi import conto
 from .giustificativi import e_pdf
 from .interfacce import piattaforma
 from .models import CategoriaSpesa, NotaSpese, RigaSpesa
@@ -75,6 +76,7 @@ def genera(nota: NotaSpese) -> bytes:
         {
             "nota": nota,
             "righe": righe,
+            "conto": conto(nota),
             "totali": _totali_per_voce(righe),
             "firme": nota.autorizzazioni.filter(giro=nota.giro),
             "ente": piattaforma().ente,

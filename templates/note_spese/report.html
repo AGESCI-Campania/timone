@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}Report delle note spese{% endblock %}
+{% block content %}
+  <h1>Report {{ anno|anno_scout }}</h1>
+  <form method="get" class="d-flex flex-wrap align-items-end gap-3 mb-7">
+    <div><label class="form-label" for="anno">Anno scout</label><select class="form-control" id="anno" name="anno">{% for v, e in anni %}<option value="{{ v }}"{% if v == anno %} selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
+    <button class="btn-solid theme-primary">Mostra</button>
+  </form>
+
+  <h2>Note con spese di quest'anno</h2>
+  <div class="table-responsive mb-7"><table class="table">
+    <thead><tr><th>Stato</th><th class="text-end">Note</th><th class="text-end">Spese</th></tr></thead>
+    <tbody>{% for nome, numero, totale in stati %}<tr><td>{{ nome }}</td><td class="text-end">{{ numero }}</td><td class="text-end">{{ totale|euro }}</td></tr>{% empty %}<tr><td colspan="3">Nessuna nota.</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <h2>Pagato quest'anno: {{ pagato|euro }}</h2>
+  <p class="fg-2">Spese delle note pagate fra il 1° ottobre e il 30 settembre, comprese quelle coperte da un anticipo.</p>
+  <div class="row g-5 mb-7">
+    <div class="col-12 md:col-6"><table class="table"><thead><tr><th>Categoria</th><th class="text-end">Spese</th></tr></thead><tbody>{% for nome, totale in categorie %}<tr><td>{{ nome }}</td><td class="text-end">{{ totale|euro }}</td></tr>{% empty %}<tr><td colspan="2">Nessuna spesa.</td></tr>{% endfor %}</tbody></table></div>
+    <div class="col-12 md:col-6"><table class="table"><thead><tr><th>Centro di costo</th><th class="text-end">Spese</th></tr></thead><tbody>{% for nome, totale in centri %}<tr><td>{{ nome }}</td><td class="text-end">{{ totale|euro }}</td></tr>{% empty %}<tr><td colspan="2">Nessuna spesa.</td></tr>{% endfor %}</tbody></table></div>
+  </div>
+
+  <h2>Anticipi versati quest'anno</h2>
+  <dl class="row">
+    <dt class="col-7 md:col-3">Versati</dt><dd class="col-5 md:col-9">{{ anticipi.versato|default:0|euro }} ({{ anticipi.numero }})</dd>
+    <dt class="col-7 md:col-3">Scalati dalle note</dt><dd class="col-5 md:col-9">{{ anticipi.scalato|euro }}</dd>
+    <dt class="col-7 md:col-3">Restituiti</dt><dd class="col-5 md:col-9">{{ anticipi.restituito|euro }}</dd>
+    <dt class="col-7 md:col-3">Ancora aperti</dt><dd class="col-5 md:col-9">{{ anticipi.aperto|euro }}</dd>
+  </dl>
+  <p>I dati completi si scaricano da <a href="{% url 'note_spese:elenco' %}?anno={{ anno }}">Tutte le note</a> e da <a href="{% url 'note_spese:anticipi' %}?anno={{ anno }}">Anticipi</a>.</p>
+{% endblock %}

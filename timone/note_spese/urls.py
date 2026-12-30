@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import views, views_anticipi, views_segreteria
 
 app_name = "note_spese"
 
@@ -12,6 +12,16 @@ urlpatterns = [
     path("il-mio-iban/", views.profilo, name="profilo"),
     path("da-lavorare/", views.lavoro, name="lavoro"),
     path("elenco/", views.elenco, name="elenco"),
+    path("elenco/esporta/<slug:cosa>/<slug:formato>/", views_segreteria.esporta, name="esporta"),
+    path("riepilogo/", views_segreteria.riepilogo, name="riepilogo"),
+    path("copie/", views_segreteria.copie_drive, name="copie"),
+    path("report/", views_segreteria.report, name="report"),
+    path("anticipi/", views_anticipi.elenco, name="anticipi"),
+    path("anticipi/nuovo/", views_anticipi.nuovo, name="nuovo_anticipo"),
+    path("anticipi/nuovo-per-altri/", views_anticipi.nuovo_per_altri, name="anticipo_per_altri"),
+    path("anticipi/<int:pk>/", views_anticipi.dettaglio, name="anticipo"),
+    path("anticipi/<int:pk>/iban/", views_anticipi.iban, name="iban_anticipo"),
+    path("anticipi/<int:pk>/azione/<slug:nome>/", views_anticipi.azione, name="azione_anticipo"),
     path("eventi/nuovo/", views.nuovo_evento, name="nuovo_evento"),
     path("chiusura/", views.chiusura, name="chiusura"),
     path("impostazioni/", views.impostazioni, name="impostazioni"),

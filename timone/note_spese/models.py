@@ -6,11 +6,14 @@ dicono quali passaggi esistono, permessi ed effetti stanno nel servizio.
 
 import logging
 from decimal import Decimal
+from typing import ClassVar
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
+from django.urls import reverse
+from django.utils import timezone
 from django_fsm import FSMField, FSMModelMixin, transition
 
 from timone.core.cifratura import ValoreIllegibile, cifra, decifra
@@ -20,6 +23,11 @@ from . import iban
 log = logging.getLogger("timone.note_spese")
 
 UTENTE = settings.AUTH_USER_MODEL
+
+
+def giorni_iniziali() -> list[int]:
+    """Lunedì e giovedì."""
+    return [0, 3]
 
 
 class Impostazioni(models.Model):
@@ -37,6 +45,10 @@ class Impostazioni(models.Model):
         default=True,
         help_text="Se mancano compare un avviso: la nota si può pagare lo stesso.",
     )
+    # Riepilogo a segreteria e a chi autorizza (D-25): 0 = lunedì. Nessun giorno = spento
+    riepilogo_giorni = models.JSONField(default=giorni_iniziali, blank=True)
+    riepilogo_ora = models.PositiveSmallIntegerField(default=8)
+    riepilogo_inviato_il = models.DateField(null=True, blank=True, editable=False)
 
     class Meta:
         verbose_name = "impostazioni delle note spese"
@@ -254,8 +266,45 @@ class Stato(models.TextChoices):
     DECADUTA = "DECADUTA", "Decaduta"
 
 
-class NotaSpese(FSMModelMixin, ConIban):  # type: ignore[django-manager-missing]
+class Documento(FSMModelMixin, ConIban):
+    """Ciò che note e anticipi hanno in comune: chi li riceve, verifica e autorizzazione."""
+
+    PREFISSO: ClassVar[str]  # nello storico e nei codici delle email
+    RIMANDATO: ClassVar[str]
+    DA_AUTORIZZARE: ClassVar[str]
+    articolo: ClassVar[str]
+
+    per_conto = models.BooleanField(default=False)  # compilata dalla segreteria per altri
+    approvata_da = models.ForeignKey(
+        UTENTE, models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    motivo_respinta = models.TextField(blank=True)
+    motivo_rinvio = models.TextField(blank=True)
+    giro = models.PositiveSmallIntegerField(default=1)  # cresce a ogni rinvio di chi autorizza
+    gruppo = models.CharField(max_length=100, blank=True)  # quello del momento, per il PDF
+
+    class Meta:
+        abstract = True
+
+    @property
+    def beneficiario(self) -> str:
+        return str(self.capo or self.esterno)  # type: ignore[attr-defined]
+
+    @property
+    def intestatario_diverso(self) -> bool:
+        """Confronta le parole, in qualsiasi ordine e senza accenti."""
+        return bool(self.intestatario) and iban.parole(self.intestatario) != iban.parole(
+            self.beneficiario
+        )
+
+
+class NotaSpese(Documento):  # type: ignore[django-manager-missing]
     """Le spese di una sola occasione (D-17). Una nota inviata non si elimina mai."""
+
+    PREFISSO = "nota"
+    RIMANDATO = "rimandata"
+    DA_AUTORIZZARE = Stato.APPROVATA
+    articolo = "la nota"
 
     numero = models.CharField(max_length=10, unique=True, null=True, blank=True)
     stato = FSMField(default=Stato.BOZZA, choices=Stato, protected=True, db_index=True)
@@ -271,7 +320,6 @@ class NotaSpese(FSMModelMixin, ConIban):  # type: ignore[django-manager-missing]
         blank=True,
         related_name="note_spese",
     )
-    gruppo = models.CharField(max_length=100, blank=True)  # quello del momento, per il PDF
     evento = models.ForeignKey("eventi.Evento", models.PROTECT, related_name="note_spese")
     incarico = models.CharField(max_length=100)
     centro = models.ForeignKey(
@@ -280,21 +328,14 @@ class NotaSpese(FSMModelMixin, ConIban):  # type: ignore[django-manager-missing]
 
     creata_il = models.DateTimeField(auto_now_add=True)
     creata_da = models.ForeignKey(UTENTE, models.SET_NULL, null=True, related_name="+")
-    per_conto = models.BooleanField(default=False)  # compilata dalla segreteria per altri
     inviata_il = models.DateTimeField(null=True, blank=True)
     inviata_da = models.ForeignKey(UTENTE, models.SET_NULL, null=True, blank=True, related_name="+")
-    approvata_da = models.ForeignKey(
-        UTENTE, models.SET_NULL, null=True, blank=True, related_name="+"
-    )
 
     rilievo_riga = models.ForeignKey(
         "RigaSpesa", models.SET_NULL, null=True, blank=True, related_name="+"
     )
     rilievo = models.TextField(blank=True)
     rilievo_il = models.DateTimeField(null=True, blank=True)
-    motivo_respinta = models.TextField(blank=True)
-    motivo_rinvio = models.TextField(blank=True)
-    giro = models.PositiveSmallIntegerField(default=1)  # cresce a ogni rinvio di chi autorizza
 
     originali_ricevuti_il = models.DateField(null=True, blank=True)
 
@@ -329,12 +370,12 @@ class NotaSpese(FSMModelMixin, ConIban):  # type: ignore[django-manager-missing]
         return f"Nota {self.numero}" if self.numero else "Nota in bozza"
 
     @property
-    def beneficiario(self) -> str:
-        return str(self.capo or self.esterno)
+    def percorso(self) -> str:
+        return reverse("note_spese:dettaglio", args=[self.pk])
 
     @property
     def totale(self) -> int:
-        """Somma riconosciuta. Le righe senza importo si contano a parte: `righe_da_calcolare`."""
+        """Spese riconosciute, senza togliere gli anticipi (`anticipi.conto`). Le righe senza importo si contano a parte: `righe_da_calcolare`."""
         return sum(r.importo or 0 for r in self.righe.all())
 
     @property
@@ -344,13 +385,6 @@ class NotaSpese(FSMModelMixin, ConIban):  # type: ignore[django-manager-missing]
     @property
     def righe_da_calcolare(self) -> int:
         return sum(r.importo is None for r in self.righe.all())
-
-    @property
-    def intestatario_diverso(self) -> bool:
-        """Confronta le parole, in qualsiasi ordine e senza accenti."""
-        return bool(self.intestatario) and iban.parole(self.intestatario) != iban.parole(
-            self.beneficiario
-        )
 
     # --- Passaggi ammessi (D-18) --------------------------------------------------------
 
@@ -488,10 +522,9 @@ class Allegato(models.Model):
         return self.nome
 
 
-class Autorizzazione(models.Model):
+class Firma(models.Model):
     """Una firma (D-19). `titolare` è chi occupa il posto; `utente` può essere un suo delegato."""
 
-    nota = models.ForeignKey(NotaSpese, models.PROTECT, related_name="autorizzazioni")
     giro = models.PositiveSmallIntegerField()
     organo = models.CharField(max_length=5)  # IRO, RR, ADMIN
     titolare = models.ForeignKey(
@@ -502,9 +535,19 @@ class Autorizzazione(models.Model):
     quando = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        abstract = True
+        ordering = ("quando", "pk")
+
+    def __str__(self) -> str:
+        return self.nome
+
+
+class Autorizzazione(Firma):
+    nota = models.ForeignKey(NotaSpese, models.PROTECT, related_name="autorizzazioni")
+
+    class Meta(Firma.Meta):
         verbose_name = "autorizzazione"
         verbose_name_plural = "autorizzazioni"
-        ordering = ("quando", "pk")
         constraints = (
             models.UniqueConstraint(
                 fields=("nota", "giro", "titolare"), name="autorizzazione_per_titolare"
@@ -514,5 +557,229 @@ class Autorizzazione(models.Model):
             ),
         )
 
+
+# --- Anticipi (D-23) ------------------------------------------------------------------------
+
+
+class StatoAnticipo(models.TextChoices):
+    RICHIESTO = "RICHIESTO", "Richiesto"
+    IN_VERIFICA = "IN_VERIFICA", "In verifica"
+    APPROVATO = "APPROVATO", "Approvato, da autorizzare"
+    AUTORIZZATO = "AUTORIZZATO", "Autorizzato, da erogare"
+    EROGATO = "EROGATO", "Erogato, da chiudere"
+    CHIUSO = "CHIUSO", "Chiuso"
+    RESPINTO = "RESPINTO", "Respinto"
+    ANNULLATO = "ANNULLATO", "Annullato"
+
+
+class Anticipo(Documento):  # type: ignore[django-manager-missing]
+    """Denaro dato prima dell'evento. Lo stato cambia solo da `anticipi.py`.
+
+    `nota` e `scalato` si scrivono quando una nota viene approvata: `scalato` è la parte di spese
+    coperta da questo anticipo. Ciò che avanza (`da_restituire`) lo restituisce il capo.
+    """
+
+    PREFISSO = "anticipo"
+    RIMANDATO = "rimandato"
+    DA_AUTORIZZARE = StatoAnticipo.APPROVATO
+    articolo = "l'anticipo"
+
+    stato = FSMField(
+        default=StatoAnticipo.RICHIESTO, choices=StatoAnticipo, protected=True, db_index=True
+    )
+    # Uno e uno solo dei due
+    capo = models.ForeignKey(
+        "anagrafica.Capo", models.PROTECT, null=True, blank=True, related_name="anticipi"
+    )
+    esterno = models.ForeignKey(
+        "anagrafica.BeneficiarioEsterno",
+        models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="anticipi",
+    )
+    evento = models.ForeignKey("eventi.Evento", models.PROTECT, related_name="anticipi")
+    centro = models.ForeignKey(
+        "centri.CentroDiCosto", models.PROTECT, null=True, blank=True, related_name="anticipi"
+    )
+    scopo = models.CharField("a che cosa serve", max_length=500)
+    importo_richiesto = models.PositiveIntegerField()
+    importo = models.PositiveIntegerField()  # la segreteria può correggerlo in verifica
+
+    creato_il = models.DateTimeField(auto_now_add=True)
+    creato_da = models.ForeignKey(UTENTE, models.SET_NULL, null=True, related_name="+")
+
+    erogato_il = models.DateField(null=True, blank=True)
+    riferimento = models.CharField(max_length=60, blank=True)
+    anno_erogazione = models.PositiveSmallIntegerField(null=True, blank=True)  # impegna il budget
+
+    nota = models.ForeignKey(
+        NotaSpese, models.PROTECT, null=True, blank=True, related_name="anticipi"
+    )
+    scalato = models.PositiveIntegerField(default=0)
+    restituito_il = models.DateField(null=True, blank=True)
+    riferimento_restituzione = models.CharField(max_length=60, blank=True)
+    # Anno scout dell'ultimo fatto (richiesta, erogazione, chiusura): da qui i dieci anni di A-08
+    ultimo_anno = models.PositiveSmallIntegerField()
+
+    class Meta:
+        verbose_name = "anticipo"
+        verbose_name_plural = "anticipi"
+        ordering = ("-creato_il", "-pk")
+        constraints = (
+            models.CheckConstraint(
+                condition=Q(capo__isnull=False, esterno__isnull=True)
+                | Q(capo__isnull=True, esterno__isnull=False),
+                name="anticipo_di_una_persona",
+            ),
+            models.CheckConstraint(
+                condition=~Q(stato__in=("EROGATO", "CHIUSO"))
+                | Q(
+                    erogato_il__isnull=False,
+                    anno_erogazione__isnull=False,
+                    centro__isnull=False,
+                ),
+                name="anticipo_erogato_completo",
+            ),
+            models.CheckConstraint(condition=Q(importo__gt=0), name="anticipo_positivo"),
+            models.CheckConstraint(
+                condition=Q(scalato=0) | Q(nota__isnull=False, scalato__lte=models.F("importo")),
+                name="anticipo_scalato",
+            ),
+        )
+
     def __str__(self) -> str:
-        return self.nome
+        return f"Anticipo n. {self.pk}"
+
+    @property
+    def numero(self) -> str:
+        return str(self.pk)
+
+    @property
+    def percorso(self) -> str:
+        return reverse("note_spese:anticipo", args=[self.pk])
+
+    @property
+    def corretto(self) -> bool:
+        return self.importo != self.importo_richiesto
+
+    @property
+    def da_restituire(self) -> int:
+        """Ciò che avanza, quando si può restituire: nota pagata, oppure nessuna nota collegata."""
+        if self.stato != StatoAnticipo.EROGATO:
+            return 0
+        return self.importo - self.scalato
+
+    @property
+    def restituito(self) -> int:
+        return self.importo - self.scalato if self.restituito_il else 0
+
+    @transition(field=stato, source=StatoAnticipo.RICHIESTO, target=StatoAnticipo.IN_VERIFICA)
+    def _prendi_in_carico(self) -> None: ...
+
+    @transition(field=stato, source=StatoAnticipo.IN_VERIFICA, target=StatoAnticipo.RESPINTO)
+    def _respingi(self) -> None: ...
+
+    @transition(field=stato, source=StatoAnticipo.IN_VERIFICA, target=StatoAnticipo.APPROVATO)
+    def _approva(self) -> None: ...
+
+    @transition(field=stato, source=StatoAnticipo.APPROVATO, target=StatoAnticipo.IN_VERIFICA)
+    def _rimanda(self) -> None: ...
+
+    @transition(field=stato, source=StatoAnticipo.APPROVATO, target=StatoAnticipo.AUTORIZZATO)
+    def _autorizza(self) -> None: ...
+
+    @transition(field=stato, source=StatoAnticipo.AUTORIZZATO, target=StatoAnticipo.EROGATO)
+    def _eroga(self) -> None: ...
+
+    @transition(field=stato, source=StatoAnticipo.EROGATO, target=StatoAnticipo.CHIUSO)
+    def _chiudi(self) -> None: ...
+
+    @transition(
+        field=stato,
+        source=[StatoAnticipo.RICHIESTO, StatoAnticipo.AUTORIZZATO],
+        target=StatoAnticipo.ANNULLATO,
+    )
+    def _annulla(self) -> None: ...
+
+
+class AutorizzazioneAnticipo(Firma):
+    anticipo = models.ForeignKey(Anticipo, models.PROTECT, related_name="autorizzazioni")
+
+    class Meta(Firma.Meta):
+        verbose_name = "autorizzazione di un anticipo"
+        verbose_name_plural = "autorizzazioni degli anticipi"
+        constraints = (
+            models.UniqueConstraint(
+                fields=("anticipo", "giro", "titolare"), name="firma_anticipo_per_titolare"
+            ),
+            models.UniqueConstraint(
+                fields=("anticipo", "giro", "utente"), name="firma_anticipo_per_utente"
+            ),
+        )
+
+
+# --- Promemoria e copie (D-25) --------------------------------------------------------------
+
+
+class Promemoria(models.Model):
+    """Giorno dell'ultimo promemoria mandato a un utente: così non parte mai due volte."""
+
+    utente = models.OneToOneField(UTENTE, models.CASCADE, related_name="+")
+    giorno = models.DateField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "promemoria"
+        verbose_name_plural = "promemoria"
+
+    def __str__(self) -> str:
+        return f"Promemoria {self.pk}"
+
+
+class CopiaDrive(models.Model):
+    """Coda delle copie su Drive. La riga resta anche quando la nota non c'è più: finché la copia
+    non è cancellata bisogna sapere dov'è. Non contiene nomi di persona."""
+
+    class Stato(models.TextChoices):
+        DA_FARE = "DA_FARE", "Da copiare"
+        FATTA = "FATTA", "Copiata"
+        DA_CANCELLARE = "DA_CANCELLARE", "Da cancellare"
+        CANCELLATA = "CANCELLATA", "Cancellata"
+
+    nota = models.OneToOneField(
+        NotaSpese, models.SET_NULL, null=True, blank=True, related_name="copia_drive"
+    )
+    numero = models.CharField(max_length=10, unique=True)
+    stato = models.CharField(max_length=15, choices=Stato, default=Stato.DA_FARE, db_index=True)
+    cartella = models.CharField(max_length=100, blank=True)  # id su Drive
+    file = models.JSONField(default=dict, blank=True)  # nome del file -> id su Drive
+    richiesta_il = models.DateTimeField(auto_now_add=True)
+    fatta_il = models.DateTimeField(null=True, blank=True)
+    # Cresce a ogni nuova richiesta: un lavoro già iniziato non segna come fatta quella dopo
+    versione = models.PositiveIntegerField(default=1)
+    tentativi = models.PositiveSmallIntegerField(default=0)
+    # Anche prenotazione: chi inizia lo sposta avanti, così nessun altro prende la stessa riga
+    prossimo_tentativo = models.DateTimeField(default=timezone.now)
+    errore = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        verbose_name = "copia su Drive"
+        verbose_name_plural = "copie su Drive"
+        ordering = ("prossimo_tentativo", "pk")
+
+    def __str__(self) -> str:
+        return f"Copia della nota {self.numero}"
+
+
+class CartellaDrive(models.Model):
+    """Cartelle comuni già create su Drive: anno scout, e centro di costo in quell'anno."""
+
+    chiave = models.CharField(max_length=40, unique=True)
+    id_drive = models.CharField(max_length=100)
+
+    class Meta:
+        verbose_name = "cartella su Drive"
+        verbose_name_plural = "cartelle su Drive"
+
+    def __str__(self) -> str:
+        return self.chiave

@@ -77,6 +77,17 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Andrea le rive
 | F8 | Zone e gruppi sotto i 5 | Si nasconde anche il più piccolo rimasto, se il dato si ricaverebbe per differenza | `newsletter/statistiche.py` |
 | F8 | App sospesa | Le cancellazioni restano in coda finché non si riattiva | `newsletter/sincronizzazione.py` |
 | F8, F9 | Impronte di disiscritti ed esclusi | Dipendono da `TIMONE_CHIAVE_CIFRATURA`: non va mai cambiata | `impronta` in `core/cifratura.py` |
-| Sicurezza | Firme durante l'impersonificazione | Chi agisce al posto di un altro non autorizza né rimanda note, tranne l'amministratore: altrimenti darebbe da solo le due firme | `_decide_di_persona` in `note_spese/transizioni.py` |
+| F6 | Più note per lo stesso evento (**da confermare**) | La prima approvata scala tutto l'anticipo; ciò che avanza si restituisce, non passa alla nota successiva | `aggancia` in `note_spese/anticipi.py` |
+| F6 | Anno del budget di un anticipo (**da confermare**) | L'anno scout in cui è uscito il denaro, nel centro dell'anticipo; la parte coperta dalla nota la conta la nota | `impegnato_anticipi` in `note_spese/conti.py` |
+| F6 | Anticipo che copre tutte le spese (**da confermare**) | La nota si chiude come «Liquidata» con la sola data, senza riferimento del bonifico | `liquida` in `note_spese/transizioni.py` |
+| F6 | Anticipo autorizzato che non serve più (**da confermare**) | Finché non è versato lo annulla la segreteria, con un motivo | `annulla` in `note_spese/anticipi.py` |
+| F6 | Nota già approvata e anticipo non ancora versato (**da confermare**) | Il versamento è bloccato: si paga la nota e si annulla l'anticipo | `eroga` in `note_spese/anticipi.py` |
+| F6 | Restituzione (**da confermare**) | Solo per intero: niente rate | `registra_restituzione` in `note_spese/anticipi.py` |
+| F6 | Anticipi di persone non socie | Non ricevono avvisi: finito l'evento compaiono fra le cose da fare della segreteria | `note_spese/compiti.py` |
+| F7 | Giorni e ora del riepilogo (**da confermare**) | Li cambia solo l'amministratore; all'inizio lunedì e giovedì dalle 8 | `cambia_riepilogo` in `note_spese/promemoria.py` |
+| F7 | Report ed esportazioni (**da confermare**) | Solo segreteria e amministratore; mai IBAN, targhe e passeggeri | `note_spese/views_segreteria.py` |
+| F7 | Nessuno in carica per autorizzare (**da confermare**) | Il riepilogo va agli amministratori | `utenti_che_autorizzano` in `note_spese/piattaforma_timone.py` |
+| F7 | Promemoria ai capi | Anche per le note da confermare e per gli anticipi prima dell'evento; «ultimi 15 giorni» dell'anno = dal 16 al 30 settembre; un avviso può perdersi, mai arrivare due volte | `note_spese/promemoria.py` |
+| Sicurezza | Firme durante l'impersonificazione | Chi agisce al posto di un altro non autorizza né rimanda note e anticipi, tranne l'amministratore: altrimenti darebbe da solo le due firme | `_decide_di_persona` in `note_spese/passaggi.py` |
 | Sicurezza | Segreteria e autorizzazione della stessa nota (**da decidere**) | Oggi la segreteria può assegnare a sé stessa l'incarico di Incaricato regionale, e chi impersona può inviare note e bilanci e cambiare l'IBAN; nello storico resta chi ha agito | `anagrafica/incarichi.py`, `accounts/permessi.py` |
 | Sicurezza | Limiti sui file e sulle ricerche | Import dei centri 5 MB (50 una volta aperto), foto 64 megapixel, 30 ricerche di località estere all'ora per persona | `centri/importazione.py`, `note_spese/giustificativi.py`, `note_spese/views.py` |

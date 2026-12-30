@@ -32,7 +32,7 @@
     {% if nota.numero %}<dt class="col-5 md:col-3">Inviata il</dt><dd class="col-7 md:col-9">{{ nota.inviata_il|date:"d/m/Y" }}</dd>{% endif %}
     {% if nota.originali_ricevuti_il %}<dt class="col-5 md:col-3">Originali di carta</dt><dd class="col-7 md:col-9">Ricevuti il {{ nota.originali_ricevuti_il|date:"d/m/Y" }}</dd>{% endif %}
     {% for f in firme %}<dt class="col-5 md:col-3">Autorizzata da</dt><dd class="col-7 md:col-9">{{ f.nome }}, {{ f.quando|date:"d/m/Y" }}</dd>{% endfor %}
-    {% if nota.pagata_il %}<dt class="col-5 md:col-3">Pagata il</dt><dd class="col-7 md:col-9">{{ nota.pagata_il|date:"d/m/Y" }}, riferimento {{ nota.riferimento_pagamento }}</dd>{% endif %}
+    {% if nota.pagata_il %}<dt class="col-5 md:col-3">Pagata il</dt><dd class="col-7 md:col-9">{{ nota.pagata_il|date:"d/m/Y" }}{% if nota.riferimento_pagamento %}, riferimento {{ nota.riferimento_pagamento }}{% else %}, senza bonifico{% endif %}</dd>{% endif %}
   </dl>
   {% if in_bozza %}<p><a href="{% url 'note_spese:testata' nota.pk %}">Modifica evento, incarico e centro di costo</a></p>{% endif %}
 
@@ -81,6 +81,7 @@
   {% empty %}<p>Non c'è ancora nessuna spesa.</p>{% endfor %}
   {% if in_bozza %}<p><a class="btn-solid theme-primary" href="{% url 'note_spese:scegli_categoria' nota.pk %}">Aggiungi una spesa</a></p>{% endif %}
   <p class="fs-5"><strong>Totale: {{ nota.totale|euro }}</strong>{% if nota.righe_da_calcolare %} <span class="fg-danger">(mancano {{ nota.righe_da_calcolare }} importi)</span>{% endif %}</p>
+  {% if conto_nota.anticipi %}{% include "note_spese/_conto_nota.html" %}{% endif %}
 
   {% if in_bozza and righe %}
     <div class="card mb-5"><div class="card-body">

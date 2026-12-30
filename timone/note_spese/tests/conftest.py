@@ -14,7 +14,7 @@ from timone.anagrafica.models import Incarico, TipoIncarico
 from timone.centri.models import CentroDiCosto
 from timone.core.anno import anno_scout
 from timone.eventi.models import Evento
-from timone.note_spese import caricamento, compilazione, openrouteservice, transizioni
+from timone.note_spese import anticipi, caricamento, compilazione, openrouteservice, transizioni
 from timone.note_spese.models import CategoriaSpesa, Localita, TariffaChilometrica
 
 IBAN = "IT60X0542811101000000123456"  # esempio pubblico, non è un conto vero
@@ -186,6 +186,30 @@ def porta(segreteria):
         return transizioni.liquida(
             nota, segreteria, data=timezone.localdate(), riferimento="CRO 123"
         )
+
+    return fai
+
+
+@pytest.fixture
+def crea_anticipo(evento, centro, segreteria):
+    """crea_anticipo(utente, "EROGATO", firma=iro) -> anticipo da 100 € in quello stato."""
+
+    def fai(utente, stato: str = "RICHIESTO", *, firma=None, importo=100_00, **campi):
+        dati = {"evento": evento, "centro": centro, "scopo": "Caparra", **campi}
+        dati.setdefault("valore_iban", IBAN)
+        a = anticipi.richiedi(utente, importo=importo, **dati)
+        if stato == "RICHIESTO":
+            return a
+        a = anticipi.prendi_in_carico(a, segreteria)
+        if stato == "IN_VERIFICA":
+            return a
+        a = anticipi.approva(a, segreteria)
+        if stato == "APPROVATO":
+            return a
+        a = anticipi.autorizza(a, firma)
+        if stato == "AUTORIZZATO":
+            return a
+        return anticipi.eroga(a, segreteria, data=timezone.localdate(), riferimento="CRO A")
 
     return fai
 

@@ -1,0 +1,10 @@
+{% load timone %}
+<dl class="row">
+  <dt class="col-7 md:col-3">Totale delle spese</dt><dd class="col-5 md:col-9">{{ conto_nota.spese|euro }}</dd>
+  <dt class="col-7 md:col-3">Anticipo ricevuto</dt><dd class="col-5 md:col-9">{{ conto_nota.anticipo|euro }}{% for a in conto_nota.anticipi %} · <a href="{{ a.percorso }}">{{ a }}</a>{% endfor %}</dd>
+  {% if conto_nota.da_restituire %}
+    <dt class="col-7 md:col-3">Da restituire</dt><dd class="col-5 md:col-9"><strong>{{ conto_nota.da_restituire|euro }}</strong>{% if conto_nota.restituito %} · già restituiti {{ conto_nota.restituito|euro }}{% endif %}</dd>
+  {% else %}
+    <dt class="col-7 md:col-3">Da pagare</dt><dd class="col-5 md:col-9"><strong>{{ conto_nota.da_pagare|euro }}</strong></dd>
+  {% endif %}
+</dl>
