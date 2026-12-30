@@ -6,6 +6,8 @@ from pathlib import Path
 import environ
 from django.utils.csp import CSP
 
+from timone.core.log import LOGGER_SILENZIOSI
+
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 env = environ.Env()
@@ -43,6 +45,9 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "allauth.mfa",
+    "allauth.socialaccount",
+    "allauth.socialaccount.providers.openid_connect",
+    "hijack",
     "axes",
 ]
 
@@ -57,6 +62,9 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "allauth.account.middleware.AccountMiddleware",
+    "hijack.middleware.HijackUserMiddleware",
+    # Dopo hijack (che copia l'utente) e prima di chi usa request.user
+    "timone.accounts.middleware.ImpersonificazioneMiddleware",
     "timone.core.middleware.ManutenzioneMiddleware",
     "timone.accounts.middleware.SecondoFattoreMiddleware",
     "axes.middleware.AxesMiddleware",  # per ultimo, come chiede django-axes
@@ -98,6 +106,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "agesci_theme.context_processors.agesci_theme",
                 "timone.core.menu.menu",
+                "timone.core.impostazioni.contesto",
             ],
         },
     }
@@ -139,12 +148,13 @@ AGESCI_THEME_FAVICON_16 = "timone/img/pwa/icona-16.png"
 AGESCI_THEME_AVVISO_BROWSER = True
 
 # --- Accesso (D-05) ---------------------------------------------------------------------
-# Gli utenti entreranno solo con Sestante. L'unico accesso con password è quello del superutente
+# Gli utenti entrano solo con Sestante. L'unico accesso con password è quello del superutente
 # di emergenza: pagina /accesso-emergenza/, non collegata da nessuna parte, TOTP obbligatorio.
 AUTH_USER_MODEL = "accounts.User"
 AUTHENTICATION_BACKENDS = [
     "axes.backends.AxesStandaloneBackend",  # per primo: blocco dei tentativi ripetuti
     "timone.accounts.backends.EmergenzaBackend",
+    "timone.accounts.backends.SestanteBackend",  # sessioni SSO: non accetta mai password
 ]
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -167,6 +177,47 @@ ACCOUNT_EMAIL_VERIFICATION = "none"
 ACCOUNT_SESSION_REMEMBER = False
 MFA_SUPPORTED_TYPES = ["totp", "recovery_codes"]
 MFA_TOTP_ISSUER = "Timone"
+MFA_ADAPTER = "timone.accounts.adapters.TimoneMFAAdapter"
+
+# Sestante (D-06, contratto INTEGRAZIONE-SSO.md § 6.1). Senza credenziali il provider non esiste:
+# pulsante nascosto e indirizzi di accesso in 404, il resto funziona.
+SOCIAL_SESTANTE_CLIENT_ID = env.str("SOCIAL_SESTANTE_CLIENT_ID", default="")
+SOCIAL_SESTANTE_CLIENT_SECRET = env.str("SOCIAL_SESTANTE_CLIENT_SECRET", default="")
+# Solo in sviluppo si cambia (Authentik locale): in produzione l'issuer è fisso
+SOCIAL_SESTANTE_SERVER_URL = env.str(
+    "SOCIAL_SESTANTE_SERVER_URL", default="https://auth.agescicampania.net/application/o/timone/"
+)
+SOCIALACCOUNT_PROVIDERS: dict = {}
+if SOCIAL_SESTANTE_CLIENT_ID and SOCIAL_SESTANTE_CLIENT_SECRET:
+    SOCIALACCOUNT_PROVIDERS["openid_connect"] = {
+        "OAUTH_PKCE_ENABLED": True,
+        "APPS": [
+            {
+                "provider_id": "sestante",
+                "name": "SSO AGESCI Campania",
+                "client_id": SOCIAL_SESTANTE_CLIENT_ID,
+                "secret": SOCIAL_SESTANTE_CLIENT_SECRET,
+                "settings": {
+                    "server_url": SOCIAL_SESTANTE_SERVER_URL.rstrip("/"),
+                    # avatar: immagine del profilo (contratto § 5.1)
+                    "scope": ["openid", "profile", "email", "avatar"],
+                },
+            }
+        ],
+    }
+SOCIALACCOUNT_ADAPTER = "timone.accounts.adapters.TimoneSocialAccountAdapter"
+SOCIALACCOUNT_AUTO_SIGNUP = False  # solo Sestante crea utenti: lo decide l'adapter
+SOCIALACCOUNT_EMAIL_REQUIRED = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
+SOCIALACCOUNT_LOGIN_ON_GET = True  # l'indirizzo di avvio usato dal dashboard di Sestante
+SOCIALACCOUNT_STORE_TOKENS = False
+# Account di servizio svc-timone: crea gli inviti (contratto § 10). Mai nei log
+SESTANTE_INVITI_TOKEN = env.str("SESTANTE_INVITI_TOKEN", default="")
+
+# Impersonificazione per assistenza (D-07). L'avviso lo mostra base.html, non hijack
+HIJACK_PERMISSION_CHECK = "timone.accounts.permessi.controllo_hijack"
+HIJACK_INSERT_BEFORE = None
 
 AXES_FAILURE_LIMIT = 10
 AXES_COOLOFF_TIME = 1  # ore
@@ -204,6 +255,11 @@ TIMONE_CHIAVE_CIFRATURA = env.str("TIMONE_CHIAVE_CIFRATURA", default="")  # cifr
 VAPID_PUBLIC_KEY = env.str("VAPID_PUBLIC_KEY", default="")
 VAPID_PRIVATE_KEY = env.str("VAPID_PRIVATE_KEY", default="")
 
+# --- Aggiornamento dal web (D-75) --------------------------------------------------------
+# Bind mount di /opt/timone/aggiornamenti: Django scrive solo richiesta.json, l'host la esegue
+AGGIORNAMENTI_DIR = Path(env.str("AGGIORNAMENTI_DIR", default=str(BASE_DIR / "aggiornamenti")))
+AGGIORNAMENTI_CONTROLLO_RELEASE = env.bool("AGGIORNAMENTI_CONTROLLO_RELEASE", default=False)
+
 # --- Scheduler (A-02) -------------------------------------------------------------------
 SCHEDULER_INTERVALLO = env.int("SCHEDULER_INTERVALLO", default=300)  # secondi
 SCHEDULER_BATTITO = Path(env.str("SCHEDULER_BATTITO", default="/tmp/timone-scheduler-battito"))
@@ -214,4 +270,5 @@ LOGGING = {
     "formatters": {"semplice": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "semplice"}},
     "root": {"handlers": ["console"], "level": "INFO"},
+    "loggers": LOGGER_SILENZIOSI,
 }

@@ -72,7 +72,16 @@ def entra(client):
     """entra(utente) -> client già autenticato, senza passare da Sestante."""
 
     def fai(utente: User):
-        client.force_login(utente, backend="django.contrib.auth.backends.ModelBackend")
+        client.force_login(utente, backend="timone.accounts.backends.SestanteBackend")
         return client
 
     return fai
+
+
+@pytest.fixture
+def superutente_con_totp(db) -> User:
+    from allauth.mfa.totp.internal import auth as totp
+
+    utente = User.objects.create_superuser("emergenza@example.org", "password-di-prova")
+    totp.TOTP.activate(utente, totp.generate_totp_secret())
+    return utente

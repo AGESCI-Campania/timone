@@ -9,3 +9,9 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
+# Mai chiamate reali: anche se .env.dev contiene credenziali, qui i servizi esterni sono spenti
+SOCIALACCOUNT_PROVIDERS = {}
+SOCIAL_SESTANTE_CLIENT_ID = SOCIAL_SESTANTE_CLIENT_SECRET = ""
+SESTANTE_INVITI_TOKEN = ""
+VAPID_PUBLIC_KEY = VAPID_PRIVATE_KEY = ""
+DEFAULT_FROM_EMAIL = "timone@example.org"
