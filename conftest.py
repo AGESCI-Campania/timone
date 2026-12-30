@@ -1,0 +1,78 @@
+"""Fixture comuni: persone e ruoli inventati."""
+
+import itertools
+
+import pytest
+
+from timone.accounts.models import Ruolo, User
+from timone.anagrafica.models import Capo, Censimento, CodiceSocio
+from timone.centri.models import CentroDiCosto
+from timone.core.anno import anno_scout
+from timone.organizzazione.models import Gruppo, Zona
+
+_numeri = itertools.count(1)
+
+
+@pytest.fixture
+def crea_capo(db):
+    """crea_capo(nome=..., sesso=..., gruppo=..., email=...) -> Capo censito quest'anno."""
+
+    def crea(*, gruppo: Gruppo | None = None, anno: int | None = None, **campi) -> Capo:
+        n = next(_numeri)
+        dati = {"nome": f"Nome{n}", "cognome": f"Cognome{n}", "sesso": "F"}
+        dati["email"] = f"capo{n}@example.org"
+        capo = Capo.objects.create(**{**dati, **campi})
+        if gruppo is None:
+            zona, _ = Zona.objects.get_or_create(nome="ZONA PROVA")
+            gruppo, _ = Gruppo.objects.get_or_create(
+                ordinale="Z0001", defaults={"nome": "PROVA 1", "zona": zona}
+            )
+        codice = CodiceSocio.objects.create(codice=str(9_000_000 + n), capo=capo)
+        Censimento.objects.create(
+            codice=codice,
+            anno_scout=anno or anno_scout(),
+            gruppo=gruppo,
+            stato=Censimento.Stato.RINNOVO,
+            consenso_2a=True,
+            consenso_2b=True,
+            consenso_2c=False,
+            consenso_riviste=True,
+        )
+        capo.codice_valido = codice
+        capo.save()
+        return capo
+
+    return crea
+
+
+@pytest.fixture
+def crea_utente(crea_capo):
+    """crea_utente("SEGRETERIA", "IRO") -> utente collegato a un capo, con quei ruoli attivi."""
+
+    def crea(*tipi: str, capo: Capo | None = None, centro: CentroDiCosto | None = None) -> User:
+        capo = capo or crea_capo()
+        utente = User.objects.create_user(f"utente{next(_numeri)}@example.org")
+        utente.capo = capo
+        utente.save()
+        for tipo in tipi:
+            globale = tipo in ("ADMIN", "SEGRETERIA")
+            Ruolo.objects.create(
+                utente=utente,
+                tipo=tipo,
+                origine="SESTANTE" if globale else "SEGRETERIA",
+                centro=centro if tipo == "INCARICATO_CDC" else None,
+            )
+        return utente
+
+    return crea
+
+
+@pytest.fixture
+def entra(client):
+    """entra(utente) -> client già autenticato, senza passare da Sestante."""
+
+    def fai(utente: User):
+        client.force_login(utente, backend="django.contrib.auth.backends.ModelBackend")
+        return client
+
+    return fai

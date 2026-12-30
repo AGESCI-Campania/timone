@@ -25,4 +25,13 @@ urlpatterns = [
     path("senza-rete/", views.senza_rete, name="senza_rete"),
     path("django-admin/", admin.site.urls),
     path("", include("timone.accounts.urls")),
+    path("struttura/", include("timone.organizzazione.urls")),
+    path("anagrafica/", include("timone.anagrafica.urls")),
+    path("centri-di-costo/", include("timone.centri.urls")),
+    path("eventi/", include("timone.eventi.urls")),
+    path("bilanci/", include("timone.bilanci.urls")),
+    path("note-spese/", include("timone.note_spese.urls")),
+    path("pubblici/", include("timone.pubblici.urls")),
+    path("newsletter/", include("timone.newsletter.urls")),
+    path("mailing-list/", include("timone.gruppi_google.urls")),
 ]

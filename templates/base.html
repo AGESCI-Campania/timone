@@ -17,10 +17,27 @@
 
 {% block header_nav %}
   <li class="nav-item"><a href="{% url 'home' %}" class="nav-link">Pagina iniziale</a></li>
+  {% for sezione, voci in menu_sezioni %}
+    {% if voci %}
+      <li class="nav-item">
+        <button type="button" class="nav-link" data-bs-toggle="menu" aria-expanded="false">{{ sezione.etichetta }}</button>
+        <div class="menu">
+          <a class="menu-item" href="{% url sezione.url_name %}">Panoramica</a>
+          {% for voce in voci %}<a class="menu-item" href="{% url voce.url_name %}">{{ voce.etichetta }}</a>{% endfor %}
+        </div>
+      </li>
+    {% else %}
+      <li class="nav-item"><a href="{% url sezione.url_name %}" class="nav-link">{{ sezione.etichetta }}</a></li>
+    {% endif %}
+  {% endfor %}
 {% endblock %}
 
 {% block offcanvas_nav %}
   <li><a href="{% url 'home' %}" class="nav-link">Pagina iniziale</a></li>
+  {% for sezione, voci in menu_sezioni %}
+    <li><a href="{% url sezione.url_name %}" class="nav-link">{{ sezione.etichetta }}</a></li>
+    {% for voce in voci %}<li class="ps-4"><a href="{% url voce.url_name %}" class="nav-link">{{ voce.etichetta }}</a></li>{% endfor %}
+  {% endfor %}
 {% endblock %}
 
 {% block header_actions %}

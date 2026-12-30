@@ -15,6 +15,9 @@ dependencies = [
     "psycopg[binary]>=3.3.11",
     "gunicorn>=27.0.1",
     "whitenoise>=6.12",
+    "django-fsm-2>=4.3",
+    "openpyxl>=3.1",
+    "cryptography>=45",
 ]
 
 [dependency-groups]

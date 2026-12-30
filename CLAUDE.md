@@ -61,6 +61,25 @@ parallelo, scegliendo per ogni parte il più adatto. Valuta anche la delega a ry
 `delega-a-ryzen`, dove disponibile), soprattutto per le parti lunghe, indipendenti o pesanti. Se il
 lavoro è piccolo o le parti dipendono l'una dall'altra, non dividere.
 
+### Lavoro in parallelo
+
+Ogni agente lavora in un proprio worktree o clone e tocca **solo la propria app** (più i suoi template in
+`templates/<app>/`). Le parti comuni sono già pronte e si usano così:
+
+- persona = `anagrafica.Capo` (mai il codice socio); ricerca con `Capo.objects.attivi().cerca(testo)`;
+- permessi solo da `timone.accounts.permessi` (`@richiede(e_segreteria)`…), visibilità di un oggetto in una
+  sola funzione `visibili(utente)` della sua app; importi con `core.denaro`, anno con `core.anno`;
+- `core.storico.registra` nella stessa transazione, `core.notifiche.avvisa` per gli avvisi,
+  `core.cifratura` per IBAN e chiavi, `accounts.inviti.assicura_accesso` per dare l'accesso a un capo;
+- voce di menù con `core.menu.registra_sezione` in `ready()`; URL già previsti in `config/urls.py`;
+- `CARICAMENTI` e `LAVORI` si estendono da `ready()` con `.append(...)`, senza modificare i comandi.
+
+Se serve cambiare una parte comune, la modifica è minima, in un commit separato, ed è scritta nel rapporto.
+Database di prova separato per ogni agente: `DATABASE_URL=postgres://…/timone_<nome>` (il test crea da solo
+`test_timone_<nome>`). Interfaccia per esteso: niente sigle (IRO, RR, CDC) né codici di decisione. Test con
+dati inventati; ogni regola della specifica assegnata ha almeno un test. Mai chiamate reali a servizi esterni.
+I dubbi risolti da soli vanno nel rapporto: li riporta in `docs/decisioni-in-corso.md` chi unisce.
+
 ## Stato e fasi
 
 | Fase | Contenuto | Stato |

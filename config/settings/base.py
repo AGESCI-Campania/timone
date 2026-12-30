@@ -23,6 +23,15 @@ BASE_URL = env.str("BASE_URL", default="http://localhost:8000")
 INSTALLED_APPS = [
     "timone.core",
     "timone.accounts",
+    "timone.organizzazione",
+    "timone.anagrafica",
+    "timone.centri",
+    "timone.eventi",
+    "timone.bilanci",
+    "timone.note_spese",
+    "timone.pubblici",
+    "timone.newsletter",
+    "timone.gruppi_google",
     # Tema regionale: prima di allauth, altrimenti i suoi template non valgono
     "agesci_theme",
     "django.contrib.admin",
@@ -88,6 +97,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "agesci_theme.context_processors.agesci_theme",
+                "timone.core.menu.menu",
             ],
         },
     }
