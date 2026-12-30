@@ -19,6 +19,7 @@ from timone.core.notifiche import Avviso, avvisa
 from timone.core.storico import registra
 from timone.eventi.models import Evento
 from timone.eventi.services import RegolaViolata, pagina, segreteria
+from timone.eventi.services import blocca as blocca_evento
 from timone.eventi.visibilita import capocampo_di, soggetti
 
 from .calcolo import quadro, variante_di
@@ -206,6 +207,7 @@ def invia(
     """Chiude la fase e produce i PDF definitivi. Con disavanzo servono IBAN e intestatario."""
     from . import documenti
 
+    blocca_evento(evento)  # prima l'evento e poi il bilancio, come chi lo corregge
     bilancio = per_modifica(evento, fase, utente)
     dati = bilancio.evento
     mancanti = [
