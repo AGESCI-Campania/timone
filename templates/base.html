@@ -42,7 +42,7 @@
 
 {% block header_actions %}
   {% if request.user.is_authenticated %}
-    <a href="{% url 'accounts:profilo' %}" class="nav-link">{% if request.user.foto %}{% url 'accounts:foto' request.user.pk as foto %}{% ag_avatar name=request.user.nome_visibile image_url=foto size="sm" %}{% else %}Profilo{% endif %}</a>
+    <a href="{% url 'accounts:profilo' %}" class="nav-link align-self-center">{% if request.user.foto %}{% url 'accounts:foto' request.user.pk as foto %}{% ag_avatar name=request.user.nome_visibile image_url=foto size="sm" %}{% else %}Profilo{% endif %}</a>
     <a href="{% url 'account_logout' %}" class="btn-outline theme-secondary">Esci</a>
   {% else %}
     <a href="{% url 'account_login' %}" class="btn-solid theme-primary">Accedi</a>
@@ -51,7 +51,7 @@
 
 {% block messages %}
   {% if utente_reale %}
-    <div class="alert theme-danger" role="status">
+    <div class="alert theme-danger sticky-top mb-5" role="status">
       <form method="post" action="{% url 'accounts:fine_impersona' %}">
         {% csrf_token %}
         <strong>Stai usando Timone al posto di {{ request.user.nome_visibile }}.</strong> Resta registrato che sei tu, {{ utente_reale.nome_visibile }}.

@@ -27,15 +27,19 @@ pytestmark = pytest.mark.django_db
 def sestante(settings):
     settings.SOCIALACCOUNT_PROVIDERS = {
         "openid_connect": {
+            "OAUTH_PKCE_ENABLED": True,
             "APPS": [
                 {
                     "provider_id": "sestante",
                     "name": "SSO AGESCI Campania",
                     "client_id": "prova",
                     "secret": "prova",
-                    "settings": {"server_url": "https://sso.example.org/application/o/timone"},
+                    "settings": {
+                        "server_url": "https://sso.example.org/application/o/timone",
+                        "scope": ["openid", "profile", "email", "avatar"],
+                    },
                 }
-            ]
+            ],
         }
     }
 
@@ -259,3 +263,23 @@ def test_indirizzo_di_ritorno_del_contratto():
 def test_errore_di_sestante_torna_alla_pagina_di_accesso(client):
     risposta = client.get("/accounts/oidc/sestante/login/callback/?error=access_denied")
     assert risposta.headers["Location"] == "/accounts/login/"
+
+
+def test_avvio_verso_sestante(client, monkeypatch):
+    from urllib.parse import parse_qs, urlsplit
+
+    from allauth.socialaccount.providers.openid_connect.views import OpenIDConnectOAuth2Adapter
+
+    indirizzi = {
+        "authorization_endpoint": "https://sso.example.org/application/o/authorize/",
+        "token_endpoint": "https://sso.example.org/application/o/token/",
+        "userinfo_endpoint": "https://sso.example.org/application/o/userinfo/",
+    }
+    monkeypatch.setattr(OpenIDConnectOAuth2Adapter, "openid_config", indirizzi)
+    risposta = client.get("/accounts/oidc/sestante/login/?next=/profilo/")
+    destinazione = urlsplit(risposta.headers["Location"])
+    parametri = parse_qs(destinazione.query)
+    assert risposta.status_code == 302 and destinazione.netloc == "sso.example.org"
+    assert parametri["redirect_uri"][0].endswith("/accounts/oidc/sestante/login/callback/")
+    assert parametri["code_challenge_method"] == ["S256"]
+    assert set(parametri["scope"][0].split()) == {"openid", "profile", "email", "avatar"}
