@@ -270,6 +270,10 @@ dorato `#FFCC1E`, come nell'icona di Plancia.
 - Dashboard di Sestante: `icona-sestante.png` all'URL **senza hash**, stabile tra le release.
 - Notifiche push su Android: `badge-notifiche-96.png` come `badge`.
 
+### D-70 — Colore del sito
+Approvata il 30/12/2026 (era la proposta P-01): viola dei capi, `AGESCI_THEME_BRANCA = "capi"`. Le pagine
+d'errore e di manutenzione e il `theme_color` del manifest usano lo stesso viola del tema, `#7A1E99`.
+
 ### D-26 — Titolari del trattamento
 - Note spese, anticipi, IBAN, spostamenti, targhe, giustificativi, bilanci: **AGESCI Regione
   Campania**, C.F. 80094100635.
@@ -756,7 +760,6 @@ Una fase alla volta. Alla fine di ognuna si aggiornano la tabella nel `CLAUDE.md
 
 | N. | Proposta |
 |---|---|
-| P-01 | Colore del tema: viola dei capi (`AGESCI_THEME_BRANCA = "capi"`) |
 | P-02 | Aggiornamento avviato dal web, come Plancia e Tana |
 | P-03 | Foto del profilo da Sestante (scope `avatar`) |
 | P-04 | Un delegato senza account segue la richiesta normale (D-65) prima di poter essere delegato |
