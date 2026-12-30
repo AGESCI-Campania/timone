@@ -171,6 +171,8 @@ quando Sestante non risponde: tutti gli altri utenti entrano con Sestante.
 - [ ] `https://timone.agescicampania.net` risponde con certificato valido; HTTP reindirizza a HTTPS
 - [ ] `docker compose ps`: tutti i servizi `healthy`
 - [ ] accesso di emergenza con TOTP
+- [ ] la segreteria ha inserito IBAN e intestatario della Regione in *Eventi e bilanci → Impostazioni*
+      (senza, non si creano le dichiarazioni degli eventi in avanzo)
 - [ ] `systemctl list-timers timone-backup.timer` mostra la prossima esecuzione
 - [ ] un backup fatto a mano (`scripts/backup.sh`) e **un ripristino provato** (§ 11)
 

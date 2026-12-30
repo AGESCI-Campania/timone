@@ -12,6 +12,9 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 - Colore del sito: lo stesso viola dell'icona.
 - Icona dell'app: ruota di timone con l'emblema di AGESCI Campania.
 - Accesso di emergenza per un solo superutente, con secondo fattore obbligatorio.
+- Eventi: creazione, import da Excel con anteprima, capicampo, deleghe, convalida e unione.
+- Bilanci degli eventi: preventivo e consuntivo, PDF come il modello nazionale, dichiarazione sul saldo,
+  promemoria delle scadenze, statistiche.
 - Compose di produzione e di sviluppo, script di installazione, aggiornamento e backup, CI.
 
 ### Correzioni
