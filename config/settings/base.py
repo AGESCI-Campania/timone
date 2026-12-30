@@ -219,5 +219,8 @@ LOGGING = {
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "semplice"}},
     "root": {"handlers": ["console"], "level": "INFO"},
     # A INFO scrivono ogni passo o gli indirizzi chiamati
-    "loggers": {nome: {"level": "WARNING"} for nome in ("weasyprint", "fontTools", "httpx")},
+    "loggers": {
+        nome: {"level": "WARNING"}
+        for nome in ("weasyprint", "weasyprint.progress", "fontTools", "httpx")
+    },
 }
