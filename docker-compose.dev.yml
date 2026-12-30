@@ -1,0 +1,38 @@
+# Sviluppo: solo PostgreSQL e Mailpit in container; Django gira sull'host
+# (uv run python manage.py runserver). Porte solo su 127.0.0.1, modificabili con
+# TIMONE_DB_PORT (5434), TIMONE_SMTP_PORT (1026) e TIMONE_MAIL_PORT (8026).
+# Mailpit: http://localhost:8026
+services:
+  db:
+    image: postgres:18.7-trixie
+    container_name: timone_dev_db
+    environment:
+      POSTGRES_DB: timone
+      POSTGRES_USER: timone
+      POSTGRES_PASSWORD: timone
+    ports:
+      - "127.0.0.1:${TIMONE_DB_PORT:-5434}:5432"
+    volumes:
+      - timone_dev_db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U timone -d timone"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    container_name: timone_dev_mail
+    ports:
+      - "127.0.0.1:${TIMONE_SMTP_PORT:-1026}:1025"
+      - "127.0.0.1:${TIMONE_MAIL_PORT:-8026}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+volumes:
+  timone_dev_db:
