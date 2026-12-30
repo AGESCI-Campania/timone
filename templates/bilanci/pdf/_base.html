@@ -1,0 +1,31 @@
+{% load timone %}<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>{% block titolo %}{% endblock %}</title>
+<style>
+@page { size: A4 portrait; margin: 12mm 10mm 14mm; @bottom-right { content: counter(page) " / " counter(pages); font: 7pt "Liberation Sans", "DejaVu Sans", sans-serif; } }
+@page largo { size: A4 landscape; margin: 8mm 12mm 10mm; }
+body { font: 9pt "Liberation Serif", "DejaVu Serif", serif; margin: 0; color: #000; }
+table { border-collapse: collapse; width: 100%; }
+td, th { border: .5pt solid #000; padding: 1.6pt 3pt; vertical-align: middle; font-weight: bold; }
+h1 { background: #800080; color: #fff; text-align: center; font-size: 14pt; margin: 0; padding: 6pt; }
+.regione { background: #800080; text-align: right; font-size: 11pt; }
+.regione span { display: inline-block; padding: 2pt 8pt; } .regione .etichetta { background: #fff; } .regione .nome { background: #333; color: #fff; font-weight: bold; min-width: 45mm; text-align: center; }
+.dati { margin-bottom: 6pt; } .dati td { border: 0; border-bottom: .5pt solid #000; font-style: italic; } .dati th { background: #c0c0c0; border: 0; text-align: right; width: 32mm; white-space: nowrap; }
+.importo { text-align: right; white-space: nowrap; width: 27mm; } .centro { text-align: center; }
+.grigio { background: #c0c0c0; } .nero { background: #333; } .bianco { background: #fff; }
+.lato { width: 9mm; padding: 0; text-align: center; } .lato div { transform: rotate(-90deg); margin: 0 -8mm; }
+.gruppo { width: 27mm; text-align: center; font-size: 8pt; }
+.entrate { background: #00ff00; } .uscite { background: #ffcc00; } .consuntivo .entrate { background: #339966; } .consuntivo .uscite { background: #99ccff; }
+.periodo-1 { background: #ffff00; } .periodo-2 { background: #ff8080; } .periodo-3 { background: #33cccc; }
+.voce { text-align: right; } .vuoto { border: 0; } .separa td { border: 0; height: 5pt; padding: 0; }
+.tot-entrate td { background: #ccffff; } .tot-uscite td { background: #ffcc99; } .saldo td { background: #800080; color: #fff; font-size: 12pt; }
+.note td { font-weight: normal; height: 26mm; vertical-align: top; } .note th { width: 27mm; background: #c0c0c0; } .note .basso { height: 12mm; }
+.prima-nota th { font: bold 8pt "Liberation Sans", "DejaVu Sans", sans-serif; } .prima-nota td { font-weight: normal; } .prima-nota tr { break-inside: avoid; } .prima-nota .descrizione { overflow-wrap: break-word; }
+{# Larghezze fisse: con «anywhere» o larghezze automatiche 500 righe chiedono mezzo minuto #}
+.prima-nota { table-layout: fixed; } .prima-nota .c-costo, .prima-nota .c-importo { width: 25mm; } .prima-nota .c-quantita { width: 17mm; } .prima-nota .c-conto { width: 9mm; } .prima-nota .c-causale { width: 19mm; } .prima-nota th { text-align: center; }
+.pagina-bilancio { break-before: page; } .largo { page: largo; font-size: 8pt; } .largo td, .largo th { padding: .8pt 3pt; } .largo .note td { height: 16mm; }
+.filigrana { position: fixed; top: 38%; left: 0; right: 0; text-align: center; font: bold 120pt "Liberation Sans", "DejaVu Sans", sans-serif; color: rgba(200, 0, 0, .18); transform: rotate(-45deg); }
+{% block stile %}{% endblock %}
+</style></head><body>
+{% if bozza %}<div class="filigrana">BOZZA</div>{% endif %}
+{% block corpo %}{% endblock %}
+</body></html>

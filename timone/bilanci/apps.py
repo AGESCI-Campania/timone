@@ -4,3 +4,37 @@ from django.apps import AppConfig
 class BilanciConfig(AppConfig):
     name = "timone.bilanci"
     verbose_name = "Bilanci degli eventi"
+
+    def ready(self) -> None:
+        from timone.accounts.permessi import e_segreteria
+        from timone.core.management.commands.scheduler import LAVORI
+        from timone.core.menu import Sezione, Voce, registra_sezione
+        from timone.eventi import services as eventi
+        from timone.eventi.visibilita import vede_il_modulo
+
+        from . import services
+        from .promemoria import promemoria_scadenze
+        from .transizioni import ricontrolla_compilatori
+
+        services.collega()
+        eventi.SOGGETTI_CAMBIATI.append(ricontrolla_compilatori)
+        eventi.CONTROLLI_MODIFICA.append(services.controlla_cambio_tipo)
+        eventi.IMPEDIMENTI_UNIONE.append(services.impedimento_unione)
+        LAVORI.append(promemoria_scadenze)
+        registra_sezione(
+            Sezione(
+                "Eventi e bilanci",
+                "bilanci:elenco",
+                vede_il_modulo,
+                20,
+                (
+                    Voce("Carica eventi", "eventi:carica", e_segreteria),
+                    Voce("Eventi da convalidare", "eventi:da_convalidare", e_segreteria),
+                    Voce("Deleghe da sistemare", "eventi:deleghe", e_segreteria),
+                    Voce("Statistiche", "bilanci:statistiche", e_segreteria),
+                    Voce("Tipi di evento", "eventi:tipi", e_segreteria),
+                    Voce("Fondo gestione", "bilanci:fondi", e_segreteria),
+                    Voce("Impostazioni", "eventi:impostazioni", e_segreteria),
+                ),
+            )
+        )

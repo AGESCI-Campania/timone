@@ -1,0 +1,26 @@
+{% extends "bilanci/pdf/_base.html" %}
+{% load timone %}
+{% block titolo %}Dichiarazione sul saldo – {{ evento.titolo }}{% endblock %}
+{% block stile %}.testo { border: .5pt solid #000; background: #f2f2f2; padding: 8mm; font: 11pt "Liberation Sans", "DejaVu Sans", sans-serif; line-height: 1.5; } .rientro { margin-left: 10mm; } .firma { margin-top: 16mm; }{% endblock %}
+{% block corpo %}
+<h1>9 - DICHIARAZIONE SUL BILANCIO A CONSUNTIVO</h1>
+<div class="regione"><span class="etichetta">Regione:</span><span class="nome">{{ regione }}</span></div>
+{% include "bilanci/pdf/_dati.html" %}
+<div class="testo">
+  <p>Sulla base del BILANCIO CONSUNTIVO inviato il {{ data|date:"d/m/Y" }}, con saldo finale di gestione di <strong>{{ saldo|euro }}</strong>,</p>
+  <p>i Capi Campo: <strong>{{ capi_evento }}</strong></p>
+  {% if saldo < 0 %}
+    <p>In caso di saldo negativo, <strong>CHIEDONO DI</strong></p>
+    <div class="rientro"><p>ricevere l'importo di <strong>{{ importo|euro }}</strong>, da bonificare a favore di:</p>
+      <p><strong>{{ intestatario }}</strong><br>IBAN: <strong>{{ iban }}</strong></p></div>
+  {% elif saldo > 0 %}
+    <p>In caso di saldo positivo, <strong>SI IMPEGNANO</strong> a</p>
+    <div class="rientro"><p>effettuare un versamento di <strong>{{ importo|euro }}</strong>, pari alla somma del saldo finale di gestione, tramite bonifico bancario a favore di:</p>
+      <p><strong>{{ intestatario }}</strong><br>IBAN: <strong>{{ iban }}</strong></p>
+      <p>Causale del bonifico: «{{ causale }}»</p></div>
+  {% else %}
+    <p>dichiarano che il saldo è pari a zero: non c'è nulla da dare né da ricevere.</p>
+  {% endif %}
+  <p class="firma">Fraternamente</p><p><em>I capi campo</em><br>{{ capi_evento }}</p>
+</div>
+{% endblock %}

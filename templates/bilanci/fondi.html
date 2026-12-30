@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}Fondo gestione{% endblock %}
+{% block content %}
+  <h1>Fondo gestione {{ anno|anno_scout }}</h1>
+  <p>È l'importo proposto a chi compila, che può cambiarlo. Vale per gli eventi che finiscono in quest'anno scout.</p>
+  <p class="d-flex flex-wrap gap-3">{% for a in anni %}<a href="?anno={{ a }}"{% if a == anno %} aria-current="page"{% endif %}>{{ a|anno_scout }}</a>{% endfor %}</p>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn-solid theme-primary">Salva</button></form>
+{% endblock %}
