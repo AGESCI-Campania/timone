@@ -8,6 +8,7 @@ MAILERS = {"default": {"BACKEND": "django.core.mail.backends.locmem.EmailBackend
 # Mai la chiave vera, anche se è in .env.dev
 GRUPPI_SERVICE_ACCOUNT_JSON = GRUPPI_SERVICE_ACCOUNT_FILE = GRUPPI_PROPRIETARIO = ""
 GRUPPI_DOMINIO = "example.org"
+ONESIGNAL_EVENTI_SEGRETO = ""
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},

@@ -267,6 +267,11 @@ GRUPPI_SERVICE_ACCOUNT_FILE = env.str("GRUPPI_SERVICE_ACCOUNT_FILE", default="")
 GRUPPI_DOMINIO = env.str("GRUPPI_DOMINIO", default="").strip().lower() or "agescicampania.net"
 GRUPPI_PROPRIETARIO = env.str("GRUPPI_PROPRIETARIO", default="")
 
+# --- Newsletter su OneSignal (D-76) ------------------------------------------------------
+# Protegge l'indirizzo che riceve le disiscrizioni; vuoto o sotto i 32 caratteri = spento. Le chiavi
+# delle app non stanno qui: le inserisce l'amministratore e sono cifrate nel database (D-47)
+ONESIGNAL_EVENTI_SEGRETO = env.str("ONESIGNAL_EVENTI_SEGRETO", default="").strip()
+
 # --- Scheduler (A-02) -------------------------------------------------------------------
 SCHEDULER_INTERVALLO = env.int("SCHEDULER_INTERVALLO", default=300)  # secondi
 SCHEDULER_BATTITO = Path(env.str("SCHEDULER_BATTITO", default="/tmp/timone-scheduler-battito"))
