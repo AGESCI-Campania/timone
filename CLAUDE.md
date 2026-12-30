@@ -85,7 +85,7 @@ I dubbi risolti da soli vanno nel rapporto: li riporta in `docs/decisioni-in-cor
 | Fase | Contenuto | Stato |
 | --- | --- | --- |
 | F0 | Impianto: impostazioni, `accounts.User`, tema, PWA, compose, script, unit systemd, CI, guida di installazione | fatta |
-| F1 | Nucleo: struttura, alias, anagrafica, import, doppioni, incarichi, anno scout | da fare |
+| F1 | Nucleo: struttura, alias, anagrafica, import, doppioni, incarichi, anno scout | fatta |
 | F2 | Accessi: Sestante, ruoli, richieste, inviti, deleghe, impersonificazione, email e push | da fare |
 | F3 | Bilancio eventi | da fare |
 | F4 | Centri di costo e budget | da fare |

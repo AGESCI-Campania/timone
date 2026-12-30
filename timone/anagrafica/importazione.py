@@ -31,6 +31,7 @@ from .models import Capo, Censimento, CodiceSocio, ImportAnagrafica, Incarico
 log = logging.getLogger("timone.anagrafica")
 
 GIORNI_FILE = 30  # A-08
+GIORNI_ANTEPRIMA_RAGAZZI = 1  # anteprima dimenticata di un file con dati di ragazzi
 DIMENSIONE_MASSIMA = 19 * 1024 * 1024  # l'nginx interno ferma le richieste oltre i 20 MB
 
 Stato = ImportAnagrafica.Stato
@@ -497,10 +498,10 @@ def _file_dopo_la_fine(importazione: ImportAnagrafica) -> None:
 
 def elimina_file_scaduti() -> None:
     """Lavoro periodico (A-08): 30 giorni, o appena possibile se il file contiene ragazzi."""
-    limite = timezone.now() - datetime.timedelta(days=GIORNI_FILE)
     for importazione in ImportAnagrafica.objects.exclude(file=""):
         in_attesa = importazione.stato == Stato.ANTEPRIMA
-        scaduto = importazione.caricato_il < limite
+        giorni = GIORNI_ANTEPRIMA_RAGAZZI if importazione.file_da_eliminare_subito else GIORNI_FILE
+        scaduto = importazione.caricato_il < timezone.now() - datetime.timedelta(days=giorni)
         if in_attesa and scaduto:
             try:
                 annulla(importazione.pk)

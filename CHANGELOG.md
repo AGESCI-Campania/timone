@@ -11,6 +11,8 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
   installabile, pagine d'errore e di manutenzione, scheduler.
 - Colore del sito: lo stesso viola dell'icona.
 - Icona dell'app: ruota di timone con l'emblema di AGESCI Campania.
+- Anagrafica dei capi con import da BuonaStrada, possibili doppioni, zone, gruppi, incarichi regionali e
+  beneficiari esterni.
 - Accesso di emergenza per un solo superutente, con secondo fattore obbligatorio.
 - Compose di produzione e di sviluppo, script di installazione, aggiornamento e backup, CI.
 

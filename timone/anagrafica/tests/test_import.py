@@ -259,11 +259,21 @@ def test_anteprima_dimenticata(importa):
     nuovo, _ = anteprima(importa, adulto(1), ragazzo(2))
     imp.elimina_file_scaduti()
     assert default_storage.exists(nuovo.file.name)
-    ImportAnagrafica.objects.update(caricato_il=timezone.now() - datetime.timedelta(days=31))
+    ImportAnagrafica.objects.update(caricato_il=timezone.now() - datetime.timedelta(hours=25))
     imp.elimina_file_scaduti()
     percorso = nuovo.file.name
     nuovo.refresh_from_db()
     assert nuovo.stato == "ANNULLATO" and not default_storage.exists(percorso)
+
+
+def test_anteprima_dimenticata_senza_ragazzi_resta_trenta_giorni(importa):
+    nuovo, _ = anteprima(importa, adulto(1))
+    for giorni, resta in ((29, True), (31, False)):
+        ImportAnagrafica.objects.update(
+            caricato_il=timezone.now() - datetime.timedelta(days=giorni)
+        )
+        imp.elimina_file_scaduti()
+        assert ImportAnagrafica.objects.filter(stato="ANTEPRIMA").exists() is resta
 
 
 def test_lo_scheduler_ritenta_i_file_con_ragazzi(importa):

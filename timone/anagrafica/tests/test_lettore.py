@@ -159,3 +159,9 @@ def test_anno_di_chiusura(scritto):
 def test_file_rifiutati(contenuto, messaggio):
     with pytest.raises(FileNonValido, match=messaggio):
         leggi(contenuto, anno_massimo=2028)
+
+
+def test_piu_email_vale_la_prima():
+    esito = lettura(adulto(1, EMAIL="Anna@example.org; altra@example.org"))
+    assert esito.righe[0].email == "anna@example.org"
+    assert "Più di un'email: vale la prima." in messaggi(esito)

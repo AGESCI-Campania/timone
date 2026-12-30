@@ -282,7 +282,11 @@ class _Lettore:
                 "Codice fiscale non valido: resta vuoto." if fiscale else "Codice fiscale vuoto."
             )
             fiscale = ""
-        email = _email(v["EMAIL"]) if v["EMAIL"] else ""
+        # BuonaStrada può mettere più indirizzi separati da «;»: vale il primo
+        indirizzi = [e.strip() for e in v["EMAIL"].split(";") if e.strip()]
+        if len(indirizzi) > 1:
+            segnala("Più di un'email: vale la prima.")
+        email = _email(indirizzi[0]) if indirizzi else ""
         if not email:
             segnala("Email vuota." if email == "" else "Email non valida: resta vuota.")
         cellulare = v["CELLULARE"]
