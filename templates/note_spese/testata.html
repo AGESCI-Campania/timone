@@ -11,8 +11,8 @@
       {% if campo.nome == "persona" %}<p><a href="{% url 'note_spese:nuovo_esterno' %}">Non è nell'elenco: registra una persona non socia</a></p>{% endif %}
       {% if campo.nome == "evento" %}<p><a href="{% url 'note_spese:nuovo_evento' %}?{{ ritorno }}">L'evento non c'è: crealo</a></p>{% endif %}
     {% endfor %}
-    {{ form.incarico.as_field_group }}
-    {{ form.centro.as_field_group }}
+    <div class="mb-5">{{ form.incarico.as_field_group }}</div>
+    <div class="mb-5">{{ form.centro.as_field_group }}</div>
     <button type="submit" class="btn-solid theme-primary mt-5">{% if nota %}Salva{% else %}Crea la nota{% endif %}</button>
   </form>
 {% endblock %}
