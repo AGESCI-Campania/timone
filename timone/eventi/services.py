@@ -86,6 +86,8 @@ def imposta_capicampo(
     """Porta i capicampo a `persone`. A chi non ha un account lo pre-registra (parte l'invito)."""
     _solo_segreteria(utente)
     evento = blocca(evento)
+    if evento.unito_a_id:
+        raise RegolaViolata("Questo evento è già stato unito a un altro.")
     voluti = {p.capo.pk for p in persone}
     if len(voluti) != len(persone) or len(persone) > 2:
         raise RegolaViolata("I capicampo sono al massimo due, e devono essere persone diverse.")

@@ -366,3 +366,18 @@ def test_senza_segreteria_gli_avvisi_vanno_agli_amministratori(crea_utente):
     assert list(segreteria()) == [admin]
     in_segreteria = crea_utente("SEGRETERIA")
     assert list(segreteria()) == [in_segreteria]
+
+
+def test_un_evento_unito_nel_frattempo_non_si_corregge(crea_utente, crea_capo):
+    """La pagina era aperta quando un'altra persona ha unito l'evento."""
+    from timone.eventi import services
+
+    segreteria, capo = crea_utente("SEGRETERIA"), crea_capo()
+    origine = services.crea_provvisorio("Provvisorio", utente=segreteria)
+    altro = services.salva_evento(None, {"titolo": "Vero"}, [], utente=segreteria)
+    services.unisci(origine, altro, utente=segreteria)
+    with pytest.raises(services.RegolaViolata):
+        services.salva_evento(
+            origine, {"titolo": "Corretto"}, [services.Persona(capo, capo.email)], utente=segreteria
+        )
+    assert not origine.capicampo.exists()

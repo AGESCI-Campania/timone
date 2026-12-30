@@ -8,7 +8,8 @@ from django.urls import reverse
 from PIL import Image
 
 from timone.accounts.models import Ruolo
-from timone.note_spese import giustificativi, transizioni
+from timone.eventi import services as eventi
+from timone.note_spese import compilazione, giustificativi, transizioni
 from timone.note_spese.models import Impostazioni, NotaSpese, Stato
 
 from .conftest import file
@@ -71,3 +72,14 @@ def test_immagini_con_troppi_pixel():
     assert len(uscita.getvalue()) < 1024 * 1024
     with pytest.raises(ValidationError):
         giustificativi.prepara(file(uscita.getvalue(), "foto.png"))
+
+
+def test_la_nota_non_resta_su_un_evento_appena_unito(crea_nota, capo, segreteria, evento, centro):
+    """Il modulo era aperto quando la segreteria ha unito l'evento a un altro."""
+    nota = crea_nota(capo)
+    origine = eventi.crea_provvisorio("Provvisorio", utente=capo)
+    eventi.unisci(origine, evento, utente=segreteria)
+    with pytest.raises(ValidationError):
+        crea_nota(capo, evento=origine)
+    with pytest.raises(ValidationError):
+        compilazione.modifica_testata(nota, capo, evento=origine, incarico="Staff", centro=centro)

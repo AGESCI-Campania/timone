@@ -68,6 +68,12 @@ def _campi_persona(persona: Persona) -> dict[str, int]:
     return {f"{tipo}_id": int(pk)}
 
 
+def _blocca_evento(evento: Any) -> None:
+    """Prima della nota, come l'unione degli eventi: chi arriva dopo non resta su quello unito."""
+    if piattaforma().eventi().select_for_update().filter(pk=evento.pk).first() is None:
+        raise ValidationError("Questo evento è stato unito a un altro: sceglilo di nuovo.")
+
+
 @transaction.atomic
 def crea_nota(
     utente: Any, *, evento: Any, incarico: str, centro: Any = None, persona: Persona | None = None
@@ -80,6 +86,7 @@ def crea_nota(
         richiedi_segreteria(utente)
     elif capo is None:
         raise PermissionDenied
+    _blocca_evento(evento)
     campi: dict[str, Any] = _campi_persona(persona) if persona else {"capo_id": capo}
     nota = NotaSpese(
         **campi,
@@ -103,6 +110,7 @@ def crea_nota(
 def modifica_testata(
     nota: NotaSpese, utente: Any, *, evento: Any, incarico: str, centro: Any
 ) -> NotaSpese:
+    _blocca_evento(evento)
     nota = _bozza(nota, utente)
     nota.evento, nota.incarico, nota.centro = evento, incarico, centro
     nota.full_clean(exclude=["stato"])
