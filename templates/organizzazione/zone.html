@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block page_title %}Zone{% endblock %}
+{% block content %}
+  <h1>Zone</h1>
+  <p>Le zone nuove si creano da sole quando confermi un import che le contiene.</p>
+  <ul class="list-group">
+    {% for z in zone %}
+      <li class="list-group-item"><a href="{% url 'organizzazione:zona' z.pk %}">{{ z }}</a>{% if not z.attiva %} <span class="badge theme-secondary">Non in uso</span>{% endif %}
+        <small class="d-block fg-2">{{ z.n_gruppi }} grupp{{ z.n_gruppi|pluralize:"o,i" }}{% if z.alias.all %}. Nomi equivalenti: {{ z.alias.all|join:", " }}{% endif %}</small></li>
+    {% empty %}<li class="list-group-item">Nessuna zona.</li>{% endfor %}
+  </ul>
+  <h2 class="fs-xl mt-7">Aggiungi una zona</h2>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit" class="btn-outline theme-primary">Aggiungi</button></form>
+{% endblock %}

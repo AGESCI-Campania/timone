@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block page_title %}{{ gruppo }}{% endblock %}
+{% block content %}
+  <p><a href="{% url 'organizzazione:gruppi' %}">Torna ai gruppi</a></p>
+  <h1>{{ gruppo }}</h1>
+  <dl><dt>Ordinale</dt><dd>{{ gruppo.ordinale }}</dd><dt>Zona</dt><dd>{{ gruppo.zona|default:"–" }}</dd><dt>Tipo</dt><dd>{{ gruppo.get_tipo_display }}</dd></dl>
+  <p class="fg-2">Nome e zona si aggiornano con l'import da BuonaStrada.</p>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit" class="btn-solid theme-primary">Salva</button></form>
+  {% include "anagrafica/_storico.html" %}
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block page_title %}{{ zona }}{% endblock %}
+{% block content %}
+  <p><a href="{% url 'organizzazione:zone' %}">Torna alle zone</a></p>
+  <h1>{{ zona }}</h1>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit" class="btn-solid theme-primary">Salva</button></form>
+
+  <h2 class="fs-xl mt-7">Nomi equivalenti</h2>
+  <p>Altri nomi con cui BuonaStrada può indicare questa zona. Maiuscole, accenti e spazi doppi non contano.</p>
+  <ul class="list-group mb-5">
+    {% for a in alias %}
+      <li class="list-group-item d-flex justify-content-between align-items-center gap-3">{{ a }}
+        <form method="post" action="{% url 'organizzazione:togli_nome' a.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-danger btn-sm" aria-label="Togli il nome {{ a }}">Togli</button></form></li>
+    {% empty %}<li class="list-group-item">Nessuno.</li>{% endfor %}
+  </ul>
+  <form method="post" action="{% url 'organizzazione:aggiungi_nome' zona.pk %}">{% csrf_token %}{{ form_nome.as_p }}<button type="submit" class="btn-outline theme-primary">Aggiungi il nome</button></form>
+
+  <h2 class="fs-xl mt-7">Gruppi</h2>
+  <ul>{% for g in gruppi %}<li><a href="{% url 'organizzazione:gruppo' g.pk %}">{{ g }}</a> ({{ g.ordinale }}){% if g.tipo != "GRUPPO" %}, {{ g.get_tipo_display|lower }}{% endif %}{% if not g.attivo %}, non in uso{% endif %}</li>{% empty %}<li>Nessuno.</li>{% endfor %}</ul>
+
+  <details class="mt-7">
+    <summary>Questa zona è un doppione di un'altra?</summary>
+    <p class="mt-5">I gruppi e i nomi passano alla zona che scegli e questa si elimina. Non si può annullare.</p>
+    <form method="post" action="{% url 'organizzazione:unisci' zona.pk %}">{% csrf_token %}{{ form_unione.as_p }}<button type="submit" class="btn-outline theme-danger">Unisci ed elimina questa</button></form>
+  </details>
+  {% include "anagrafica/_storico.html" %}
+{% endblock %}
