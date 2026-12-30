@@ -563,7 +563,8 @@ differenze indicate sotto.
 
 ### D-57 — Scopo
 Gruppi su `@agescicampania.net` per comunicare con i capi. Membri presi dall'anagrafica tramite i
-pubblici (D-51). **Solo capi: mai R/S.** Nessun gruppo automatico per evento. Li gestiscono solo
+pubblici (D-51). Oltre ai capi sono ammessi gli **R/S dai 16 anni** (D-71) e, con liste temporanee, gli
+**E/G** (D-72). **Mai L/C.** Nessun gruppo automatico per evento. Li gestiscono solo
 segreteria e amministratore.
 
 ### D-58 — Collegamento a Google
@@ -594,7 +595,8 @@ membri visibile solo ai gestori, **uscita spontanea permessa**.
   sotto la gestione di Timone; **chi è in anagrafica ma fuori dal pubblico esce**, dopo l'anteprima;
   **chi non è in anagrafica resta e non viene mai tolto**. Le impostazioni del gruppo cambiano solo
   con conferma esplicita.
-- Spegnere ferma gli aggiornamenti e lascia il gruppo com'è. Timone non elimina mai un gruppo.
+- Spegnere ferma gli aggiornamenti e lascia il gruppo com'è. Timone non elimina mai un gruppo, con
+  la sola eccezione delle liste temporanee E/G che ha creato (D-72).
 
 ### D-61 — Aggiornamento
 - Dopo ogni import confermato e ogni notte. Le uscite sempre per ultime. Un solo aggiornamento alla
@@ -610,6 +612,24 @@ membri visibile solo ai gestori, **uscita spontanea permessa**.
 - Indirizzi, token e risposte di Google mai in log, esiti ed errori: solo numeri.
 - Limiti letti il 23/11/2026, **da riverificare**: 2.400 richieste al minuto per progetto, 30 rimozioni
   al secondo per dominio, 50.000 destinatari esterni al giorno per gruppo e 100.000 per tutti i gruppi.
+
+### D-71 — R/S nei gruppi Google
+Decisa da Andrea il 30/12/2026; supera «mai R/S».
+- Membri: gli R/S caricati dalla segreteria (D-49), censiti nell'anno e con **almeno 16 anni**, calcolati
+  dalla data di nascita. Data mancante o non valida: fuori dal gruppo e anomalia.
+- Il consenso 2A copre le comunicazioni associative ed è obbligatorio per il censimento: un 2A diverso da
+  `SI` è un'anomalia e la persona resta fuori. I gruppi non si usano per comunicazioni commerciali (2C).
+- Chi non è più censito esce. Per il resto valgono D-60 e D-61.
+
+### D-72 — Liste temporanee E/G
+Decisa da Andrea il 30/12/2026.
+- Gli indirizzi li raccoglie la **segreteria**: non vengono dall'export di BuonaStrada.
+- Nella schermata dei gruppi si scarica un **modello** da compilare; lo stesso file, compilato, si carica
+  in Timone con anteprima, anomalie e conferma.
+- Età minima **14 anni**. Il consenso è il 2A, quindi vale solo per i censiti.
+- Ogni lista è legata a un evento ed è **temporanea**: alla fine dell'evento si distruggono il gruppo su
+  Google, gli indirizzi e il file caricato. Resta solo un registro senza dati personali.
+- Dettagli da approvare: P-18, P-19, P-20.
 
 ---
 
@@ -696,6 +716,7 @@ registro che non contiene dati personali.
 | Note, anticipi, giustificativi, bilanci evento e copie su Drive | 10 anni dalla fine dell'anno scout del documento (riferimento: art. 2220 c.c.) |
 | Capi senza documenti contabili, IBAN nel profilo | 24 mesi dall'ultimo censimento |
 | R/S | 12 mesi dall'ultimo import che li contiene |
+| Liste E/G: gruppo, indirizzi e file caricato | fine dell'evento (D-72) |
 | Statistiche newsletter per persona (capi) | 24 mesi; i totali restano |
 | File di import caricati | 30 giorni |
 | Log di accesso | 12 mesi |
@@ -709,7 +730,7 @@ scadenza. Le cancellazioni valgono anche su OneSignal e Google.
 - Segreti solo in `.env`, salvo le chiavi OneSignal cifrate nel database (D-47).
 - Storico su transizioni, importi, ruoli, collegamenti, IBAN e decisioni della segreteria, con chi le
   ha prese.
-- I dati degli R/S li vedono solo segreteria e amministratore.
+- I dati degli R/S e degli E/G li vedono solo segreteria e amministratore.
 - CSP senza `eval` né `blob:`, uguale in sviluppo, test e produzione (V-32).
 
 ### A-10 — Interfaccia e documentazione
@@ -724,7 +745,8 @@ funzioni. Email con i `MAILERS`, dopo la conferma della transazione.
 | Dati | Minorenni | Dove escono da Timone |
 |---|---|---|
 | Anagrafica e consensi dei capi | no | OneSignal (email, etichette), Google Gruppi (email) |
-| Anagrafica R/S | **sì, dai 16 anni** | OneSignal (email, etichette) |
+| Anagrafica R/S | **sì, dai 16 anni** | OneSignal (email, etichette), Google Gruppi (email) |
+| Liste temporanee E/G | **sì, dai 14 anni** | Google Gruppi (email) |
 | IBAN, spese, giustificativi | no | Drive condiviso della Regione |
 | Targhe, tratte, passeggeri | no | OpenRouteService riceve coordinate e, per l'estero, il nome della località; mai targhe o persone |
 | Bilanci evento | no: solo numeri dei partecipanti | PDF scaricati dai capicampo |
@@ -749,7 +771,7 @@ Tutti i moduli vanno in produzione **insieme**, con l'ultima fase.
 | **F6** | Anticipi |
 | **F7** | Promemoria e report delle note, export, copie su Drive |
 | **F8** | Newsletter: prova su un'app di test, allineamento iniziale, iscritti, pubblici, statistiche |
-| **F9** | Gruppi Google: prova del collegamento, accensione, adozione, aggiornamento |
+| **F9** | Gruppi Google: prova del collegamento, accensione, adozione, aggiornamento, R/S, modello e liste temporanee E/G |
 | **F10** | Conservazione automatica, pagina dell'informativa, manuale completo |
 | **F11** | Prova completa di installazione, aggiornamento, backup e ripristino; consegne A-07; release `v1.0.0`; produzione |
 
@@ -777,6 +799,9 @@ Una fase alla volta. Alla fine di ognuna si aggiornano la tabella nel `CLAUDE.md
 | P-15 | Possibili doppioni (D-68) cercati su nome, cognome ed email uguali |
 | P-16 | I Responsabili regionali leggono i bilanci degli eventi |
 | P-17 | Totali R/S nascosti sotto i 5 iscritti, perché in un gruppo piccolo un totale può rivelare la persona |
+| P-18 | Modello E/G in formato `.xlsx` con le sole colonne codice socio, data di nascita ed email; niente nomi né dati dei genitori |
+| P-19 | Lista E/G distrutta in automatico 7 giorni dopo la data di fine dell'evento, con avviso alla segreteria prima; la segreteria può anticipare, non rinviare senza cambiare la data dell'evento |
+| P-20 | Gruppi con R/S o E/G separati da quelli dei capi e solo con il profilo «avvisi» (D-59) |
 
 ---
 
@@ -806,6 +831,8 @@ Una fase alla volta. Alla fine di ognuna si aggiornano la tabella nel `CLAUDE.md
 | V-33 | Informativa e valutazione d'impatto (DPIA) scritte e approvate | F11 | niente produzione senza |
 | V-35 | Ogni invito genera una notifica agli amministratori di Sestante: con molti capi può essere tanta | F2 | nessun invio di massa |
 | V-36 | IBAN della Regione su cui versare l'avanzo, da stampare sulla dichiarazione. Quello nel modello 3.03 potrebbe essere vecchio | F3 | campo nelle impostazioni, vuoto finché la segreteria non lo conferma |
+| V-37 | Il 2A è obbligatorio per il censimento: la base giuridica è il consenso o l'adesione all'associazione? Da chiedere a chi segue la privacy per la Regione | F9 | nessun gruppo con minorenni prima della risposta |
+| V-38 | Come si verifica che gli E/G delle liste siano censiti, visto che in Timone non c'è la loro anagrafica | F9 | lo dichiara la segreteria al caricamento |
 
 ---
 
@@ -815,7 +842,8 @@ Permessi e visibilità per ogni ruolo; transizioni di note, anticipi e bilanci; 
 ai confini (200 km, 3 occupanti, cambio di tariffa); saldo dei bilanci; budget; autorizzazione con
 due, uno o nessun IRO; compilatore unico con richieste contemporanee; import ripetuti; PDF sotto 1 MB;
 IBAN assente da log ed export; risposta identica alla richiesta di accesso; revoca dei ruoli globali;
-disiscritti mai reiscritti; R/S mai nei gruppi Google né nelle statistiche per persona; blocco al 20%;
+disiscritti mai reiscritti; R/S sotto i 16 anni, E/G sotto i 14 e L/C mai
+nei gruppi Google; R/S mai nelle statistiche per persona; liste E/G distrutte a fine evento; blocco al 20%;
 anonimizzazione alla scadenza. I servizi esterni si simulano: mai chiamate reali nei test.
 
 ---
@@ -831,4 +859,4 @@ anonimizzazione alla scadenza. I servizi esterni si simulano: mai chiamate reali
 - La numerazione di questo documento **sostituisce** quella delle bozze precedenti, dove alcuni codici
   indicavano altro. Da qui in avanti è stabile: i codici mancanti non si riusano.
 - Scelte superate: login locale dei capi, app in Vue, pacchetto condiviso subito, assegnazione dei
-  ruoli globali da Timone, unione dei soci doppi, R/S nei gruppi Google.
+  ruoli globali da Timone, unione dei soci doppi, gruppi Google per i soli capi.
