@@ -258,6 +258,23 @@ nuova email vale solo dopo la conferma da un link. Non cambia l'email di accesso
 ### D-68 — Soci con due codici
 Timone **segnala** alla segreteria i possibili doppioni. Non li unisce: si correggono su BuonaStrada.
 
+### D-69 — Icona dell'app
+Approvata il 30/12/2026: ruota di timone bianca su viola `#462D7B`, con l'emblema ufficiale di AGESCI
+Campania al posto del mozzo. Sotto i 180 px l'emblema non si legge: resta la sola ruota con il mozzo
+dorato `#FFCC1E`, come nell'icona di Plancia.
+
+- Sorgenti e script in `docs/icona/`, immagini generate in `static/timone/img/pwa/`. Le icone si
+  rigenerano con lo script, non si ridisegnano. **L'emblema non si modifica.**
+- Manifest: `icona-192.png` e `icona-512.png` con `purpose: any`, le `icona-maskable-*` con `purpose:
+  maskable`. iPhone: `apple-touch-icon.png`. Icone PWA e favicon tramite `{% static %}`, con hash.
+- Dashboard di Sestante: `icona-sestante.png` all'URL **senza hash**, stabile tra le release.
+- Notifiche push su Android: `badge-notifiche-96.png` come `badge`.
+
+### D-70 — Colore del sito
+Approvata il 30/12/2026 (era la proposta P-01, che prevedeva il viola dei capi): lo stesso viola dell'icona,
+`#462D7B`, con la variante del tema `AGESCI_THEME_BRANCA = "generico2"`. Lo usano anche le pagine d'errore e
+di manutenzione e il `theme_color` del manifest.
+
 ### D-26 — Titolari del trattamento
 - Note spese, anticipi, IBAN, spostamenti, targhe, giustificativi, bilanci: **AGESCI Regione
   Campania**, C.F. 80094100635.
@@ -488,6 +505,11 @@ La chiave di organizzazione non si conserva.
 Adattatore proprio su `httpx`, non la libreria ufficiale: unico punto che conosce indirizzi e formati,
 rispetta `Retry-After` e i limiti, non scrive mai email o chiavi nei log.
 
+Limiti letti nella documentazione OneSignal il 21/11/2026, **da riverificare** (V-24): 10 etichette per
+utente; 1000 scritture di utenti al secondo per app; 1 lettura al secondo per app di utenti e messaggi;
+un solo export alla volta per account; nei filtri dei segmenti fino a 50 valori per elenco e 200 voci in
+tutto; nome del segmento fino a 128 caratteri; 3 Event Stream e 10.000 eventi.
+
 ### D-49 — Iscritti
 - **Capi**: sincronizzati dopo ogni import confermato.
 - **R/S**: caricati dalla segreteria con lo stesso formato dell'export dei capi; la colonna della
@@ -541,7 +563,8 @@ differenze indicate sotto.
 
 ### D-57 — Scopo
 Gruppi su `@agescicampania.net` per comunicare con i capi. Membri presi dall'anagrafica tramite i
-pubblici (D-51). **Solo capi: mai R/S.** Nessun gruppo automatico per evento. Li gestiscono solo
+pubblici (D-51). Oltre ai capi sono ammessi gli **R/S dai 16 anni** (D-71) e, con liste temporanee, gli
+**E/G** (D-72). **Mai L/C.** Nessun gruppo automatico per evento. Li gestiscono solo
 segreteria e amministratore.
 
 ### D-58 — Collegamento a Google
@@ -572,7 +595,8 @@ membri visibile solo ai gestori, **uscita spontanea permessa**.
   sotto la gestione di Timone; **chi è in anagrafica ma fuori dal pubblico esce**, dopo l'anteprima;
   **chi non è in anagrafica resta e non viene mai tolto**. Le impostazioni del gruppo cambiano solo
   con conferma esplicita.
-- Spegnere ferma gli aggiornamenti e lascia il gruppo com'è. Timone non elimina mai un gruppo.
+- Spegnere ferma gli aggiornamenti e lascia il gruppo com'è. Timone non elimina mai un gruppo, con
+  la sola eccezione delle liste temporanee E/G che ha creato (D-72).
 
 ### D-61 — Aggiornamento
 - Dopo ogni import confermato e ogni notte. Le uscite sempre per ultime. Un solo aggiornamento alla
@@ -586,6 +610,35 @@ membri visibile solo ai gestori, **uscita spontanea permessa**.
   stesso Gmail: riprendere la gestione di Hirpinia.
 - Un gruppo sparito da Google non si ricrea da solo.
 - Indirizzi, token e risposte di Google mai in log, esiti ed errori: solo numeri.
+- Limiti letti il 23/11/2026, **da riverificare**: 2.400 richieste al minuto per progetto, 30 rimozioni
+  al secondo per dominio, 50.000 destinatari esterni al giorno per gruppo e 100.000 per tutti i gruppi.
+
+### D-71 — R/S nei gruppi Google
+Decisa da Andrea il 30/12/2026; supera «mai R/S».
+- Membri: gli R/S caricati dalla segreteria (D-49), censiti nell'anno e con **almeno 16 anni**, calcolati
+  dalla data di nascita. Data mancante o non valida: fuori dal gruppo e anomalia.
+- Il consenso 2A copre le comunicazioni associative ed è obbligatorio per il censimento: un 2A diverso da
+  `SI` è un'anomalia e la persona resta fuori. I gruppi non si usano per comunicazioni commerciali (2C).
+- La privacy del censimento e del 2A è gestita da AGESCI nazionale, che ne dà garanzia (conferma di Andrea,
+  30/12/2026; chiude V-37).
+- Chi non è più censito esce. Per il resto valgono D-60 e D-61.
+
+### D-72 — Liste temporanee E/G
+Decisa da Andrea il 30/12/2026.
+- Gli indirizzi li raccoglie la **segreteria**: non vengono dall'export di BuonaStrada.
+- Nella schermata dei gruppi si scarica un **modello** da compilare; lo stesso file, compilato, si carica
+  in Timone con anteprima, anomalie e conferma.
+- Colonne del modello, scelte da Andrea il 30/12/2026: email, codice socio, nome, cognome, sesso, reparto,
+  gruppo e zona **obbligatorie**; squadriglia facoltativa. Servono a vedere in Timone chi c'è in ogni
+  lista. A Google va **solo l'email**.
+- Solo censiti (il consenso è il 2A) e di almeno **14 anni**: lo garantisce la **segreteria**, personale
+  dipendente dell'associazione. Timone non lo controlla e non chiede la data di nascita (conferma di Andrea,
+  30/12/2026; chiude V-38).
+- Ogni lista è legata a un evento ed è **temporanea**. Alla creazione si indica la **data di chiusura**
+  (obbligatoria). Alla scadenza Timone avvisa la segreteria che la lista è scaduta e sarà distrutta.
+  **Un mese dopo la scadenza** si distruggono in automatico il gruppo su Google, tutti i dati dei ragazzi
+  e il file caricato. Resta solo un registro senza dati personali.
+- Dettaglio da approvare: P-20.
 
 ---
 
@@ -659,7 +712,7 @@ Si preparano in Timone e si consegnano ad Andrea, senza modificare i repo:
 
 - `caddy/sites/timone.caddy` e riga del registro del frontend, con orario di backup;
 - blueprint `provider-timone.yaml` con `policy_engine_mode: all`, binding
-  `sestante-accesso-piattaforme`, icona PNG a URL stabile senza hash, account `svc-timone` per gli
+  `sestante-accesso-piattaforme`, icona `icona-sestante.png` a URL stabile senza hash (D-69), account `svc-timone` per gli
   inviti; riga del registro SSO. Callback verificata sulla libreria installata;
 - riga per `REGISTRO.md` delle linee guida.
 
@@ -672,6 +725,7 @@ registro che non contiene dati personali.
 | Note, anticipi, giustificativi, bilanci evento e copie su Drive | 10 anni dalla fine dell'anno scout del documento (riferimento: art. 2220 c.c.) |
 | Capi senza documenti contabili, IBAN nel profilo | 24 mesi dall'ultimo censimento |
 | R/S | 12 mesi dall'ultimo import che li contiene |
+| Liste E/G: gruppo, dati dei ragazzi e file caricato | un mese dopo la data di chiusura della lista (D-72) |
 | Statistiche newsletter per persona (capi) | 24 mesi; i totali restano |
 | File di import caricati | 30 giorni |
 | Log di accesso | 12 mesi |
@@ -685,7 +739,7 @@ scadenza. Le cancellazioni valgono anche su OneSignal e Google.
 - Segreti solo in `.env`, salvo le chiavi OneSignal cifrate nel database (D-47).
 - Storico su transizioni, importi, ruoli, collegamenti, IBAN e decisioni della segreteria, con chi le
   ha prese.
-- I dati degli R/S li vedono solo segreteria e amministratore.
+- I dati degli R/S e degli E/G li vedono solo segreteria e amministratore.
 - CSP senza `eval` né `blob:`, uguale in sviluppo, test e produzione (V-32).
 
 ### A-10 — Interfaccia e documentazione
@@ -700,7 +754,8 @@ funzioni. Email con i `MAILERS`, dopo la conferma della transazione.
 | Dati | Minorenni | Dove escono da Timone |
 |---|---|---|
 | Anagrafica e consensi dei capi | no | OneSignal (email, etichette), Google Gruppi (email) |
-| Anagrafica R/S | **sì, dai 16 anni** | OneSignal (email, etichette) |
+| Anagrafica R/S | **sì, dai 16 anni** | OneSignal (email, etichette), Google Gruppi (email) |
+| Liste temporanee E/G | **sì, dai 14 anni** | Google Gruppi (email) |
 | IBAN, spese, giustificativi | no | Drive condiviso della Regione |
 | Targhe, tratte, passeggeri | no | OpenRouteService riceve coordinate e, per l'estero, il nome della località; mai targhe o persone |
 | Bilanci evento | no: solo numeri dei partecipanti | PDF scaricati dai capicampo |
@@ -716,7 +771,7 @@ Tutti i moduli vanno in produzione **insieme**, con l'ultima fase.
 
 | Fase | Contenuto |
 |---|---|
-| **F0** | Impianto: repo, modelli, impostazioni, `accounts.User`, tema, PWA di base, compose con scheduler, nginx, script, unit systemd, pagine d'errore, manutenzione, CI, `docs/installazione.md`, `CLAUDE.md` |
+| **F0** | Impianto: repo, modelli, impostazioni, `accounts.User`, tema, PWA di base con le icone (D-69), compose con scheduler, nginx, script, unit systemd, pagine d'errore, manutenzione, CI, `docs/installazione.md`, `CLAUDE.md` |
 | **F1** | Nucleo: struttura, alias, anagrafica, import, doppioni, incarichi, anno scout |
 | **F2** | Accessi: Sestante, ruoli, richieste, inviti, collegamento, deleghe, impersonificazione, email e push, email per gli avvisi |
 | **F3** | Bilancio eventi |
@@ -725,7 +780,7 @@ Tutti i moduli vanno in produzione **insieme**, con l'ultima fase.
 | **F6** | Anticipi |
 | **F7** | Promemoria e report delle note, export, copie su Drive |
 | **F8** | Newsletter: prova su un'app di test, allineamento iniziale, iscritti, pubblici, statistiche |
-| **F9** | Gruppi Google: prova del collegamento, accensione, adozione, aggiornamento |
+| **F9** | Gruppi Google: prova del collegamento, accensione, adozione, aggiornamento, R/S, modello e liste temporanee E/G |
 | **F10** | Conservazione automatica, pagina dell'informativa, manuale completo |
 | **F11** | Prova completa di installazione, aggiornamento, backup e ripristino; consegne A-07; release `v1.0.0`; produzione |
 
@@ -737,7 +792,6 @@ Una fase alla volta. Alla fine di ognuna si aggiornano la tabella nel `CLAUDE.md
 
 | N. | Proposta |
 |---|---|
-| P-01 | Colore del tema: viola dei capi (`AGESCI_THEME_BRANCA = "capi"`) |
 | P-02 | Aggiornamento avviato dal web, come Plancia e Tana |
 | P-03 | Foto del profilo da Sestante (scope `avatar`) |
 | P-04 | Un delegato senza account segue la richiesta normale (D-65) prima di poter essere delegato |
@@ -754,6 +808,7 @@ Una fase alla volta. Alla fine di ognuna si aggiornano la tabella nel `CLAUDE.md
 | P-15 | Possibili doppioni (D-68) cercati su nome, cognome ed email uguali |
 | P-16 | I Responsabili regionali leggono i bilanci degli eventi |
 | P-17 | Totali R/S nascosti sotto i 5 iscritti, perché in un gruppo piccolo un totale può rivelare la persona |
+| P-20 | Gruppi con R/S o E/G separati da quelli dei capi e solo con il profilo «avvisi» (D-59) |
 
 ---
 
@@ -781,8 +836,8 @@ Una fase alla volta. Alla fine di ognuna si aggiornano la tabella nel `CLAUDE.md
 | V-31 | Casella della segreteria proprietaria dei gruppi | F9 | gruppi spenti |
 | V-32 | htmx, ed eventuale editor di testo, con la CSP senza `eval` | F0 | verificare sulla versione installata |
 | V-33 | Informativa e valutazione d'impatto (DPIA) scritte e approvate | F11 | niente produzione senza |
-| V-34 | Modelli vuoti (Allegato A, Rendiconto eventi 3.03) per riprodurre l'impaginazione | F3, F5 | chiederli ad Andrea; fuori dal repo se contengono dati |
 | V-35 | Ogni invito genera una notifica agli amministratori di Sestante: con molti capi può essere tanta | F2 | nessun invio di massa |
+| V-36 | IBAN della Regione su cui versare l'avanzo, da stampare sulla dichiarazione. Quello nel modello 3.03 potrebbe essere vecchio | F3 | campo nelle impostazioni, vuoto finché la segreteria non lo conferma |
 
 ---
 
@@ -792,7 +847,7 @@ Permessi e visibilità per ogni ruolo; transizioni di note, anticipi e bilanci; 
 ai confini (200 km, 3 occupanti, cambio di tariffa); saldo dei bilanci; budget; autorizzazione con
 due, uno o nessun IRO; compilatore unico con richieste contemporanee; import ripetuti; PDF sotto 1 MB;
 IBAN assente da log ed export; risposta identica alla richiesta di accesso; revoca dei ruoli globali;
-disiscritti mai reiscritti; R/S mai nei gruppi Google né nelle statistiche per persona; blocco al 20%;
+disiscritti mai reiscritti; R/S sotto i 16 anni mai nei gruppi Google; R/S mai nelle statistiche per persona; liste E/G distrutte un mese dopo la data di chiusura; blocco al 20%;
 anonimizzazione alla scadenza. I servizi esterni si simulano: mai chiamate reali nei test.
 
 ---
@@ -803,8 +858,9 @@ anonimizzazione alla scadenza. I servizi esterni si simulano: mai chiamate reali
   segreteria e confrontata con le linee guida v1.1 il 30/12/2026.
 - Repo letti il 30/12/2026: linee guida `99f40a7`, frontend `28a24da`, Sestante `4fa46aa`, tema
   `1d6cc6c`, Tana `69879c2`, `segreteria-hirpinia` `bcd83fe`.
+- Modelli vuoti dell'Allegato A e del Rendiconto eventi 3.03: li ha Andrea e li consegna all'agente fuori
+  dal repo. Il Rendiconto contiene IBAN di comitati AGESCI: non va committato.
 - La numerazione di questo documento **sostituisce** quella delle bozze precedenti, dove alcuni codici
   indicavano altro. Da qui in avanti è stabile: i codici mancanti non si riusano.
 - Scelte superate: login locale dei capi, app in Vue, pacchetto condiviso subito, assegnazione dei
-  ruoli globali da Timone, unione dei soci doppi, R/S nei gruppi Google.
-
+  ruoli globali da Timone, unione dei soci doppi, gruppi Google per i soli capi.

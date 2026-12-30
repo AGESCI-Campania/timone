@@ -1,6 +1,8 @@
 from django.db import connection
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
+from django.templatetags.static import static
+from django.views.decorators.http import require_safe
 
 from .errori import pagina_statica
 
@@ -17,6 +19,12 @@ def healthz(request: HttpRequest) -> HttpResponse:
 
 
 # --- PWA (D-15): installabile, solo online -----------------------------------------------
+
+
+@require_safe
+def favicon(request: HttpRequest) -> HttpResponse:
+    """I browser la cercano qui nelle pagine senza <link>: admin e pagine d'errore."""
+    return HttpResponseRedirect(static("timone/img/pwa/favicon.ico"))
 
 
 def manifest(request: HttpRequest) -> HttpResponse:

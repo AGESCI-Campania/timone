@@ -8,6 +8,7 @@ import sys
 
 import pytest
 from django.conf import settings
+from django.contrib.staticfiles import finders
 from django.core import mail
 from django.core.files.storage import storages
 from django.core.management import call_command
@@ -186,11 +187,33 @@ def test_rotazione_del_log(settings, tmp_path):
 def test_manifest_e_service_worker(client, db):
     manifest = client.get("/manifest.webmanifest")
     assert manifest.headers["Content-Type"] == "application/manifest+json"
-    assert {i["sizes"] for i in json.loads(manifest.content)["icons"]} == {"192x192", "512x512"}
+    icone = json.loads(manifest.content)["icons"]
+    assert {(i["sizes"], i["purpose"]) for i in icone} == {
+        (lato, scopo) for lato in ("192x192", "512x512") for scopo in ("any", "maskable")
+    }
     sw = client.get("/sw.js")
     assert sw.headers["Content-Type"].startswith("text/javascript")
     assert "/senza-rete/" in sw.content.decode()
     assert client.get("/senza-rete/").status_code == 200
+
+
+def test_icone_presenti(client, db):
+    html = client.get("/").content.decode()
+    percorsi = [i["src"] for i in json.loads(client.get("/manifest.webmanifest").content)["icons"]]
+    percorsi += re.findall(r'<link rel="(?:apple-touch-)?icon"[^>]*href="([^"]+)"', html)
+    percorsi.append(client.get("/favicon.ico").headers["Location"])
+    percorsi.append("/static/timone/img/pwa/icona-sestante.png")  # indirizzo usato da Sestante
+    assert len(percorsi) == 10
+    for percorso in percorsi:
+        assert percorso.startswith("/static/timone/img/pwa/")
+        assert finders.find(percorso.removeprefix("/static/")), percorso
+
+
+def test_stesso_colore_nel_sito_e_nelle_pagine_statiche(client, db):
+    assert 'data-branca="generico2"' in client.get("/").content.decode()
+    assert json.loads(client.get("/manifest.webmanifest").content)["theme_color"] == "#462d7b"
+    for pagina in ("/non-esiste/", "/senza-rete/"):
+        assert "#462d7b" in client.get(pagina).content.decode()
 
 
 # --- Rete, storage, scheduler ------------------------------------------------------------

@@ -65,7 +65,7 @@ lavoro è piccolo o le parti dipendono l'una dall'altra, non dividere.
 
 | Fase | Contenuto | Stato |
 | --- | --- | --- |
-| F0 | Impianto: impostazioni, `accounts.User`, tema, PWA, compose, script, unit systemd, CI, guida di installazione | fatta il 30/12/2026, in attesa del via libera |
+| F0 | Impianto: impostazioni, `accounts.User`, tema, PWA, compose, script, unit systemd, CI, guida di installazione | fatta |
 | F1 | Nucleo: struttura, alias, anagrafica, import, doppioni, incarichi, anno scout | da fare |
 | F2 | Accessi: Sestante, ruoli, richieste, inviti, deleghe, impersonificazione, email e push | da fare |
 | F3 | Bilancio eventi | da fare |
