@@ -9,7 +9,7 @@ from PIL import Image
 
 from timone.accounts.models import Ruolo
 from timone.eventi import services as eventi
-from timone.note_spese import compilazione, giustificativi, transizioni
+from timone.note_spese import compilazione, giustificativi, ricerca, transizioni
 from timone.note_spese.models import Impostazioni, NotaSpese, Stato
 
 from .conftest import file
@@ -83,3 +83,14 @@ def test_la_nota_non_resta_su_un_evento_appena_unito(crea_nota, capo, segreteria
         crea_nota(capo, evento=origine)
     with pytest.raises(ValidationError):
         compilazione.modifica_testata(nota, capo, evento=origine, incarico="Staff", centro=centro)
+
+
+def test_le_ricerche_all_estero_hanno_un_limite(entra, capo, monkeypatch):
+    """Una persona sola non esaurisce la quota giornaliera del servizio."""
+    fatte = []
+    monkeypatch.setattr(ricerca, "cerca_estero", lambda testo: fatte.append(testo) or [])
+    client = entra(capo)
+    indirizzo = reverse("note_spese:cerca_estero") + "?campo=partenza"
+    for _ in range(40):
+        risposta = client.post(indirizzo, {"cerca_partenza": "Parigi"})
+    assert len(fatte) == 30 and "Troppe ricerche" in risposta.content.decode()
