@@ -1,12 +1,17 @@
 """Firme e IBAN: ciò che non si può fare al posto di altri e ciò che non resta nel browser."""
 
+import io
+
 import pytest
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.urls import reverse
+from PIL import Image
 
 from timone.accounts.models import Ruolo
-from timone.note_spese import transizioni
+from timone.note_spese import giustificativi, transizioni
 from timone.note_spese.models import Impostazioni, NotaSpese, Stato
+
+from .conftest import file
 
 pytestmark = pytest.mark.django_db
 
@@ -57,3 +62,12 @@ def test_le_pagine_con_l_iban_non_restano_nel_browser(
     for pagina in pagine:
         assert pagina.status_code == 200
         assert "no-store" in pagina.headers.get("Cache-Control", "")
+
+
+def test_immagini_con_troppi_pixel():
+    """Pochi kilobyte che aperti occuperebbero centinaia di megabyte."""
+    uscita = io.BytesIO()
+    Image.new("L", (11_000, 11_000)).save(uscita, format="PNG")
+    assert len(uscita.getvalue()) < 1024 * 1024
+    with pytest.raises(ValidationError):
+        giustificativi.prepara(file(uscita.getvalue(), "foto.png"))
