@@ -18,6 +18,7 @@ dependencies = [
     "django-fsm-2>=4.3",
     "openpyxl>=3.1",
     "cryptography>=45",
+    "weasyprint>=70.0",
 ]
 
 [dependency-groups]
@@ -59,7 +60,7 @@ plugins = ["mypy_django_plugin.main"]
 exclude = ["/migrations/", "^docs/"]
 
 [[tool.mypy.overrides]]
-module = ["allauth.*", "axes.*", "environ.*", "agesci_theme.*"]
+module = ["allauth.*", "axes.*", "environ.*", "agesci_theme.*", "openpyxl.*", "weasyprint.*"]
 ignore_missing_imports = true
 
 [tool.django-stubs]
