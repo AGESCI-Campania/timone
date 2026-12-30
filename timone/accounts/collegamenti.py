@@ -12,7 +12,7 @@ from timone.core.storico import registra
 
 from . import inviti
 from .models import User
-from .permessi import chi_agisce
+from .permessi import chi_agisce, puo_gestire
 from .ruoli import sincronizza_ruoli_da_incarichi
 
 
@@ -57,6 +57,10 @@ def collega(utente: User, capo: Capo, *, da: Any, sposta: bool = False) -> None:
             raise ValidationError(f"{capo.nome_completo} ha già un account: serve lo spostamento.")
         if altro.pk in chi_agisce(da):
             raise ValidationError("Il tuo collegamento lo deve cambiare un'altra persona.")
+        if not puo_gestire(da, altro):
+            raise ValidationError(
+                f"L'account di {capo.nome_completo} lo può cambiare solo un amministratore."
+            )
         scollega(altro, da=da)
     _collega(utente, capo, da, "Collegamento della segreteria")
 
