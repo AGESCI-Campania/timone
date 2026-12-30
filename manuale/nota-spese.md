@@ -49,6 +49,12 @@ Tocca **Riprova a calcolare**, oppure invia lo stesso: completerà la segreteria
 In fondo alla nota spunta la dichiarazione e tocca **Invia**. La nota riceve un numero e non si può più
 modificare. Puoi annullarla finché la segreteria non la prende in carico.
 
+## Se hai ricevuto un anticipo
+
+Metti nella nota tutte le spese, anche quelle pagate con l'anticipo, e scegli lo stesso evento. Timone
+toglie l'anticipo dal totale e mostra quanto riceverai o quanto devi restituire. Vedi
+[Anticipi](anticipi.md).
+
 ## Dopo l'invio
 
 | Stato | Che cosa succede |
@@ -59,11 +65,14 @@ modificare. Puoi annullarla finché la segreteria non la prende in carico.
 | Da confermare | **tocca a te**: la segreteria ha corretto una spesa, controlla e conferma |
 | Approvata, da autorizzare | aspetta gli Incaricati regionali all'Organizzazione |
 | Autorizzata, da pagare | aspetta il bonifico |
-| Liquidata | pagata |
+| Liquidata | pagata, o chiusa senza bonifico se bastava l'anticipo |
 | Respinta | chiusa senza rimborso, con il motivo |
 
 Quando la segreteria chiude un anno scout (dopo il 30 settembre), le bozze di quell'anno decadono: invia
 le note prima possibile.
+
+Per le note in bozza o che aspettano una tua risposta Timone manda un promemoria ogni settimana, e ogni
+giorno dal 16 al 30 settembre.
 
 ## Chi vede che cosa
 

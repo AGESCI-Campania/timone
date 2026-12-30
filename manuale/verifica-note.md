@@ -1,6 +1,11 @@
 # Note spese: guida per la segreteria e per chi autorizza
 
-La pagina **Note spese** → **Da lavorare** mostra le note divise per quello che aspettano.
+La pagina **Note spese** → **Da lavorare** mostra le note e gli [anticipi](anticipi.md) divisi per quello
+che aspettano.
+
+Il lunedì e il giovedì dalle 8 la segreteria e chi autorizza ricevono un riepilogo per email, solo se c'è
+qualcosa da fare. L'amministratore cambia giorni e ora in **Impostazioni** → **Riepilogo delle note
+spese**.
 
 ## Segreteria: verificare
 
@@ -11,6 +16,7 @@ La pagina **Note spese** → **Da lavorare** mostra le note divise per quello ch
    - il conto è intestato a un'altra persona;
    - gli originali di carta non sono arrivati;
    - l'evento è da convalidare;
+   - per lo stesso evento c'è un anticipo chiesto e non ancora versato;
    - con questa nota il centro di costo supera il budget.
 3. Scegli che cosa fare:
 
@@ -48,6 +54,18 @@ L'amministratore può autorizzare al posto di chi manca: resta scritto nella not
 
 Fai il bonifico, poi **Registra il pagamento** con data e riferimento (CRO o TRN). Nella pagina c'è l'IBAN
 per intero. Il pagamento consuma il budget dell'anno scout **in cui si paga** e non si può annullare.
+
+Se c'è un anticipo la pagina mostra il conto: paga solo la differenza. Se l'anticipo copre tutte le spese
+non serve un bonifico, indica solo la data. Se avanza qualcosa, registra poi la restituzione dalla pagina
+dell'anticipo.
+
+## Segreteria: report, file e copie
+
+- **Report**: i totali di un anno scout per stato, categoria e centro di costo, e gli anticipi.
+- **Scaricare i dati**: in **Tutte le note** e in **Anticipi** scegli i filtri, poi Excel o CSV. Nei file
+  non ci sono IBAN né targhe. Ogni scaricamento resta nello storico.
+- **Copie su Drive**: dopo il pagamento la nota e i giustificativi si copiano da soli sul Drive condiviso.
+  La pagina dice che cosa è in coda e che cosa non è riuscito.
 
 ## Originali di carta
 
