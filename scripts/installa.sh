@@ -67,7 +67,7 @@ if ! git describe --tags --exact-match --match 'v[0-9]*' >/dev/null 2>&1; then
 fi
 
 # --- Cartelle (create dall'utente del repo: i container girano con lo stesso uid) ---
-mkdir -p logs backups
+mkdir -p logs backups aggiornamenti
 
 # --- Avvio (le migrazioni le applica l'entrypoint del container web) ---
 info "Costruisco le immagini di Timone e scarico le altre."
@@ -141,10 +141,12 @@ Passi successivi (dettagli in docs/installazione.md):
 
      più la riga del registro progetti in docs/INTEGRAZIONE.md, commit, push, poi
      /opt/agesci-campania-web-frontend/scripts/aggiorna.sh
-  3. SSO Sestante: client ID e secret del provider di Timone in .env
-     (SOCIAL_SESTANTE_CLIENT_ID, SOCIAL_SESTANTE_CLIENT_SECRET), poi docker compose up -d
+  3. SSO Sestante: client ID e secret del provider di Timone e token degli inviti in .env
+     (SOCIAL_SESTANTE_CLIENT_ID, SOCIAL_SESTANTE_CLIENT_SECRET, SESTANTE_INVITI_TOKEN), poi
+     docker compose up -d
   4. Email (EMAIL_*, DEFAULT_FROM_EMAIL, SERVER_EMAIL) e ADMIN_EMAILS in .env, poi
      docker compose up -d
   5. https://${dominio}/accesso-emergenza/ — accesso del superutente di emergenza; al primo
      accesso va configurato il TOTP
+  6. Facoltativo: aggiornamento dal web (docs/installazione.md § 10)
 FINE
