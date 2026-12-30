@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}{{ capo }}{% endblock %}
+{% block content %}
+  <p><a href="{% url 'anagrafica:capi' %}">Torna ai capi</a></p>
+  <h1>{{ capo }}{% if not capo.attivo %} <span class="badge theme-secondary">Non attivo</span>{% endif %}</h1>
+  <p class="fg-2">I dati vengono da BuonaStrada: si correggono lì e si aggiornano con l'import.</p>
+  <div class="row g-7">
+    <div class="col-12 lg:col-6">
+      <h2 class="fs-xl">Dati</h2>
+      <dl>
+        <dt>Codice socio</dt><dd>{{ capo.codice_socio|default:"–" }}</dd>
+        <dt>Gruppo e zona</dt><dd>{% if censimento %}{{ censimento.gruppo }}{% if censimento.gruppo.zona %}, {{ censimento.gruppo.zona }}{% endif %}{% else %}–{% endif %}</dd>
+        <dt>Sesso</dt><dd>{{ capo.get_sesso_display }}</dd>
+        <dt>Data di nascita</dt><dd>{{ capo.data_nascita|date:"d/m/Y"|default:"–" }}</dd>
+        <dt>Codice fiscale</dt><dd>{{ capo.codice_fiscale|default:"–" }}</dd>
+        <dt>Email</dt><dd>{% if capo.email %}<a href="mailto:{{ capo.email }}">{{ capo.email }}</a>{% else %}–{% endif %}</dd>
+        <dt>Cellulare</dt><dd>{{ capo.cellulare|default:"–" }}</dd>
+        <dt>Account su Timone</dt><dd>{{ capo.utente.email|default:"Nessuno" }}</dd>
+      </dl>
+    </div>
+    <div class="col-12 lg:col-6">
+      <h2 class="fs-xl">Consensi{% if censimento %} <small class="fg-2">(anno scout {{ censimento.anno_scout|anno_scout }})</small>{% endif %}</h2>
+      {% if censimento %}
+        <dl>
+          <dt>Iscrizione e attività (2A)</dt><dd>{{ censimento.consenso_2a|yesno:"Sì,No" }}</dd>
+          <dt>Foto e video (2B)</dt><dd>{{ censimento.consenso_2b|yesno:"Sì,No" }}</dd>
+          <dt>Comunicazioni commerciali (2C)</dt><dd>{{ censimento.consenso_2c|yesno:"Sì,No" }}</dd>
+          <dt>Riviste</dt><dd>{{ censimento.consenso_riviste|yesno:"Sì,No" }}</dd>
+        </dl>
+      {% else %}<p>Nessun censimento.</p>{% endif %}
+      <h2 class="fs-xl">Incarichi regionali</h2>
+      {% if incarichi %}
+        <ul class="list-group">
+          {% for i in incarichi %}
+            <li class="list-group-item"><a href="{% url 'anagrafica:incarico' i.pk %}">{{ i.tipo }}</a>
+              <small class="d-block fg-2">dal {{ i.dal|date:"d/m/Y" }}{% if i.al %} al {{ i.al|date:"d/m/Y" }}{% endif %}{% if i.al and i.al < oggi %}, concluso{% endif %}</small></li>
+          {% endfor %}
+        </ul>
+      {% else %}<p>Nessun incarico. Si assegnano dalla pagina <a href="{% url 'anagrafica:incarichi' %}">Incarichi regionali</a>.</p>{% endif %}
+    </div>
+  </div>
+
+  <h2 class="fs-xl mt-7">Censimenti</h2>
+  <div class="contains-inline">
+    <table class="table sm:table-stacked">
+      <thead><tr><th scope="col">Anno scout</th><th scope="col">Gruppo</th><th scope="col">Zona</th><th scope="col">Stato</th><th scope="col">Codice socio</th></tr></thead>
+      <tbody>
+        {% for c in censimenti %}
+          <tr><td>{{ c.anno_scout|anno_scout }}</td><td data-cell="Gruppo">{{ c.gruppo }}</td><td data-cell="Zona">{{ c.gruppo.zona|default:"–" }}</td><td data-cell="Stato">{{ c.get_stato_display }}</td><td data-cell="Codice socio">{{ c.codice }}</td></tr>
+        {% empty %}<tr><td colspan="5">Nessun censimento.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="fs-xl mt-7">Codici socio</h2>
+  <p>{% for c in codici %}{{ c }}{% if c.pk == capo.codice_valido_id and codici|length > 1 %} (vale questo){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+  {% for d in doppioni %}
+    <p><a href="{% url 'anagrafica:doppione' d.pk %}">Codici {{ d.codice_a }} e {{ d.codice_b }}</a>: {{ d.get_esito_display|lower }}</p>
+  {% endfor %}
+  <details>
+    <summary>Questa persona ha un altro codice socio?</summary>
+    <form method="post" action="{% url 'anagrafica:segnala_doppione' capo.pk %}" class="mt-5">
+      {% csrf_token %}
+      {{ form_codice.as_p }}
+      <button type="submit" class="btn-outline theme-primary">Confronta i due codici</button>
+    </form>
+  </details>
+  {% include "anagrafica/_storico.html" %}
+{% endblock %}

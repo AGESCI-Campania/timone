@@ -1,0 +1,14 @@
+{# Riceve `storico` #}
+<h2 class="fs-xl mt-7">Storico</h2>
+{% if storico %}
+  <ul class="list-group">
+    {% for voce in storico %}
+      <li class="list-group-item">
+        {{ voce.descrizione|default:voce.azione }}
+        <small class="d-block fg-2">{{ voce.quando|date:"d/m/Y H:i" }}{% if voce.utente_reale %}, {{ voce.utente_reale }} per conto di {{ voce.utente }}{% elif voce.utente %}, {{ voce.utente }}{% endif %}</small>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="fg-2">Nessuna modifica registrata.</p>
+{% endif %}

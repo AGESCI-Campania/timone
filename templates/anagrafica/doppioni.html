@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block page_title %}Possibili doppioni{% endblock %}
+{% block content %}
+  <h1>Possibili doppioni</h1>
+  <p>Coppie di codici socio che potrebbero essere della stessa persona. Decidi tu: Timone non collega niente da solo.</p>
+  {% if aperti %}
+    <ul class="list-group">
+      {% for d in aperti %}
+        <li class="list-group-item"><a href="{% url 'anagrafica:doppione' d.pk %}">{{ d.codice_a.capo }} ({{ d.codice_a }}) e {{ d.codice_b.capo }} ({{ d.codice_b }})</a>
+          <small class="d-block fg-2">{% if d.stesso_codice_fiscale %}Stesso codice fiscale{% else %}Dati simili, codice fiscale diverso o mancante{% endif %}</small></li>
+      {% endfor %}
+    </ul>
+  {% else %}<p>Niente da controllare.</p>{% endif %}
+  {% if pagina.object_list %}
+    <h2 class="fs-xl mt-7">Già decisi</h2>
+    <ul class="list-group">
+      {% for d in pagina %}
+        <li class="list-group-item"><a href="{% url 'anagrafica:doppione' d.pk %}">{{ d.codice_a.capo }} ({{ d.codice_a }}) e {{ d.codice_b.capo }} ({{ d.codice_b }})</a>
+          <small class="d-block fg-2">{{ d.get_esito_display }}, {{ d.deciso_il|date:"d/m/Y" }}</small></li>
+      {% endfor %}
+    </ul>
+    {% include "anagrafica/_pagine.html" %}
+  {% endif %}
+{% endblock %}

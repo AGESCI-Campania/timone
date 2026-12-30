@@ -4,8 +4,10 @@
 codici socio (D-68): vale quello con l'anno di censimento più alto, `Capo.codice_valido`.
 """
 
+from typing import Any
+
 from django.db import models
-from django.db.models import Q
+from django.db.models import OuterRef, Q, Subquery
 
 from timone.organizzazione.models import Gruppo
 
@@ -30,6 +32,24 @@ class CapoQuerySet(models.QuerySet["Capo"]):
             )
         return trovati.distinct()
 
+    def con_censimento(self) -> Any:
+        """CapoQuerySet; annota l'ultimo censimento (`cens_id`, `cens_anno`, `cens_gruppo`, `cens_zona`)."""
+        ultimo = Censimento.objects.filter(codice=OuterRef("codice_valido")).order_by("-anno_scout")
+        return self.annotate(
+            cens_id=Subquery(ultimo.values("pk")[:1]),
+            cens_anno=Subquery(ultimo.values("anno_scout")[:1]),
+            cens_gruppo=Subquery(ultimo.values("gruppo_id")[:1]),
+            cens_zona=Subquery(ultimo.values("gruppo__zona_id")[:1]),
+        )
+
+
+def visibili(utente: Any) -> CapoQuerySet:
+    """L'anagrafica la vedono solo segreteria e amministratore (§ 8)."""
+    from timone.accounts.permessi import e_segreteria
+
+    capi = Capo.objects.filter(anonimizzato_il__isnull=True, unito_a__isnull=True)
+    return capi if e_segreteria(utente) else capi.none()
+
 
 class Capo(models.Model):
     """Socio adulto. I dati vengono dall'ultimo import; qui non si correggono a mano."""
@@ -44,6 +64,11 @@ class Capo(models.Model):
     attivo = models.BooleanField(default=True, db_index=True)
     codice_valido = models.OneToOneField(
         "CodiceSocio", models.PROTECT, null=True, related_name="+", verbose_name="codice socio"
+    )
+    # D-68: riga lasciata da un collegamento fra due codici, tenuta solo per poterlo annullare.
+    # Non è attiva e non ha codici: codici, account e documenti sono della persona indicata qui
+    unito_a = models.ForeignKey(
+        "self", models.PROTECT, null=True, blank=True, related_name="uniti", editable=False
     )
     # A-08: i dati della persona si tolgono, i documenti contabili restano collegati alla riga
     anonimizzato_il = models.DateTimeField(null=True, blank=True)
@@ -73,12 +98,14 @@ class Capo(models.Model):
 
     @property
     def censimento(self) -> Censimento | None:
-        """Il più recente, fra tutti i codici della persona."""
+        """Il più recente: `codice_valido` è sempre quello con l'anno più alto."""
         return (
-            Censimento.objects.filter(codice__capo=self)
+            Censimento.objects.filter(codice=self.codice_valido_id)
             .select_related("gruppo__zona")
-            .order_by("-anno_scout", "-pk")
+            .order_by("-anno_scout")
             .first()
+            if self.codice_valido_id
+            else None
         )
 
 
@@ -136,6 +163,8 @@ class PossibileDoppione(models.Model):
     esito = models.CharField(max_length=10, choices=Esito, default=Esito.APERTO)
     creato_il = models.DateTimeField(auto_now_add=True)
     deciso_il = models.DateTimeField(null=True, blank=True)
+    # Che cosa ha spostato il collegamento, per annullarlo: solo identificativi, mai dati personali
+    spostati = models.JSONField(default=dict, blank=True, editable=False)
 
     class Meta:
         verbose_name = "possibile doppione"
@@ -247,12 +276,22 @@ class ImportAnagrafica(models.Model):
     stato = models.CharField(max_length=10, choices=Stato, default=Stato.ANTEPRIMA)
     concluso_il = models.DateTimeField(null=True, blank=True)
     righe_ragazzi = models.PositiveIntegerField(default=0)
+    # Vero anche se una riga illeggibile o di branca sconosciuta potrebbe essere di un ragazzo
+    file_da_eliminare_subito = models.BooleanField(default=False)
     riepilogo = models.JSONField(default=dict, blank=True)  # solo numeri, mai dati personali
 
     class Meta:
         verbose_name = "import dell'anagrafica"
         verbose_name_plural = "import dell'anagrafica"
         ordering = ("-caricato_il",)
+        constraints = (
+            models.UniqueConstraint(
+                fields=("stato",),
+                condition=Q(stato="ANTEPRIMA"),
+                name="import_uno_alla_volta",
+                violation_error_message="C'è già un import da confermare o annullare.",
+            ),
+        )
 
     def __str__(self) -> str:
         return f"Import del {self.caricato_il:%d/%m/%Y}"

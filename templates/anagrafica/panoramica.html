@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}Anagrafica{% endblock %}
+{% block content %}
+  <h1>Anagrafica</h1>
+  {% if in_attesa %}
+    <div class="alert theme-warning" role="status"><p class="mb-0">C'è un import da confermare o annullare. <a href="{% url 'anagrafica:import' in_attesa.pk %}">Apri l'anteprima</a></p></div>
+  {% endif %}
+  <ul class="list-group">
+    <li class="list-group-item"><a href="{% url 'anagrafica:capi' %}">Capi</a><small class="d-block fg-2">{{ capi_attivi }} attivi</small></li>
+    <li class="list-group-item"><a href="{% url 'anagrafica:incarichi' %}">Incarichi regionali</a><small class="d-block fg-2">{{ vacanti }} post{{ vacanti|pluralize:"o,i" }} vacant{{ vacanti|pluralize:"e,i" }}</small></li>
+    <li class="list-group-item"><a href="{% url 'organizzazione:zone' %}">Zone</a> e <a href="{% url 'organizzazione:gruppi' %}">gruppi</a></li>
+    <li class="list-group-item"><a href="{% url 'anagrafica:esterni' %}">Beneficiari esterni</a><small class="d-block fg-2">Persone non socie a cui si rimborsano le spese</small></li>
+    <li class="list-group-item"><a href="{% url 'anagrafica:doppioni' %}">Possibili doppioni</a><small class="d-block fg-2">{{ doppioni }} da controllare</small></li>
+    <li class="list-group-item"><a href="{% url 'anagrafica:import_elenco' %}">Import da BuonaStrada</a><small class="d-block fg-2">{% if ultimo %}Ultimo: {{ ultimo.concluso_il|date:"d/m/Y" }}, anno scout {{ ultimo.anno_scout|anno_scout }}{% else %}Nessun import finora{% endif %}</small></li>
+  </ul>
+{% endblock %}

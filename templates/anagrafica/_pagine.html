@@ -1,0 +1,10 @@
+{# Riceve `pagina`; conserva i filtri della ricerca #}
+{% if pagina.paginator.num_pages > 1 %}
+  <nav class="mt-5" aria-label="Pagine">
+    <ul class="pagination">
+      {% if pagina.has_previous %}<li class="page-item"><a class="page-link" href="{% querystring pagina=pagina.previous_page_number %}">Precedente</a></li>{% endif %}
+      <li class="page-item active" aria-current="page"><span class="page-link">{{ pagina.number }} di {{ pagina.paginator.num_pages }}</span></li>
+      {% if pagina.has_next %}<li class="page-item"><a class="page-link" href="{% querystring pagina=pagina.next_page_number %}">Successiva</a></li>{% endif %}
+    </ul>
+  </nav>
+{% endif %}
