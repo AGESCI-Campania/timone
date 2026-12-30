@@ -83,3 +83,46 @@ def richiede(regola: Callable[[Any], bool]) -> Callable:
         return controllata
 
     return decoratore
+
+
+# --- Impersonificazione e gestione degli account (D-07) -----------------------------------
+
+
+def rango(utente: Any) -> int:
+    """Chi autorizza le note sta sopra la segreteria, che le verifica: altrimenti la segreteria,
+    entrando al posto di un Incaricato, farebbe da sola entrambi i passaggi."""
+    if utente.is_superuser:
+        return 5
+    tipi = ruoli(utente)
+    if T.ADMIN in tipi:
+        return 4
+    if tipi & {T.IRO, T.RR}:
+        return 3
+    return 2 if T.SEGRETERIA in tipi else 1
+
+
+def puo_impersonare(attore: Any, bersaglio: Any) -> bool:
+    """Segreteria e amministratori, verso rango uguale o inferiore; mai il superutente, sé stessi,
+    chi è disattivato, né partendo da un'altra impersonificazione."""
+    return bool(
+        e_segreteria(attore)
+        and not getattr(attore, "utente_reale", None)
+        and bersaglio.is_active
+        and not bersaglio.is_superuser
+        and bersaglio.pk != attore.pk
+        and rango(bersaglio) <= rango(attore)
+    )
+
+
+def controllo_hijack(*, hijacker: Any, hijacked: Any) -> bool:
+    return puo_impersonare(hijacker, hijacked)
+
+
+def puo_gestire(attore: Any, utente: Any) -> bool:
+    """Modificare l'account di un'altra persona (attivazione, email, collegamento, invito)."""
+    return bool(
+        e_segreteria(attore)
+        and not utente.is_superuser
+        and utente.pk != attore.pk
+        and rango(utente) <= max(rango(attore), 3)
+    )

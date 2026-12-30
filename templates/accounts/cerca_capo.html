@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block page_title %}Assegna un ruolo{% endblock %}
+{% block content %}
+  <p><a href="{% url 'accounts:utenti' %}">Utenti e ruoli</a></p>
+  <h1>Assegna un ruolo</h1>
+  <p>Qui si assegnano gli incaricati dei centri di costo e la redazione della newsletter. Segreteria e amministratori si gestiscono su Sestante; Incaricati regionali all'Organizzazione e Responsabili regionali seguono gli incarichi.</p>
+  <form method="get">
+    <p><label for="q">Nome, cognome o codice socio</label> <input type="search" id="q" name="q" value="{{ q }}" class="form-control" required></p>
+    <button type="submit" class="btn-solid theme-primary">Cerca</button>
+  </form>
+  {% if q %}
+    <ul class="mt-5">
+      {% for c in capi %}<li><a href="{% url 'accounts:assegna_ruolo' c.pk %}">{{ c.nome_completo }}</a>, codice socio {{ c.codice_socio }}</li>{% empty %}<li>Nessun capo attivo trovato.</li>{% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}

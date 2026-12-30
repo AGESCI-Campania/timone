@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block page_title %}{{ persona.nome_visibile }}{% endblock %}
+{% block content %}
+  <p><a href="{% url 'accounts:utenti' %}">Utenti e ruoli</a></p>
+  <h1>{{ persona.nome_visibile }}</h1>
+  {% if not persona.is_active %}<div class="alert theme-danger"><p>Account disattivato.</p></div>{% endif %}
+  <p>Email di accesso: {{ persona.email }}<br>
+    Ultimo accesso: {% if persona.last_login %}{{ persona.last_login|date:"d/m/Y H:i" }}{% else %}mai{% endif %}<br>
+    {% if persona.capo %}Capo: {{ persona.capo.nome_completo }}, codice socio {{ persona.capo.codice_socio }}{% elif persona.is_superuser %}Account di emergenza{% else %}Non collegato a un capo{% endif %}</p>
+
+  {% if impersonabile %}
+    <form method="post" action="{% url 'accounts:impersona' %}">
+      {% csrf_token %}
+      <input type="hidden" name="user_pk" value="{{ persona.pk }}">
+      <button type="submit" class="btn-outline theme-secondary">Usa Timone al suo posto</button>
+      <span class="fg-2">Per assistenza: resta registrato che sei tu.</span>
+    </form>
+  {% endif %}
+
+  <h2 class="mt-7">Ruoli attivi</h2>
+  <ul>
+    {% for r in attivi %}
+      <li>{{ r.get_tipo_display }}{% if r.centro %}: {{ r.centro }}{% endif %}, dal {{ r.dal|date:"d/m/Y" }}{% if r.al %} al {{ r.al|date:"d/m/Y" }}{% endif %}
+        ({% if r.origine == "SESTANTE" %}si toglie su Sestante{% elif r.origine == "INCARICO" %}segue l'incarico regionale{% elif r.origine == "DELEGA" %}delega di {{ r.delegato_da.utente.nome_visibile }}{% else %}assegnato dalla segreteria{% endif %})
+        {% if r.origine == "SEGRETERIA" or r.origine == "DELEGA" %}{% if gestibile or persona == request.user %}<form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="ruolo" value="{{ r.pk }}"><button type="submit" name="azione" value="revoca_ruolo" class="btn-outline theme-danger btn-sm">Togli</button></form>{% endif %}{% endif %}</li>
+    {% empty %}<li>Nessuno.</li>{% endfor %}
+  </ul>
+  {% if persona.capo %}<p><a href="{% url 'accounts:assegna_ruolo' persona.capo_id %}">Assegna un ruolo</a></p>{% endif %}
+  <details><summary>Tutti i ruoli, anche passati</summary>
+    <ul>{% for r in ruoli %}<li>{{ r.get_tipo_display }}{% if r.centro %}: {{ r.centro }}{% endif %}, dal {{ r.dal|date:"d/m/Y" }}{% if r.al %} al {{ r.al|date:"d/m/Y" }}{% endif %}{% if r.chiuso_il %} (chiuso){% endif %}</li>{% empty %}<li>Nessuno.</li>{% endfor %}</ul>
+  </details>
+
+  {% if gestibile %}
+    {% if mai_entrato %}
+      <h2 class="mt-7">Invito</h2>
+      {% if invito %}
+        <p>{% if invito.stato == "INVIATO" and invito.scaduto %}Scaduto{% else %}{{ invito }}{% endif %}{% if invito.inviato_il %}, inviato il {{ invito.inviato_il|date:"d/m/Y H:i" }}{% endif %}{% if invito.scade_il %}, scadenza {{ invito.scade_il|date:"d/m/Y H:i" }}{% endif %}{% if invito.richiesto_da %}, chiesto da {{ invito.richiesto_da.nome_visibile }}{% endif %}.</p>
+        {% if invito.errore %}<div class="alert theme-warning"><p>{{ invito.errore }}</p></div>{% endif %}
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" name="azione" value="invita" class="btn-solid theme-primary">Manda l'invito</button>
+        {% if invito.stato == "INVIATO" %}<button type="submit" name="azione" value="revoca_invito" class="btn-outline theme-danger">Revoca l'invito</button>{% endif %}
+      </form>
+      <h3 class="mt-5">Email sbagliata?</h3>
+      <form method="post">
+        {% csrf_token %}
+        {{ email_form.as_p }}
+        <button type="submit" name="azione" value="email" class="btn-outline theme-primary">Correggi e invita di nuovo</button>
+      </form>
+    {% endif %}
+
+    <h2 class="mt-7">Collegamento al capo</h2>
+    <form method="post">
+      {% csrf_token %}
+      <p><label for="codice_socio">Codice socio</label> <input type="text" id="codice_socio" name="codice_socio" inputmode="numeric" class="form-control"></p>
+      <p><label><input type="checkbox" class="check" name="sposta"> Se il capo ha già un altro account, sposta qui il collegamento</label></p>
+      <button type="submit" name="azione" value="collega" class="btn-outline theme-primary">Collega</button>
+      {% if persona.capo_id %}<button type="submit" name="azione" value="scollega" class="btn-outline theme-danger">Scollega</button>{% endif %}
+    </form>
+
+    <h2 class="mt-7">Account</h2>
+    <form method="post">
+      {% csrf_token %}
+      {% if not mai_entrato %}<p>Se la persona ha rifatto l'account su Sestante: <button type="submit" name="azione" value="scollega_sestante" class="btn-outline theme-secondary btn-sm">Dimentica l'account Sestante</button></p>{% endif %}
+      {% if persona.is_active %}<button type="submit" name="azione" value="disattiva" class="btn-outline theme-danger">Disattiva l'account</button>{% else %}<button type="submit" name="azione" value="riattiva" class="btn-solid theme-primary">Riattiva l'account</button>{% endif %}
+    </form>
+  {% endif %}
+
+  <h2 class="mt-7">Storico</h2>
+  <ul>{% for s in storico %}<li>{{ s.quando|date:"d/m/Y H:i" }}: {{ s.azione }}{% if s.descrizione %}, {{ s.descrizione }}{% endif %}{% if s.utente %}, {{ s.utente.nome_visibile }}{% endif %}{% if s.utente_reale %} (in realtà {{ s.utente_reale.nome_visibile }}){% endif %}</li>{% empty %}<li>Niente.</li>{% endfor %}</ul>
+{% endblock %}

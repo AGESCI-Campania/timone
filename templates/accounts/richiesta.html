@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block page_title %}Chiedi l'accesso{% endblock %}
+{% block content %}
+  <h1>Chiedi l'accesso a Timone</h1>
+  {% if aperta %}
+    <p>Per i capi censiti in Campania. La segreteria controlla la richiesta e, se va bene, ti manda un invito per email.</p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn-solid theme-primary">Invia la richiesta</button>
+    </form>
+    <p class="fg-2 mt-5">Come usiamo questi dati: <a href="{% url 'core:informativa' %}">informativa sulla privacy</a>.</p>
+  {% else %}
+    <p>In questo momento le richieste sono chiuse. Scrivi alla Segreteria regionale.</p>
+  {% endif %}
+{% endblock %}

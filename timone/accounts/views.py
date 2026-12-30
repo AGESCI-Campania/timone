@@ -1,11 +1,40 @@
 from allauth.account.views import LoginView
+from django.conf import settings
+from django.contrib import messages
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme, urlencode
+
+from timone.core.models import Impostazioni
+
+from .inviti import PROVIDER
+
+
+def collegamento_sestante(request: HttpRequest, successiva: str = "") -> str:
+    """Indirizzo di avvio dell'accesso; vuoto se Sestante non è configurato."""
+    if not settings.SOCIALACCOUNT_PROVIDERS:
+        return ""
+    if not url_has_allowed_host_and_scheme(
+        successiva, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        successiva = "/"
+    indirizzo = reverse("openid_connect_login", args=[PROVIDER])
+    return f"{indirizzo}?{urlencode({'next': successiva})}"
 
 
 def accesso(request: HttpRequest) -> HttpResponse:
-    """Pagina di accesso degli utenti. Il pulsante di Sestante arriva con il modulo accessi."""
-    return render(request, "accounts/accesso.html")
+    """Pagina di accesso degli utenti: solo Sestante (D-05)."""
+    contesto = {
+        "sestante": collegamento_sestante(request, request.GET.get("next", "")),
+        "richieste_aperte": Impostazioni.corrente().richieste_accesso_aperte,
+    }
+    return render(request, "accounts/accesso.html", contesto)
+
+
+def accesso_annullato(request: HttpRequest) -> HttpResponse:
+    messages.info(request, "Accesso annullato.")
+    return redirect("account_login")
 
 
 class AccessoEmergenzaView(LoginView):

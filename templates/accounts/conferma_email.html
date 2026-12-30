@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block page_title %}Conferma l'email{% endblock %}
+{% block content %}
+  <h1>Conferma l'email per gli avvisi</h1>
+  <p>Gli avvisi di Timone arriveranno a <strong>{{ email }}</strong>.</p>
+  <form method="post">{% csrf_token %}<button type="submit" class="btn-solid theme-primary">Conferma</button></form>
+{% endblock %}
