@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block page_title %}Statistiche per persona{% endblock %}
+{% block content %}
+  <h1>Statistiche per persona</h1>
+  <p>Solo per i capi. Per Rover e Scolte non esistono dati per persona.</p>
+  <form method="get" role="search" class="d-flex gap-3 mb-5">
+    <label for="cerca" class="visually-hidden">Cerca un capo per nome, cognome o codice socio</label>
+    <input type="search" id="cerca" name="cerca" value="{{ cerca }}" class="form-control" placeholder="Nome, cognome o codice socio">
+    <button type="submit" class="btn-outline theme-primary">Cerca</button>
+  </form>
+  {% if trovati %}<ul>{% for capo in trovati %}<li><a href="{% url 'newsletter:persona' capo.pk %}">{{ capo.nome_completo }}</a></li>{% endfor %}</ul>{% elif cerca %}<p>Nessuna persona trovata.</p>{% endif %}
+{% endblock %}

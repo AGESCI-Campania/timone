@@ -1,0 +1,10 @@
+{% if righe %}
+  <h2 class="mt-7">{{ titolo }}</h2>
+  {% if nota %}<p>{{ nota }}</p>{% endif %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th scope="col">{{ colonna }}</th><th scope="col">Invii</th><th scope="col">Consegnate</th><th scope="col">Aperte</th><th scope="col">Con un clic</th></tr></thead>
+      <tbody>{% for r in righe %}<tr><th scope="row">{% if mese %}{{ r.nome|date:"F Y" }}{% else %}{{ r.nome }}{% endif %}</th><td>{{ r.invii }}</td><td>{{ r.consegnati|default:"—" }}</td><td>{{ r.aperture|default:"—" }}</td><td>{{ r.clic|default:"—" }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+{% endif %}

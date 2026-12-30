@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block page_title %}App di OneSignal{% endblock %}
+{% block content %}
+  <h1>App di OneSignal</h1>
+  <p>Una per i capi, una per gli eventi di Rover e Scolte e, se servono, altre. La chiave si inserisce una volta e poi non si vede più.</p>
+  {% if not avvisi_configurati %}<div class="alert theme-warning mb-5" role="alert"><p>Gli avvisi di disiscrizione sono spenti: sul server manca il segreto, o è più corto di 32 caratteri. Le disiscrizioni si leggono comunque ogni notte.</p></div>{% endif %}
+  <p><a href="{% url 'newsletter:nuova' %}" class="btn-solid theme-primary">Aggiungi un'app</a></p>
+  {% for app in apps %}
+    <section class="card mb-5">
+      <div class="card-body">
+        <h2 class="fs-lg">{{ app.nome }} {% include "newsletter/_stato_app.html" %}</h2>
+        <dl>
+          <dt>Per</dt><dd>{{ app.get_destinatari_display }}</dd>
+          <dt>Identificativo</dt><dd>{{ app.app_id }}</dd>
+          <dt>Chiave</dt><dd>{% if app.chiave_cifrata %}inserita{% else %}manca{% endif %}</dd>
+          <dt>Indirizzo per gli avvisi di disiscrizione</dt><dd>{{ request.scheme }}://{{ request.get_host }}{% url 'newsletter:eventi' app.app_id %}</dd>
+        </dl>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{% url 'newsletter:configura' app.pk %}" class="btn-outline theme-primary">Modifica</a>
+          <form method="post" action="{% url 'newsletter:prova' app.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-primary">Prova il collegamento</button></form>
+          <form method="post" action="{% url 'newsletter:attiva' app.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="attiva" value="{% if app.attiva %}0{% else %}1{% endif %}">
+            <button type="submit" class="btn-outline theme-secondary">{% if app.attiva %}Sospendi{% else %}Riattiva{% endif %}</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  {% empty %}
+    <p>Non c'è ancora nessuna app.</p>
+  {% endfor %}
+{% endblock %}

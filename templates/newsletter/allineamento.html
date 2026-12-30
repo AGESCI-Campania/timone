@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block page_title %}Allineamento di {{ app.nome }}{% endblock %}
+{% block content %}
+  <h1>Allineamento di «{{ app.nome }}»</h1>
+  {% if not aperto %}
+    <p>Timone legge chi c'è già su OneSignal e ti mostra che cosa cambierebbe. Su OneSignal non tocca niente finché non confermi.</p>
+    <form method="post">{% csrf_token %}<button type="submit" class="btn-solid theme-primary">Leggi gli iscritti di OneSignal</button></form>
+  {% elif not pronto %}
+    <p role="status">Timone sta leggendo gli iscritti di OneSignal. Ci vuole qualche minuto: puoi chiudere la pagina e tornare più tardi.</p>
+    {% if app.problema %}<div class="alert theme-warning mb-5" role="alert"><p>{{ app.problema }}</p></div>{% endif %}
+    <form method="post">{% csrf_token %}<button type="submit" name="annulla" value="1" class="btn-outline theme-secondary">Annulla</button></form>
+  {% else %}
+    {% with n=aperto.riepilogo %}
+      <p>Letti il {{ aperto.pronto_il|date:"d/m/Y H:i" }}. Per ora su OneSignal non è cambiato niente.</p>
+      <ul>
+        <li>Indirizzi su OneSignal: <strong>{{ n.totale|default:0 }}</strong></li>
+        <li>Già disiscritti: <strong>{{ n.disiscritti|default:0 }}</strong>. Timone li ha già segnati e non li reiscriverà mai.</li>
+        <li>In anagrafica, da collegare: <strong>{{ n.conosciuti|default:0 }}</strong></li>
+        <li>In anagrafica ma non su OneSignal, da aggiungere: <strong>{{ n.nuovi|default:0 }}</strong></li>
+        <li>Nell'app sbagliata: <strong>{{ n.spostare|default:0 }}</strong></li>
+        <li>Sconosciuti: <strong>{{ n.sconosciuti|default:0 }}</strong></li>
+        {% if n.ripetuti %}<li>Indirizzi presenti più volte: <strong>{{ n.ripetuti }}</strong>. Timone ne gestisce uno solo.</li>{% endif %}
+        {% if n.etichette_illeggibili %}<li>Persone con etichette che non si leggono: <strong>{{ n.etichette_illeggibili }}</strong>. Su di loro le etichette vecchie possono restare.</li>{% endif %}
+      </ul>
+    {% endwith %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="allineamento" value="{{ aperto.pk|stringformat:'d' }}">
+      {% if etichette %}
+        <fieldset class="mb-5">
+          <legend>Etichette vecchie da cancellare</legend>
+          <p>Togli la spunta a quelle che servono ancora. Le etichette usate da Timone si riscrivono comunque.</p>
+          {% for nome, quante in etichette %}
+            <div class="form-field mb-3">
+              <input type="checkbox" class="check" id="etichetta-{{ forloop.counter }}" name="etichetta" value="{{ nome }}" checked>
+              <div class="form-field-content"><label for="etichetta-{{ forloop.counter }}">{{ nome }} ({{ quante }} {{ quante|pluralize:"persona,persone" }})</label></div>
+            </div>
+          {% endfor %}
+        </fieldset>
+      {% endif %}
+      {% if spostare %}
+        <h2>Nell'app sbagliata ({{ spostare|length }})</h2>
+        <p>Queste persone appartengono all'altra app. Se le sposti, da qui spariscono solo quando sono arrivate di là: serve che anche l'altra app sia allineata. Chi si è disiscritto viene tolto e non riceve più niente.</p>
+        <details class="mb-3"><summary>Vedi gli indirizzi</summary><ul>{% for r in spostare %}<li>{{ r.email }}</li>{% endfor %}</ul></details>
+        <div class="form-field mb-5">
+          <input type="checkbox" class="check" id="sposta" name="sposta" value="1" checked>
+          <div class="form-field-content"><label for="sposta">Sposta queste persone nell'altra app</label></div>
+        </div>
+      {% endif %}
+      {% if sconosciuti %}
+        <h2>Sconosciuti ({{ aperto.riepilogo.sconosciuti }})</h2>
+        <p>Non sono in anagrafica. Timone non li cancella, ma restano fuori da tutti i suoi segmenti: se non servono, toglili da OneSignal.</p>
+        <details class="mb-5"><summary>Vedi gli indirizzi</summary><ul>{% for r in sconosciuti %}<li>{{ r.email }}</li>{% endfor %}</ul>{% if aperto.riepilogo.sconosciuti > mostrate %}<p>Qui ci sono i primi {{ mostrate }}.</p>{% endif %}</details>
+      {% endif %}
+      <p class="d-flex flex-wrap gap-3">
+        <button type="submit" name="conferma" value="1" class="btn-solid theme-primary">Conferma</button>
+        <button type="submit" name="annulla" value="1" class="btn-outline theme-secondary">Annulla</button>
+      </p>
+    </form>
+  {% endif %}
+  <p><a href="{% url 'newsletter:app' app.pk %}">Torna a «{{ app.nome }}»</a></p>
+{% endblock %}

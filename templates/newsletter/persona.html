@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block page_title %}{{ capo.nome_completo }}{% endblock %}
+{% block content %}
+  <h1>{{ capo.nome_completo }}</h1>
+  <div class="alert theme-info mb-5" role="note"><p>{{ avvertenza }}</p></div>
+  {% if pagina.object_list %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th scope="col">Newsletter</th><th scope="col">Data</th><th scope="col">Consegnata</th><th scope="col">Aperta</th><th scope="col">Con un clic</th></tr></thead>
+        <tbody>{% for e in pagina %}<tr><th scope="row"><a href="{% url 'newsletter:invio' e.invio.pk %}">{{ e.invio.nome }}</a></th><td>{{ e.invio.inviato_il|date:"d/m/Y H:i" }}</td><td>{{ e.consegnato|yesno:"sì,no,—" }}</td><td>{{ e.aperto|yesno:"sì,no,—" }}</td><td>{{ e.cliccato|yesno:"sì,no,—" }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    {% include "newsletter/_pagine.html" %}
+  {% else %}
+    <p>Non ci sono invii degli ultimi 24 mesi con dati per questa persona.</p>
+  {% endif %}
+  <p><a href="{% url 'newsletter:persone' %}">Cerca un'altra persona</a></p>
+{% endblock %}

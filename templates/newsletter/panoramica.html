@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block page_title %}Newsletter{% endblock %}
+{% block content %}
+  <h1>Newsletter</h1>
+  <p>Le newsletter si scrivono e si inviano con OneSignal. Timone tiene aggiornati gli iscritti, decide chi fa parte di ogni segmento e raccoglie le statistiche.</p>
+  <p class="d-flex flex-wrap gap-3">
+    <a href="{% url 'newsletter:segmenti' %}" class="btn-solid theme-primary">Segmenti</a>
+    <a href="{% url 'newsletter:statistiche' %}" class="btn-outline theme-primary">Statistiche</a>
+    <a href="{% url 'pubblici:elenco' %}" class="btn-outline theme-primary">Pubblici</a>
+    {% if amministratore %}<a href="{% url 'newsletter:elenco_app' %}" class="btn-outline theme-secondary">App e chiavi</a>{% endif %}
+  </p>
+  {% for riga in righe %}
+    <section class="card mb-5">
+      <div class="card-body">
+        <h2 class="fs-lg">{{ riga.app.nome }} {% include "newsletter/_stato_app.html" with app=riga.app %}</h2>
+        <p>Per: {{ riga.app.get_destinatari_display }}. Ultimo aggiornamento: {{ riga.app.ultimo_giro_il|date:"d/m/Y H:i"|default:"mai" }}.</p>
+        <ul>{% for nome, numero in riga.numeri %}<li>{{ nome }}: <strong>{{ numero }}</strong></li>{% endfor %}</ul>
+        {% if segreteria %}<p><a href="{% url 'newsletter:app' riga.app.pk %}">Gestisci gli iscritti</a></p>{% endif %}
+      </div>
+    </section>
+  {% empty %}
+    <p>Non c'è ancora nessuna app di OneSignal: la aggiunge l'amministratore.</p>
+  {% endfor %}
+{% endblock %}

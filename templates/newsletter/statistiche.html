@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block page_title %}Statistiche della newsletter{% endblock %}
+{% block content %}
+  <h1>Statistiche della newsletter</h1>
+  <div class="alert theme-info mb-5" role="note"><p>{{ avvertenza }}</p></div>
+  {% if apps|length > 1 %}
+    <nav aria-label="App" class="d-flex flex-wrap gap-3 mb-5">
+      {% for a in apps %}<a href="?app={{ a.pk|stringformat:'d' }}" class="{% if a == app %}btn-solid{% else %}btn-outline{% endif %} theme-primary"{% if a == app %} aria-current="page"{% endif %}>{{ a.nome }}</a>{% endfor %}
+    </nav>
+  {% endif %}
+  {% if segreteria %}<p><a href="{% url 'newsletter:persone' %}">Cerca un capo</a></p>{% endif %}
+  {% if app.minori %}<p>Per Rover e Scolte ci sono solo i totali. Zone, gruppi e invii con meno di 5 iscritti non si mostrano.</p>{% endif %}
+  {% if dati.invii %}
+    <h2>Invii</h2>
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th scope="col">Newsletter</th><th scope="col">Data</th><th scope="col">Segmenti</th><th scope="col">Consegnate</th><th scope="col">Aperte</th><th scope="col">Con un clic</th><th scope="col">Disiscritti</th></tr></thead>
+        <tbody>
+          {% for r in dati.invii %}
+            <tr>
+              <th scope="row"><a href="{% url 'newsletter:invio' r.invio.pk %}">{{ r.invio.nome }}</a></th>
+              <td>{{ r.invio.inviato_il|date:"d/m/Y H:i" }}</td>
+              <td>{{ r.segmenti|join:", "|default:"non indicati" }}</td>
+              {% if r.nascosto %}<td colspan="4">Dati non disponibili o meno di 5 iscritti</td>{% else %}
+                <td>{{ r.consegnati|default_if_none:"—" }}</td><td>{{ r.aperture_percento|default:"—" }}</td><td>{{ r.clic_percento|default:"—" }}</td><td>{{ r.disiscritti|default_if_none:"—" }}</td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "newsletter/_riassunto.html" with titolo="Nel tempo" colonna="Mese" righe=dati.mesi mese=True %}
+    {% include "newsletter/_riassunto.html" with titolo="Per segmento" colonna="Segmento" righe=dati.segmenti nota="Un invio a più segmenti conta in ognuno: OneSignal non li distingue." %}
+    {% include "newsletter/_riassunto.html" with titolo="Per zona" colonna="Zona" righe=dati.zone nota="Arrivano 7 giorni dopo l'invio." %}
+  {% else %}
+    <p>Non c'è ancora nessun invio.</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block page_title %}{{ invio.nome }}{% endblock %}
+{% block content %}
+  <h1>{{ invio.nome }}</h1>
+  <p>{{ invio.app.nome }}, inviata il {{ invio.inviato_il|date:"d/m/Y H:i" }}.</p>
+  <div class="alert theme-info mb-5" role="note"><p>{{ avvertenza }}</p></div>
+  {% if riga.nascosto %}
+    <p>I totali non sono disponibili, oppure gli iscritti sono meno di 5 e per riservatezza non si mostrano.</p>
+  {% else %}
+    <dl>
+      <dt>Inviate</dt><dd>{{ riga.inviati|default_if_none:"non disponibile" }}</dd>
+      <dt>Consegnate</dt><dd>{{ riga.consegnati|default_if_none:"non disponibile" }}</dd>
+      <dt>Aperte almeno una volta</dt><dd>{{ riga.aperture|default_if_none:"non disponibile" }}{% if riga.aperture_percento %} ({{ riga.aperture_percento }}){% endif %}</dd>
+      <dt>Con almeno un clic</dt><dd>{{ riga.clic|default_if_none:"non disponibile" }}{% if riga.clic_percento %} ({{ riga.clic_percento }}){% endif %}</dd>
+      <dt>Disiscritti</dt><dd>{{ riga.disiscritti|default_if_none:"non disponibile" }}</dd>
+    </dl>
+  {% endif %}
+  <h2>Per zona e gruppo</h2>
+  {% if totali %}
+    <p>Contano solo gli iscritti gestiti da Timone.{% if invio.app.minori or not per_persona %} Zone e gruppi con meno di 5 iscritti non compaiono.{% endif %}</p>
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th scope="col">Zona</th><th scope="col">Gruppo</th><th scope="col">Iscritti</th><th scope="col">Aperte</th><th scope="col">Con un clic</th><th scope="col">Disiscritti</th></tr></thead>
+        <tbody>{% for t in totali %}<tr><th scope="row">{{ t.zona|default:"Senza zona" }}</th><td>{{ t.gruppo|default:"tutta la zona" }}</td><td>{{ t.iscritti }}</td><td>{{ t.aperture|default_if_none:"—" }}</td><td>{{ t.clic|default_if_none:"—" }}</td><td>{{ t.disiscritti|default_if_none:"—" }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  {% elif invio.dettaglio == "LETTO" %}
+    <p>Zone e gruppi hanno meno di 5 iscritti: per riservatezza non si mostrano.</p>
+  {% else %}
+    <p>{{ invio.get_dettaglio_display }}.</p>
+  {% endif %}
+  {% if per_persona and pagina.object_list %}
+    <h2>Per persona</h2>
+    <p>Li vedono solo segreteria e amministratore. Si cancellano dopo 24 mesi.</p>
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th scope="col">Capo</th><th scope="col">Consegnata</th><th scope="col">Aperta</th><th scope="col">Con un clic</th></tr></thead>
+        <tbody>{% for e in pagina %}<tr><th scope="row"><a href="{% url 'newsletter:persona' e.capo.pk %}">{{ e.capo.nome_completo }}</a></th><td>{{ e.consegnato|yesno:"sì,no,—" }}</td><td>{{ e.aperto|yesno:"sì,no,—" }}</td><td>{{ e.cliccato|yesno:"sì,no,—" }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    {% include "newsletter/_pagine.html" %}
+  {% endif %}
+  <p><a href="{% url 'newsletter:statistiche' %}?app={{ invio.app.pk|stringformat:'d' }}">Tutti gli invii</a></p>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block page_title %}{{ app.nome }}{% endblock %}
+{% block content %}
+  <h1>{{ app.nome }}</h1>
+  <p>{% include "newsletter/_stato_app.html" %} Per: {{ app.get_destinatari_display }}.</p>
+  {% if app.da_confermare and not app.confermato %}
+    <div class="alert theme-warning mb-5" role="alert">
+      <p>{{ app.problema }} L'aggiornamento è fermo. Controlla che l'ultimo import sia giusto e che su OneSignal non sia stato cancellato qualcuno per errore. Se è tutto voluto, vai avanti.</p>
+      <form method="post" action="{% url 'newsletter:procedi' app.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-danger">È giusto così, vai avanti</button></form>
+    </div>
+  {% elif app.problema %}
+    <div class="alert theme-warning mb-5" role="alert"><p>{{ app.problema }}</p></div>
+  {% endif %}
+  {% if app.problema_statistiche %}<div class="alert theme-warning mb-5" role="alert"><p>Le ultime statistiche non sono arrivate. {{ app.problema_statistiche }}</p></div>{% endif %}
+  {% if not app.allineata_il %}
+    <div class="alert theme-info mb-5" role="status"><p>Prima di cominciare Timone deve leggere chi c'è già su OneSignal e tu devi confermare. Finché non lo fai, su OneSignal non cambia niente.</p></div>
+  {% endif %}
+  {% if allineamento %}
+    <p><a href="{% url 'newsletter:allineamento' app.pk %}" class="btn-solid theme-primary">{% if allineamento.stato == "PRONTO" %}Controlla e conferma{% else %}Segui il controllo{% endif %}</a></p>
+  {% endif %}
+  <h2>Iscritti</h2>
+  <ul>{% for nome, numero in numeri %}<li>{{ nome }}: <strong>{{ numero }}</strong></li>{% endfor %}</ul>
+  {% if da_togliere %}<p>Da togliere da OneSignal: <strong>{{ da_togliere }}</strong>. Chi va spostato nell'altra app si toglie solo dopo che vi è arrivato.</p>{% endif %}
+  {% if da_scegliere %}<p>Indirizzi usati da più persone con dati diversi: <strong>{{ da_scegliere }}</strong>. <a href="{% url 'newsletter:scelte' app.pk %}">Scegli di chi usare i dati</a>.</p>{% endif %}
+  <p>Ultimo aggiornamento: {{ app.ultimo_giro_il|date:"d/m/Y H:i"|default:"mai" }}. Chi si è disiscritto non viene mai reiscritto, nemmeno se cambia indirizzo.</p>
+  <div class="d-flex flex-wrap gap-3 mb-5">
+    {% if app.pronta %}<form method="post" action="{% url 'newsletter:aggiorna' app.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-primary">Aggiorna adesso</button></form>{% endif %}
+    {% if not allineamento %}
+      <form method="post" action="{% url 'newsletter:allineamento' app.pk %}">{% csrf_token %}<button type="submit" class="{% if app.allineata_il %}btn-outline{% else %}btn-solid{% endif %} theme-primary">{% if app.allineata_il %}Ripeti l'allineamento{% else %}Leggi gli iscritti di OneSignal{% endif %}</button></form>
+    {% endif %}
+  </div>
+  <p><a href="{% url 'newsletter:panoramica' %}">Torna alla newsletter</a></p>
+{% endblock %}

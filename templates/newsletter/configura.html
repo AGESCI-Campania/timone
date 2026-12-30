@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block page_title %}{% if nuova %}Nuova app{% else %}Modifica l'app{% endif %}{% endblock %}
+{% block content %}
+  <h1>{% if nuova %}Nuova app di OneSignal{% else %}Modifica «{{ form.instance.nome }}»{% endif %}</h1>
+  <form method="post" autocomplete="off">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <p class="d-flex flex-wrap gap-3">
+      <button type="submit" class="btn-solid theme-primary">Salva</button>
+      <a href="{% url 'newsletter:elenco_app' %}" class="btn-outline theme-secondary">Annulla</a>
+    </p>
+  </form>
+{% endblock %}

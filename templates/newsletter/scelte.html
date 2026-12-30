@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block page_title %}Indirizzi di più persone{% endblock %}
+{% block content %}
+  <h1>Indirizzi usati da più persone</h1>
+  <p>Per la newsletter un indirizzo è un solo iscritto. Se le persone che lo usano hanno dati diversi, scegli di chi usarli. Finché non scegli, un indirizzo nuovo non viene aggiunto e uno già presente resta com'è.</p>
+  {% for riga in righe %}
+    <section class="card mb-5">
+      <div class="card-body">
+        <h2 class="fs-lg">{{ riga.iscritto.email }}</h2>
+        <ul class="list-unstyled">
+          {% for c in riga.candidati %}
+            <li class="mb-3">
+              <form method="post" class="d-flex flex-wrap gap-3 align-items-center">
+                {% csrf_token %}
+                <input type="hidden" name="iscritto" value="{{ riga.iscritto.pk|stringformat:'d' }}">
+                <input type="hidden" name="persona" value="{{ c.persona.pk|stringformat:'d' }}">
+                <button type="submit" class="btn-outline theme-primary">Usa i dati di {{ c.persona.nome_completo }}</button>
+                <span>Zona {{ c.etichette.zona|default:"assente" }}, gruppo {{ c.etichette.gruppo|default:"assente" }}, anno {{ c.etichette.anno|default:"assente" }}{% if c.etichette.incarico %}, con incarico regionale{% endif %}{% if not c.attivo %}, non più censito{% endif %}</span>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+  {% empty %}
+    <p>Non c'è niente da scegliere.</p>
+  {% endfor %}
+  <p><a href="{% url 'newsletter:app' app.pk %}">Torna a «{{ app.nome }}»</a></p>
+{% endblock %}

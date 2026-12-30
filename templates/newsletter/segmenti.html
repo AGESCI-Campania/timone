@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block page_title %}Segmenti{% endblock %}
+{% block content %}
+  <h1>Segmenti</h1>
+  <p>Pubblicando un <a href="{% url 'pubblici:elenco' %}">pubblico</a> nasce un segmento su OneSignal, da scegliere come destinatario quando prepari la newsletter. Si aggiorna da solo se il pubblico cambia.</p>
+  {% for riga in righe %}
+    <h2 class="mt-7">{{ riga.app.nome }}</h2>
+    <p>Per: {{ riga.app.get_destinatari_display }}. Posti occupati: <strong>{{ riga.occupati }} su {{ riga.posti }}</strong>{% if riga.app.altri_segmenti %}, di cui {{ riga.app.altri_segmenti }} con segmenti creati su OneSignal{% endif %}.{% if riga.pieno %} Per pubblicarne un altro ritira prima un segmento.{% endif %}</p>
+    {% if not riga.app.pronta %}<div class="alert theme-info mb-5" role="status"><p>L'app non è ancora pronta: la segreteria deve confermare l'allineamento iniziale.</p></div>{% endif %}
+    {% if riga.voci %}
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th scope="col">Pubblico</th><th scope="col">Persone previste</th><th scope="col">Iscritti raggiunti</th><th scope="col">Stato</th><th scope="col">Azioni</th></tr></thead>
+          <tbody>
+            {% for v in riga.voci %}
+              <tr>
+                <th scope="row">{{ v.pubblico.nome }}<br><span class="fg-2">{{ v.descrizione }}</span>{% if v.incarico %}<br><span class="fg-2">Per chi ha più incarichi conta solo il principale.</span>{% endif %}</th>
+                <td>{{ v.previsti }}</td>
+                <td>{% if v.troppo %}—{% else %}{{ v.raggiunti }}{% endif %}</td>
+                <td>{% if v.segmento %}{{ v.segmento.get_stato_display }}{% if v.segmento.problema %}<br>{{ v.segmento.problema }}{% endif %}{% elif v.troppo %}{{ v.troppo }}{% else %}Non pubblicato{% endif %}</td>
+                <td>
+                  {% if v.segmento and v.segmento.stato != "DA_RITIRARE" %}
+                    <form method="post" action="{% url 'newsletter:ritira' v.segmento.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-secondary">Ritira</button></form>
+                  {% elif riga.app.pronta and not v.troppo %}
+                    {% if v.segmento or not riga.pieno %}
+                      <form method="post" action="{% url 'newsletter:pubblica' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="pubblico" value="{{ v.pubblico.pk|stringformat:'d' }}">
+                        <input type="hidden" name="app" value="{{ riga.app.pk|stringformat:'d' }}">
+                        <button type="submit" class="btn-outline theme-primary">Pubblica</button>
+                      </form>
+                    {% endif %}
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="fg-2">Gli iscritti raggiunti sono meno delle persone previste quando qualcuno si è disiscritto, non ha un'email o deve ancora essere aggiunto.</p>
+    {% else %}
+      <p>Non c'è ancora nessun pubblico adatto a quest'app.</p>
+    {% endif %}
+  {% empty %}
+    <p>Non c'è ancora nessuna app di OneSignal: la aggiunge l'amministratore.</p>
+  {% endfor %}
+{% endblock %}
