@@ -204,6 +204,10 @@ TIMONE_CHIAVE_CIFRATURA = env.str("TIMONE_CHIAVE_CIFRATURA", default="")  # cifr
 VAPID_PUBLIC_KEY = env.str("VAPID_PUBLIC_KEY", default="")
 VAPID_PRIVATE_KEY = env.str("VAPID_PRIVATE_KEY", default="")
 
+# --- Note spese (D-03, D-20) -------------------------------------------------------------
+NOTE_SPESE_PIATTAFORMA = "timone.note_spese.piattaforma_timone.PiattaformaTimone"
+OPENROUTESERVICE_API_KEY = env.str("OPENROUTESERVICE_API_KEY", default="")
+
 # --- Scheduler (A-02) -------------------------------------------------------------------
 SCHEDULER_INTERVALLO = env.int("SCHEDULER_INTERVALLO", default=300)  # secondi
 SCHEDULER_BATTITO = Path(env.str("SCHEDULER_BATTITO", default="/tmp/timone-scheduler-battito"))
@@ -214,4 +218,6 @@ LOGGING = {
     "formatters": {"semplice": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "semplice"}},
     "root": {"handlers": ["console"], "level": "INFO"},
+    # A INFO scrivono ogni passo o gli indirizzi chiamati
+    "loggers": {nome: {"level": "WARNING"} for nome in ("weasyprint", "fontTools", "httpx")},
 }

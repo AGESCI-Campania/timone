@@ -157,6 +157,11 @@ Si possono compilare anche dopo: senza, Timone parte lo stesso.
 docker compose exec web uv run python manage.py sendtestemail <indirizzo>
 ```
 
+- **Distanze stradali**: `OPENROUTESERVICE_API_KEY` serve ai rimborsi chilometrici delle note spese.
+  Chiave gratuita da <https://openrouteservice.org/dev/#/home> → Tokens. Il container `web` deve poter
+  uscire verso `api.openrouteservice.org`. Vuota: le note si inviano lo stesso, ma i chilometri li
+  scrive la segreteria. Al servizio arrivano solo coordinate di comuni e nomi di località estere.
+
 Dopo ogni modifica a `.env`: `docker compose up -d`. Un valore che contiene `$` va scritto tra apici
 singoli, altrimenti arriva troncato.
 
