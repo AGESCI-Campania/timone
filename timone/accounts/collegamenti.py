@@ -12,6 +12,7 @@ from timone.core.storico import registra
 
 from . import inviti
 from .models import User
+from .permessi import chi_agisce
 from .ruoli import sincronizza_ruoli_da_incarichi
 
 
@@ -46,7 +47,7 @@ def collega(utente: User, capo: Capo, *, da: Any, sposta: bool = False) -> None:
     """Dalla segreteria. `sposta` toglie il capo all'account che lo aveva."""
     if utente.is_superuser:
         raise ValidationError("L'account di emergenza non si collega a un capo.")
-    if utente.pk == da.pk:
+    if utente.pk in chi_agisce(da):
         raise ValidationError("Il tuo collegamento lo deve cambiare un'altra persona.")
     if not Capo.objects.attivi().filter(pk=capo.pk).exists():
         raise ValidationError("Si può collegare solo un capo attivo.")
@@ -54,7 +55,7 @@ def collega(utente: User, capo: Capo, *, da: Any, sposta: bool = False) -> None:
     if altro is not None:
         if not sposta:
             raise ValidationError(f"{capo.nome_completo} ha già un account: serve lo spostamento.")
-        if altro.pk == da.pk:
+        if altro.pk in chi_agisce(da):
             raise ValidationError("Il tuo collegamento lo deve cambiare un'altra persona.")
         scollega(altro, da=da)
     _collega(utente, capo, da, "Collegamento della segreteria")
@@ -80,7 +81,7 @@ def scollega_sestante(utente: User, *, da: Any) -> None:
 
 @transaction.atomic
 def imposta_attivo(utente: User, attivo: bool, *, da: Any) -> None:
-    if utente.is_superuser or utente.pk == da.pk:
+    if utente.is_superuser or utente.pk in chi_agisce(da):
         raise ValidationError("Questo account non si può disattivare.")
     if utente.is_active == attivo:
         return
