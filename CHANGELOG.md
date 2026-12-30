@@ -24,6 +24,11 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 - Centri di costo ad albero, budget per anno scout con speso, impegnato e residuo, import da Excel.
 - Note spese: compilazione dal telefono, rimborsi chilometrici, giustificativi, verifica,
   autorizzazione singola o doppia, pagamento, PDF con i giustificativi, chiusura dell'anno.
+- Anticipi: richiesta, verifica, autorizzazione, versamento; si scalano da soli dalla nota spese
+  dell'evento e ciò che avanza si restituisce.
+- Promemoria ai capi per note e anticipi aperti; riepilogo alla segreteria e a chi autorizza.
+- Report delle note spese ed esportazione in Excel e CSV.
+- Copia delle note pagate e dei giustificativi su un Drive condiviso, spenta finché non si configura.
 - Compose di produzione e di sviluppo, script di installazione, aggiornamento e backup, CI.
 - Pubblici: chi riceve una comunicazione, scelto per zona, gruppo, branca, anno e incarico.
 - Rover e Scolte: import dal file «Ricerca Soci» di BuonaStrada, solo dai 16 anni e con il consenso.
@@ -37,3 +42,5 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 Tutte: è la prima versione del file. Per le mailing list: `GRUPPI_SERVICE_ACCOUNT_JSON` o
 `GRUPPI_SERVICE_ACCOUNT_FILE`, `GRUPPI_DOMINIO`, `GRUPPI_PROPRIETARIO` (guida: `docs/google-gruppi.md`).
 Per i chilometri delle note spese: `OPENROUTESERVICE_API_KEY`, facoltativa.
+Per le copie su Drive: `DRIVE_CONDIVISO_ID` e `DRIVE_SERVICE_ACCOUNT_JSON` o
+`DRIVE_SERVICE_ACCOUNT_FILE`, facoltative (guida: `docs/google-drive.md`).

@@ -271,6 +271,11 @@ GRUPPI_PROPRIETARIO = env.str("GRUPPI_PROPRIETARIO", default="")
 NOTE_SPESE_PIATTAFORMA = "timone.note_spese.piattaforma_timone.PiattaformaTimone"
 OPENROUTESERVICE_API_KEY = env.str("OPENROUTESERVICE_API_KEY", default="")
 
+# Copie delle note pagate su un Drive condiviso (D-25): account di servizio solo per questo
+DRIVE_SERVICE_ACCOUNT_JSON = env.str("DRIVE_SERVICE_ACCOUNT_JSON", default="")
+DRIVE_SERVICE_ACCOUNT_FILE = env.str("DRIVE_SERVICE_ACCOUNT_FILE", default="")
+DRIVE_CONDIVISO_ID = env.str("DRIVE_CONDIVISO_ID", default="").strip()
+
 # --- Scheduler (A-02) -------------------------------------------------------------------
 SCHEDULER_INTERVALLO = env.int("SCHEDULER_INTERVALLO", default=300)  # secondi
 SCHEDULER_BATTITO = Path(env.str("SCHEDULER_BATTITO", default="/tmp/timone-scheduler-battito"))
