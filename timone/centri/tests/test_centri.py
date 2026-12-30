@@ -208,3 +208,18 @@ def test_pagine_e_import_dal_sito(albero, crea_utente, crea_capo, entra):
     client.post(reverse("centri:importa"), {"righe": anteprima.context["firmate"]})
     assert Budget.objects.get(centro__codice="Z", anno=anno).importo == 900
     client.post(reverse("centri:importa"), {"righe": "manomesse"})
+
+
+# --- Sicurezza --------------------------------------------------------------------------------
+
+
+def test_lo_storico_del_centro_non_contiene_nomi(crea_utente, crea_capo, albero):
+    """Lo storico resta anche dopo l'anonimizzazione del capo (A-08)."""
+    segreteria, capo = crea_utente("SEGRETERIA"), crea_capo(nome="Zenobia", cognome="Inventata")
+    ruolo = services.assegna_incaricato(albero[0], capo, segreteria)
+    services.togli_incaricato(ruolo, segreteria)
+    voci = list(storico.di(albero[0]))
+    assert len(voci) == 2 and all(v.dettagli["capo"] == capo.pk for v in voci)
+    for voce in voci:
+        assert "Inventata" not in f"{voce.descrizione} {voce.dettagli}"
+        assert "@" not in f"{voce.descrizione} {voce.dettagli}"
