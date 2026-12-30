@@ -619,6 +619,8 @@ Decisa da Andrea il 30/12/2026; supera «mai R/S».
   dalla data di nascita. Data mancante o non valida: fuori dal gruppo e anomalia.
 - Il consenso 2A copre le comunicazioni associative ed è obbligatorio per il censimento: un 2A diverso da
   `SI` è un'anomalia e la persona resta fuori. I gruppi non si usano per comunicazioni commerciali (2C).
+- La privacy del censimento e del 2A è gestita da AGESCI nazionale, che ne dà garanzia (conferma di Andrea,
+  30/12/2026; chiude V-37).
 - Chi non è più censito esce. Per il resto valgono D-60 e D-61.
 
 ### D-72 — Liste temporanee E/G
@@ -831,7 +833,6 @@ Una fase alla volta. Alla fine di ognuna si aggiornano la tabella nel `CLAUDE.md
 | V-33 | Informativa e valutazione d'impatto (DPIA) scritte e approvate | F11 | niente produzione senza |
 | V-35 | Ogni invito genera una notifica agli amministratori di Sestante: con molti capi può essere tanta | F2 | nessun invio di massa |
 | V-36 | IBAN della Regione su cui versare l'avanzo, da stampare sulla dichiarazione. Quello nel modello 3.03 potrebbe essere vecchio | F3 | campo nelle impostazioni, vuoto finché la segreteria non lo conferma |
-| V-37 | Il 2A è obbligatorio per il censimento: la base giuridica è il consenso o l'adesione all'associazione? Da chiedere a chi segue la privacy per la Regione | F9 | nessun gruppo con minorenni prima della risposta |
 | V-38 | Come si verifica che gli E/G delle liste siano censiti, visto che in Timone non c'è la loro anagrafica | F9 | lo dichiara la segreteria al caricamento |
 
 ---
