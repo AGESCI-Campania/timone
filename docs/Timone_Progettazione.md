@@ -628,12 +628,15 @@ Decisa da Andrea il 30/12/2026.
 - Gli indirizzi li raccoglie la **segreteria**: non vengono dall'export di BuonaStrada.
 - Nella schermata dei gruppi si scarica un **modello** da compilare; lo stesso file, compilato, si carica
   in Timone con anteprima, anomalie e conferma.
+- Colonne del modello, scelte da Andrea il 30/12/2026: email, codice socio, nome, cognome, sesso, reparto,
+  gruppo e zona **obbligatorie**; squadriglia facoltativa. Servono a vedere in Timone chi c'è in ogni
+  lista. A Google va **solo l'email**.
 - Solo censiti (il consenso è il 2A) e di almeno **14 anni**: lo garantisce la **segreteria**, personale
-  dipendente dell'associazione. Timone non lo controlla e non chiede dati per farlo (conferma di Andrea,
+  dipendente dell'associazione. Timone non lo controlla e non chiede la data di nascita (conferma di Andrea,
   30/12/2026; chiude V-38).
 - Ogni lista è legata a un evento ed è **temporanea**: alla fine dell'evento si distruggono il gruppo su
-  Google, gli indirizzi e il file caricato. Resta solo un registro senza dati personali.
-- Dettagli da approvare: P-18, P-19, P-20.
+  Google, tutti i dati dei ragazzi e il file caricato. Resta solo un registro senza dati personali.
+- Dettagli da approvare: P-19, P-20.
 
 ---
 
@@ -720,7 +723,7 @@ registro che non contiene dati personali.
 | Note, anticipi, giustificativi, bilanci evento e copie su Drive | 10 anni dalla fine dell'anno scout del documento (riferimento: art. 2220 c.c.) |
 | Capi senza documenti contabili, IBAN nel profilo | 24 mesi dall'ultimo censimento |
 | R/S | 12 mesi dall'ultimo import che li contiene |
-| Liste E/G: gruppo, indirizzi e file caricato | fine dell'evento (D-72) |
+| Liste E/G: gruppo, dati dei ragazzi e file caricato | fine dell'evento (D-72) |
 | Statistiche newsletter per persona (capi) | 24 mesi; i totali restano |
 | File di import caricati | 30 giorni |
 | Log di accesso | 12 mesi |
@@ -803,7 +806,6 @@ Una fase alla volta. Alla fine di ognuna si aggiornano la tabella nel `CLAUDE.md
 | P-15 | Possibili doppioni (D-68) cercati su nome, cognome ed email uguali |
 | P-16 | I Responsabili regionali leggono i bilanci degli eventi |
 | P-17 | Totali R/S nascosti sotto i 5 iscritti, perché in un gruppo piccolo un totale può rivelare la persona |
-| P-18 | Modello E/G in formato `.xlsx` con la sola colonna email: nessun altro dato dei ragazzi o dei genitori |
 | P-19 | Lista E/G distrutta in automatico 7 giorni dopo la data di fine dell'evento, con avviso alla segreteria prima; la segreteria può anticipare, non rinviare senza cambiare la data dell'evento |
 | P-20 | Gruppi con R/S o E/G separati da quelli dei capi e solo con il profilo «avvisi» (D-59) |
 
