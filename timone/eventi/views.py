@@ -7,6 +7,7 @@ from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.text import slugify
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST, require_safe
 
 from timone.accounts.permessi import e_segreteria, richiede
@@ -214,6 +215,7 @@ def _codice_libero(nome: str) -> str:
     return codice
 
 
+@sensitive_post_parameters("iban")
 @richiede(e_segreteria)
 def impostazioni_modulo(request: HttpRequest) -> HttpResponse:
     riga = ImpostazioniEventi.correnti()
