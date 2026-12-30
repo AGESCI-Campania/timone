@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}Assegna un incarico{% endblock %}
+{% block content %}
+  <p><a href="{% url 'anagrafica:incarichi' %}">Torna agli incarichi</a></p>
+  <h1>{{ tipo }}</h1>
+  {% if capo %}
+    <p class="fs-lg">{{ capo.nome_completo }} ({{ capo.codice_socio }}) – <a href="?q={{ q|urlencode }}{% if sesso %}&amp;sesso={{ sesso }}{% endif %}">Cambia persona</a></p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {{ form.as_p }}
+      <button type="submit" class="btn-solid theme-primary">Assegna l'incarico</button>
+    </form>
+  {% else %}
+    <form method="get">
+      {% if sesso %}<input type="hidden" name="sesso" value="{{ sesso }}"><p>Posto {% if sesso == "F" %}femminile{% else %}maschile{% endif %}: la ricerca mostra solo chi può occuparlo.</p>{% endif %}
+      <div class="form-field mb-5">
+        <label for="q">Cerca un capo attivo per nome, cognome o codice socio</label>
+        <input class="form-control" type="search" id="q" name="q" value="{{ q }}" required>
+      </div>
+      <button type="submit" class="btn-solid theme-primary">Cerca</button>
+    </form>
+    {% if q %}
+      <ul class="list-group mt-5">
+        {% for c in trovati %}<li class="list-group-item"><a href="{% querystring capo=c.pk %}">{{ c.nome_completo }}</a> <small class="fg-2">{{ c.codice_socio }}</small></li>
+        {% empty %}<li class="list-group-item">Nessun capo attivo trovato.</li>{% endfor %}
+      </ul>
+      {% if trovati|length == 30 %}<p class="fg-2">Sono mostrati i primi 30: scrivi un nome più preciso.</p>{% endif %}
+    {% endif %}
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block page_title %}Tipi di incarico{% endblock %}
+{% block content %}
+  <p><a href="{% url 'anagrafica:incarichi' %}">Torna agli incarichi</a></p>
+  <h1>Tipi di incarico</h1>
+  <p><a href="{% url 'anagrafica:tipo_nuovo' %}" class="btn-solid theme-primary">Aggiungi un tipo</a></p>
+  <ul class="list-group">
+    {% for t in tipi %}
+      <li class="list-group-item"><a href="{% url 'anagrafica:tipo' t.pk %}">{{ t }}</a>{% if not t.attivo %} <span class="badge theme-secondary">Non in uso</span>{% endif %}
+        <small class="d-block fg-2">{{ t.get_posti_display }}</small></li>
+    {% endfor %}
+  </ul>
+{% endblock %}

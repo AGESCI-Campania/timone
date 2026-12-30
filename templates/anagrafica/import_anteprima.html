@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}Anteprima dell'import{% endblock %}
+{% block content %}
+  <h1>Anteprima dell'import</h1>
+  {% if errore %}
+    <div class="alert theme-danger" role="alert"><p class="mb-0">{{ errore }}</p></div>
+  {% else %}
+    <p class="fs-lg">Anno scout {{ piano.anno|anno_scout }}. Non è ancora cambiato niente.</p>
+    <ul>
+      <li><strong>{{ piano.voci|length }}</strong> capi nel file</li>
+      <li><strong>{{ piano.nuovi|length }}</strong> capi nuovi, <strong>{{ piano.aggiornati|length }}</strong> con dati cambiati, <strong>{{ piano.riattivati|length }}</strong> di nuovo attivi</li>
+      <li><strong>{{ piano.disattivati|length }}</strong> capi che diventano non attivi</li>
+      <li><strong>{{ piano.anomalie|length }}</strong> anomalie</li>
+      <li><strong>{{ piano.ragazzi }}</strong> righe di ragazzi, escluse: non vengono salvate</li>
+    </ul>
+    {% if importazione.file_da_eliminare_subito %}<p>Il file contiene, o potrebbe contenere, dati di ragazzi: verrà eliminato appena confermi o annulli.</p>{% endif %}
+    {% for avviso in piano.avvisi %}<div class="alert theme-warning"><p class="mb-0">{{ avviso }}</p></div>{% endfor %}
+    {% if piano.zone_superate %}
+      <div class="alert theme-warning"><p class="mb-0">Di {{ piano.zone_superate|join:", " }} ci sono già dati di un anno più recente: si aggiunge solo lo storico, i capi attivi restano come sono.</p></div>
+    {% endif %}
+
+    {% if piano.disattivati %}
+      <h2 class="fs-xl mt-7">Diventano non attivi</h2>
+      <p>Sono attivi in Timone, nelle zone del file ({{ piano.zone_coperte|join:", " }}), ma nel file non ci sono. Se il file non è completo, annulla.</p>
+      {% if piano.gruppi_assenti %}<div class="alert theme-warning"><p class="mb-0">Nel file manca del tutto: {{ piano.gruppi_assenti|join:", " }}.</p></div>{% endif %}
+      {% if con_incarico %}<div class="alert theme-warning"><p class="mb-0">Hanno un incarico regionale in corso, che non si chiude da solo: {% for p in con_incarico %}{{ p.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p></div>{% endif %}
+      <ul>{% for p in piano.disattivati %}<li><a href="{% url 'anagrafica:capo' p.capo %}">{{ p.nome }}</a> ({{ p.codice }}), {{ p.gruppo }}</li>{% endfor %}</ul>
+    {% endif %}
+
+    {% if piano.zone_nuove or piano.gruppi_nuovi or piano.gruppi_cambiati %}
+      <h2 class="fs-xl mt-7">Zone e gruppi</h2>
+      {% if piano.zone_nuove %}
+        <h3 class="fs-lg">Zone mai viste, da creare</h3>
+        <ul>{% for chiave, nome in piano.zone_nuove %}<li>{{ nome }}</li>{% endfor %}</ul>
+        <p>Se una di queste esiste già con un altro nome, non confermare: aprila in <a href="{% url 'organizzazione:zone' %}">Zone</a>, aggiungi il nome equivalente e torna qui.</p>
+      {% endif %}
+      {% if gruppi_nuovi %}
+        <h3 class="fs-lg">Gruppi mai visti, da creare</h3>
+        <ul>{% for g, zona in gruppi_nuovi %}<li>{{ g.nome }} ({{ g.ordinale }}), {{ zona }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if piano.gruppi_cambiati %}
+        <h3 class="fs-lg">Gruppi con nome o zona diversi</h3>
+        <ul>{% for g in piano.gruppi_cambiati %}<li>{{ g.ordinale }}: da {{ g.nome_prima }} ({{ g.zona_prima }}) a {{ g.nome_dopo }} ({{ g.zona_dopo }})</li>{% endfor %}</ul>
+      {% endif %}
+    {% endif %}
+
+    {% if piano.anomalie %}
+      <h2 class="fs-xl mt-7">Anomalie</h2>
+      <div class="contains-inline">
+        <table class="table sm:table-stacked">
+          <thead><tr><th scope="col">Riga del file</th><th scope="col">Capo</th><th scope="col">Problema</th></tr></thead>
+          <tbody>
+            {% for a in piano.anomalie %}
+              <tr><td>Riga {{ a.numero }}{% if a.esclusa %} <span class="badge theme-danger">Non importata</span>{% endif %}</td><td data-cell="Capo">{{ a.chi|default:"–" }}{% if a.codice %} ({{ a.codice }}){% endif %}</td><td data-cell="Problema">{{ a.testo }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+
+    {% if piano.nuovi %}
+      <details class="mt-5"><summary>Capi nuovi ({{ piano.nuovi|length }})</summary>
+        <ul>{% for v in piano.nuovi %}<li>{{ v.riga.nome_completo }} ({{ v.riga.codice }}), {{ v.riga.gruppo }}{% if not v.attiva %}, non attivo{% endif %}</li>{% endfor %}</ul>
+      </details>
+    {% endif %}
+    {% if piano.riattivati %}
+      <details class="mt-5"><summary>Capi di nuovo attivi ({{ piano.riattivati|length }})</summary>
+        <ul>{% for v in piano.riattivati %}<li>{{ v.riga.nome_completo }} ({{ v.riga.codice }}), {{ v.riga.gruppo }}</li>{% endfor %}</ul>
+      </details>
+    {% endif %}
+    {% if piano.aggiornati %}
+      <details class="mt-5"><summary>Capi con dati cambiati ({{ piano.aggiornati|length }})</summary>
+        <ul>{% for v in piano.aggiornati %}<li>{{ v.riga.nome_completo }} ({{ v.riga.codice }}): {{ v.campi_cambiati|join:", " }}</li>{% endfor %}</ul>
+      </details>
+    {% endif %}
+  {% endif %}
+
+  <div class="d-flex flex-wrap gap-3 mt-7">
+    {% if not errore %}
+      <form method="post" action="{% url 'anagrafica:import_conferma' importazione.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="impronta" value="{{ piano.impronta }}">
+        <button type="submit" class="btn-solid theme-primary">Conferma l'import</button>
+      </form>
+    {% endif %}
+    <form method="post" action="{% url 'anagrafica:import_annulla' importazione.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn-outline theme-secondary">Annulla l'import</button>
+    </form>
+  </div>
+{% endblock %}

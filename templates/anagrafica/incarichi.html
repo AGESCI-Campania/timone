@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block page_title %}Incarichi regionali{% endblock %}
+{% block content %}
+  <h1>Incarichi regionali</h1>
+  <p>In carica oggi, {{ oggi|date:"d/m/Y" }}. <a href="{% url 'anagrafica:tipi' %}">Modifica i tipi di incarico</a></p>
+  {% for q in quadri %}
+    <section class="mt-5">
+      <h2 class="fs-lg">{{ q.tipo }}</h2>
+      <ul class="list-group">
+        {% for posto in q.posti %}
+          {% for i in posto.incarichi %}
+            <li class="list-group-item">
+              {% if posto.etichetta %}<small class="d-block fg-2">{{ posto.etichetta }}</small>{% endif %}
+              <a href="{% url 'anagrafica:capo' i.capo_id %}">{{ i.capo.nome_completo }}</a>{% if not i.capo.attivo %} <span class="badge theme-warning">Capo non attivo</span>{% endif %}
+              <small class="d-block fg-2">dal {{ i.dal|date:"d/m/Y" }}{% if i.al %} al {{ i.al|date:"d/m/Y" }}{% endif %} – <a href="{% url 'anagrafica:incarico' i.pk %}" aria-label="Chiudi o prolunga l'incarico di {{ i.capo.nome_completo }}">Chiudi o prolunga</a></small>
+            </li>
+          {% endfor %}
+          {% if posto.vacante and q.tipo.attivo %}
+            <li class="list-group-item">
+              {% if posto.etichetta %}<small class="d-block fg-2">{{ posto.etichetta }}</small>{% endif %}
+              {% if q.tipo.posti == "LIBERO" %}Nessuno{% else %}<span class="badge theme-warning">Vacante</span>{% endif %}
+              <a href="{% url 'anagrafica:incarico_assegna' q.tipo.pk %}{% if posto.sesso %}?sesso={{ posto.sesso }}{% endif %}" aria-label="Assegna: {{ q.tipo }} {{ posto.etichetta|lower }}">Assegna</a>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+      {% if q.tipo.attivo and not q.vacanti and q.posti.0.incarichi %}<p><a href="{% url 'anagrafica:incarico_assegna' q.tipo.pk %}" aria-label="Aggiungi: {{ q.tipo }}">{% if q.tipo.posti == "LIBERO" %}Aggiungi{% else %}Assegna per un altro periodo{% endif %}</a></p>{% endif %}
+    </section>
+  {% empty %}<p>Non ci sono tipi di incarico: aggiungili dalla pagina dei tipi.</p>{% endfor %}
+  {% if futuri %}
+    <h2 class="fs-xl mt-7">Non ancora iniziati</h2>
+    <ul>{% for i in futuri %}<li><a href="{% url 'anagrafica:incarico' i.pk %}">{{ i.tipo }}: {{ i.capo.nome_completo }}</a>, dal {{ i.dal|date:"d/m/Y" }}{% if i.al %} al {{ i.al|date:"d/m/Y" }}{% endif %}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if conclusi.object_list %}
+    <h2 class="fs-xl mt-7">Conclusi</h2>
+    <ul>{% for i in conclusi %}<li><a href="{% url 'anagrafica:incarico' i.pk %}">{{ i.tipo }}: {{ i.capo.nome_completo }}</a>, dal {{ i.dal|date:"d/m/Y" }} al {{ i.al|date:"d/m/Y" }}</li>{% endfor %}</ul>
+    {% include "anagrafica/_pagine.html" with pagina=conclusi %}
+  {% endif %}
+{% endblock %}

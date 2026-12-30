@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}Capi{% endblock %}
+{% block content %}
+  <h1>Capi</h1>
+  <form method="get" class="row g-5 mb-5" hx-get="{% url 'anagrafica:capi' %}" hx-trigger="input delay:400ms, submit" hx-target="#risultati" hx-select="#risultati" hx-swap="outerHTML" hx-push-url="true">
+    <div class="col-12 md:col-6"><div class="form-field">
+      <label for="q">Nome, cognome o codice socio</label>
+      <input class="form-control" type="search" id="q" name="q" value="{{ q }}">
+    </div></div>
+    <div class="col-6 md:col-3"><div class="form-field">
+      <label for="zona">Zona</label>
+      <select class="form-control" id="zona" name="zona">
+        <option value="">Tutte</option>
+        {% for z in zone %}{% with id=z.pk|stringformat:"d" %}<option value="{{ id }}"{% if id == zona_scelta %} selected{% endif %}>{{ z }}</option>{% endwith %}{% endfor %}
+        <option value="regionale"{% if zona_scelta == "regionale" %} selected{% endif %}>Comitato regionale</option>
+      </select>
+    </div></div>
+    <div class="col-6 md:col-3"><div class="form-field">
+      <label for="stato">Stato</label>
+      <select class="form-control" id="stato" name="stato">
+        {% for valore, nome in stati %}<option value="{{ valore }}"{% if valore == stato_scelto %} selected{% endif %}>{{ nome }}</option>{% endfor %}
+      </select>
+    </div></div>
+    <div class="col-12"><button type="submit" class="btn-solid theme-primary">Cerca</button></div>
+  </form>
+  <div id="risultati" class="contains-inline">
+    <p class="fg-2" role="status">{{ pagina.paginator.count }} cap{{ pagina.paginator.count|pluralize:"o,i" }}</p>
+    {% if righe %}
+      <table class="table sm:table-stacked">
+        <thead><tr><th scope="col">Capo</th><th scope="col">Codice socio</th><th scope="col">Gruppo</th><th scope="col">Zona</th><th scope="col">Censimento</th></tr></thead>
+        <tbody>
+          {% for capo, censimento in righe %}
+            <tr>
+              <td><a href="{% url 'anagrafica:capo' capo.pk %}">{{ capo }}</a>{% if not capo.attivo %} <span class="badge theme-secondary">Non attivo</span>{% endif %}</td>
+              <td data-cell="Codice socio">{{ capo.codice_socio }}</td>
+              <td data-cell="Gruppo">{{ censimento.gruppo|default:"–" }}</td>
+              <td data-cell="Zona">{{ censimento.gruppo.zona|default:"–" }}</td>
+              <td data-cell="Censimento">{% if censimento %}{{ censimento.anno_scout|anno_scout }}, {{ censimento.get_stato_display|lower }}{% else %}–{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% include "anagrafica/_pagine.html" %}
+    {% else %}
+      <p>Nessun capo trovato.</p>
+    {% endif %}
+  </div>
+{% endblock %}

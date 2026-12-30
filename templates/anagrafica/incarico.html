@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block page_title %}Incarico{% endblock %}
+{% block content %}
+  <p><a href="{% url 'anagrafica:incarichi' %}">Torna agli incarichi</a></p>
+  <h1>{{ incarico.tipo }}</h1>
+  <p class="fs-lg"><a href="{% url 'anagrafica:capo' incarico.capo_id %}">{{ incarico.capo.nome_completo }}</a>, dal {{ incarico.dal|date:"d/m/Y" }}</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {{ form.as_p }}
+    <p class="fg-2">Per chiudere l'incarico scrivi l'ultimo giorno in cui è valido.</p>
+    <div class="d-flex flex-wrap gap-3">
+      <button type="submit" class="btn-solid theme-primary">Salva la data di fine</button>
+      {% if futuro %}<button type="submit" name="elimina" value="1" class="btn-outline theme-danger">Elimina: non è ancora iniziato</button>{% endif %}
+    </div>
+  </form>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}Import{% endblock %}
+{% block content %}
+  <p><a href="{% url 'anagrafica:import_elenco' %}">Torna agli import</a></p>
+  <h1>Import dell'anno scout {{ importazione.anno_scout|anno_scout }}</h1>
+  <p>{{ importazione.get_stato_display }} il {{ importazione.concluso_il|date:"d/m/Y" }} alle {{ importazione.concluso_il|date:"H:i" }}. Caricato da {{ importazione.caricato_da|default:"un utente non più presente" }}.</p>
+  {% if numeri %}
+    <dl>{% for etichetta, numero in numeri %}<dt>{{ etichetta }}</dt><dd>{{ numero }}</dd>{% endfor %}
+      <dt>Righe di ragazzi, escluse</dt><dd>{{ importazione.righe_ragazzi }}</dd></dl>
+    {% if importazione.riepilogo.doppioni %}<p><a href="{% url 'anagrafica:doppioni' %}">Controlla i possibili doppioni</a></p>{% endif %}
+  {% endif %}
+  <p class="fg-2">{% if importazione.file %}Il file caricato si elimina da solo dopo 30 giorni.{% else %}Il file caricato è stato eliminato.{% endif %}</p>
+{% endblock %}

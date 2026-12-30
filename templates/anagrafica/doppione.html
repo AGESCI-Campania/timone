@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}Confronto fra due codici{% endblock %}
+{% block content %}
+  <p><a href="{% url 'anagrafica:doppioni' %}">Torna ai possibili doppioni</a></p>
+  <h1>Codici {{ doppione.codice_a }} e {{ doppione.codice_b }}</h1>
+  {% if collegati %}
+    <p>Sono collegati alla stessa persona: <a href="{% url 'anagrafica:capo' doppione.codice_a.capo_id %}">{{ doppione.codice_a.capo }}</a>.</p>
+    <p>Se è stato un errore puoi annullare: codici, account e incarichi tornano com'erano. Quello che è stato aggiunto dopo resta a questa persona.</p>
+    <form method="post" action="{% url 'anagrafica:doppione_decidi' doppione.pk %}">
+      {% csrf_token %}
+      <button type="submit" name="decisione" value="annulla" class="btn-outline theme-danger">Annulla il collegamento</button>
+    </form>
+  {% else %}
+    <div class="row g-7">
+      {% for s in schede %}
+        <div class="col-12 md:col-6">
+          <h2 class="fs-xl"><a href="{% url 'anagrafica:capo' s.capo.pk %}">{{ s.capo }}</a></h2>
+          <dl>
+            <dt>Codice socio</dt><dd>{{ s.capo.codice_socio }}</dd>
+            <dt>Ultimo censimento</dt><dd>{% if s.censimento %}{{ s.censimento.anno_scout|anno_scout }}, {{ s.censimento.gruppo }}{% else %}–{% endif %}</dd>
+            <dt>Data di nascita</dt><dd>{{ s.capo.data_nascita|date:"d/m/Y"|default:"–" }}</dd>
+            <dt>Codice fiscale</dt><dd>{{ s.capo.codice_fiscale|default:"–" }}</dd>
+            <dt>Email</dt><dd>{{ s.capo.email|default:"–" }}</dd>
+            <dt>Account su Timone</dt><dd>{{ s.account.email|default:"Nessuno" }}</dd>
+            <dt>Incarichi in corso</dt><dd>{% for i in s.incarichi %}{{ i.tipo }}{% if not forloop.last %}, {% endif %}{% empty %}Nessuno{% endfor %}</dd>
+          </dl>
+        </div>
+      {% endfor %}
+    </div>
+    {% if aperto %}
+      <h2 class="fs-xl mt-7">Che cosa sono?</h2>
+      <form method="post" action="{% url 'anagrafica:doppione_decidi' doppione.pk %}">
+        {% csrf_token %}
+        {% if stesso_anno %}
+          <fieldset>
+            <legend class="fs-md">I due codici sono censiti nello stesso anno. Se è la stessa persona, quale vale?</legend>
+            {% for s in schede %}
+              <div class="form-field">
+                <input class="radio" type="radio" name="vale" id="vale_{{ s.capo.pk }}" value="{{ s.capo.codice_valido.pk }}">
+                <label for="vale_{{ s.capo.pk }}">{{ s.capo.codice_socio }}</label>
+              </div>
+            {% endfor %}
+          </fieldset>
+        {% else %}
+          <p>Se è la stessa persona varrà il codice con il censimento più recente. L'altro resta collegato; account, incarichi e documenti seguono la persona.</p>
+        {% endif %}
+        <div class="d-flex flex-wrap gap-3 mt-5">
+          <button type="submit" name="decisione" value="collega" class="btn-solid theme-primary">È la stessa persona</button>
+          <button type="submit" name="decisione" value="diverse" class="btn-outline theme-secondary">Sono persone diverse</button>
+        </div>
+      </form>
+    {% else %}
+      <p>{{ doppione.get_esito_display }}{% if doppione.deciso_il %}, deciso il {{ doppione.deciso_il|date:"d/m/Y" }}{% endif %}.</p>
+    {% endif %}
+  {% endif %}
+{% endblock %}
