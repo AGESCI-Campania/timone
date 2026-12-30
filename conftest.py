@@ -72,7 +72,8 @@ def entra(client):
     """entra(utente) -> client già autenticato, senza passare da Sestante."""
 
     def fai(utente: User):
-        client.force_login(utente, backend="django.contrib.auth.backends.ModelBackend")
+        # Uno di AUTHENTICATION_BACKENDS: con un altro Django ignora la sessione
+        client.force_login(utente, backend="timone.accounts.backends.EmergenzaBackend")
         return client
 
     return fai
