@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block page_title %}Impostazioni degli eventi{% endblock %}
+{% block content %}
+  <h1>Impostazioni degli eventi</h1>
+  {% if iban_presente %}<div class="alert theme-success">L'IBAN della Regione è inserito.</div>
+  {% else %}<div class="alert theme-warning">Manca l'IBAN della Regione: per gli eventi in avanzo la dichiarazione sul saldo non si genera.</div>{% endif %}
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn-solid theme-primary">Salva</button></form>
+  <h2 class="fs-xl mt-7">Storico</h2>
+  <ul>{% for v in storico %}<li>{{ v.quando|date:"d/m/Y H:i" }} – {% if v.azione == "eventi.iban_regione_cambiato" %}IBAN della Regione cambiato{% elif v.azione == "eventi.iban_regione_tolto" %}IBAN della Regione tolto{% else %}Impostazioni cambiate{% endif %}{% if v.utente.capo %}. Da {{ v.utente.capo.nome_completo }}{% endif %}</li>{% empty %}<li>Ancora nulla.</li>{% endfor %}</ul>
+{% endblock %}

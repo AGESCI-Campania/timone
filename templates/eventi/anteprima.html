@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block page_title %}Controlla gli eventi{% endblock %}
+{% block content %}
+  <h1>Controlla prima di confermare</h1>
+  <p>Eventi nuovi: <strong>{{ nuovi }}</strong>. Da aggiornare: <strong>{{ aggiornati }}</strong>.</p>
+  {% if con_anomalie %}<div class="alert theme-danger">Righe con anomalie: {{ con_anomalie }}. Correggi il file e caricalo di nuovo: finché ci sono anomalie non si importa nulla.</div>{% endif %}
+  <div class="table-responsive"><table class="table">
+    <thead><tr><th scope="col">Riga</th><th scope="col">Evento</th><th scope="col">Capicampo</th><th scope="col">Scadenze</th><th scope="col">Da sapere</th></tr></thead>
+    <tbody>{% for v in voci %}
+      <tr>
+        <td>{{ v.riga.numero }}</td>
+        <td><strong>{{ v.riga.titolo }}</strong><br>{% if v.riga.codice %}BuonaCaccia {{ v.riga.codice }}{% else %}Senza codice BuonaCaccia{% endif %}<br>
+          {% if v.evento %}<span class="badge theme-info">Aggiorna «{{ v.evento.titolo }}»</span>{% else %}<span class="badge theme-success">Nuovo</span>{% endif %}</td>
+        <td>{% for p in v.persone %}<div class="mb-3">{{ p.codice_socio }} – {% if p.capo %}{{ p.capo.nome_completo }}{% else %}non trovato{% endif %}<br><small>{{ p.email }}<br>{% if p.ha_account %}Ha già un account: riceve un avviso{% elif p.capo %}Riceverà l'invito{% endif %}</small></div>{% endfor %}</td>
+        <td>Preventivo {{ v.riga.scadenza_preventivo|date:"d/m/Y" }}<br>Consuntivo {{ v.riga.scadenza_consuntivo|date:"d/m/Y" }}</td>
+        <td>{% for a in v.anomalie %}<div class="fg-danger"><strong>Anomalia:</strong> {{ a }}</div>{% endfor %}{% for a in v.avvisi %}<div>{{ a }}</div>{% endfor %}</td>
+      </tr>{% endfor %}</tbody>
+  </table></div>
+  <form method="post" class="d-flex flex-wrap gap-3">{% csrf_token %}
+    <input type="hidden" name="impronta" value="{{ impronta }}">
+    {% if not con_anomalie %}<button class="btn-solid theme-primary" name="conferma" value="1">Conferma e importa</button>{% endif %}
+    <button class="btn-outline theme-secondary" name="annulla" value="1">Annulla il caricamento</button>
+  </form>
+{% endblock %}

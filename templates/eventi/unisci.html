@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block page_title %}Unisci l'evento{% endblock %}
+{% block content %}
+  <h1>Unisci «{{ evento.titolo }}»</h1>
+  <p>Le note spese passano all'evento che scegli, e «{{ evento.titolo }}» sparisce dagli elenchi. L'unione non si annulla.</p>
+  <form method="get" class="d-flex flex-wrap align-items-end gap-3 mb-5">
+    <div><label for="cerca">Cerca l'evento giusto</label><input class="form-control" type="search" id="cerca" name="cerca" value="{{ cerca }}"></div>
+    <button class="btn-outline theme-primary">Cerca</button></form>
+  <ul class="list-group">{% for e in altri %}
+    <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <span><strong>{{ e.titolo }}</strong>{% if e.dal %} · {{ e.dal|date:"d/m/Y" }}{% endif %}{% if e.localita %} · {{ e.localita }}{% endif %}{% if e.codice_buonacaccia %} · BuonaCaccia {{ e.codice_buonacaccia }}{% endif %}</span>
+      <form method="post">{% csrf_token %}<input type="hidden" name="destinazione" value="{{ e.pk }}"><button class="btn-solid btn-sm theme-primary">Unisci a questo</button></form></li>
+  {% empty %}<li class="list-group-item">Nessun evento trovato: prova con altre parole.</li>{% endfor %}</ul>
+{% endblock %}
