@@ -164,6 +164,9 @@ docker compose exec web uv run python manage.py sendtestemail <indirizzo>
   [`google-gruppi.md`](google-gruppi.md). In `.env` vanno `GRUPPI_SERVICE_ACCOUNT_JSON` (oppure
   `GRUPPI_SERVICE_ACCOUNT_FILE`), `GRUPPI_DOMINIO` e `GRUPPI_PROPRIETARIO`. Finché manca la chiave o
   la casella proprietaria nessuna lista si accende.
+- **Newsletter su OneSignal**: le app e le chiavi si inseriscono in Timone, seguendo
+  [`newsletter.md`](newsletter.md). In `.env` va solo `ONESIGNAL_EVENTI_SEGRETO`, per ricevere subito le
+  disiscrizioni; vuoto = si leggono ogni notte.
 
 Dopo ogni modifica a `.env`: `docker compose up -d`. Un valore che contiene `$` va scritto tra apici
 singoli, altrimenti arriva troncato.
