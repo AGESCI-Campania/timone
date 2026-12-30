@@ -148,7 +148,9 @@ Come da contratto SSO, con Tana come riferimento:
 - collegamento per email senza distinzione tra maiuscole e minuscole; login rifiutato con un
   messaggio chiaro se l'email manca o è duplicata;
 - secondo fattore non richiesto a chi è entrato con Sestante **in quella sessione**, guardando il
-  metodo della sessione e non l'esistenza di un account collegato.
+  metodo della sessione e non l'esistenza di un account collegato. Vale per tutti, segreteria compresa: un
+  obbligo in più si imposta su Sestante (nota da consegnare, A-07);
+- foto del profilo da Sestante (scope `avatar`).
 
 ### D-07 — Ruoli
 | Ruolo | Tipo | Come si ottiene |
@@ -178,9 +180,13 @@ Relatori, formatori di altre regioni e persone non socie sono registrati dalla s
 account. La nota la compila la segreteria per loro.
 
 ### D-10 — Import dell'anagrafica
-- Due lettori intercambiabili: XLS a 14 colonne (anno scout, codice socio, nome, cognome, stato
-  adesione, email, quattro consensi, regione, zona, gruppo, branca o equivalente: **verificare le
-  intestazioni su un file reale fornito da Andrea**, mai committato) e CSV «Ricerca Soci».
+- Un solo formato: CSV «Ricerca Soci» di BuonaStrada (85 colonne, struttura letta su un file reale il
+  30/12/2026). Niente lettore XLS.
+- Si caricano solo gli adulti in comunità capi (`BRANCA` = `Adulti`). Le righe dei ragazzi sono **escluse e
+  contate** nell'anteprima e non vengono mai salvate; in quel caso il file si elimina subito dopo la conferma
+  o l'annullamento.
+- `PRECENSITO`, `RINNOVO ADESIONE` e `NUOVA ADESIONE` valgono tutti come capo attivo; lo stato si vede nella
+  scheda.
 - Trappole del CSV: riga `sep=,`, BOM, valori `="…"`, virgola finale (DOMINIO § 5).
 - Chiave `codice_socio`. Anteprima, anomalie, conferma; atomico e ripetibile senza effetti; nessuna
   riga scartata in silenzio. Lettura del file in funzioni pure.
@@ -194,20 +200,26 @@ distanze restano decimali con una cifra; l'importo chilometrico si arrotonda al 
 eccesso.
 
 ### D-12 — Incarichi regionali
-Assegnati a mano dalla segreteria per anno scout, perché BuonaStrada non li contiene: Responsabili
-regionali, IRO, membri del Comitato, incaricati di branca e settore, capi pattuglia. Date di inizio e
-fine. Per gli incarichi in diarchia **posto maschile e posto femminile**, uno dei quali può essere
-vacante (deroga, § 2). Gli incarichi attivi di IRO e Responsabile regionale danno il ruolo in
-automatico.
+Assegnati a mano dalla segreteria per anno scout, perché BuonaStrada non li contiene. Date di inizio e fine.
+
+- **Posto maschile e posto femminile**, uno dei quali può essere vacante (deroga, § 2): Responsabili
+  regionali, IRO, Incaricati al Metodo, alla Formazione Capi e alle Branche L/C, E/G e R/S.
+- **Settori**, a discrezione del Comitato regionale: una persona sola oppure una diarchia, scelta settore per
+  settore. Con una persona sola l'altro posto non risulta vacante. Oggi: Comunicazione; Giustizia, Pace e
+  Nonviolenza. Altri si aggiungono dal sito.
+- Senza vincolo: membri del Comitato e capi pattuglia.
+
+Gli incarichi attivi di IRO e Responsabile regionale danno il ruolo in automatico.
 
 ### D-13 — Gruppi e alias
-Finché l'export non porta i codici (V-01), gruppi e zone si riconoscono dal nome con una tabella di
-alias gestita dalla segreteria. `COM REG CAMPANIA` è il Comitato regionale; `COM ZONA …` sono comitati
+I gruppi si riconoscono dal numero **ordinale** dell'export, anche se cambiano nome; le zone dal nome, con
+una tabella di alias gestita dalla segreteria. Gruppi e zone mai visti compaiono nell'anteprima e si creano
+solo con la conferma. `COM REG CAMPANIA` è il Comitato regionale; `COM ZONA …` sono comitati
 di zona, non comunità capi (caso reale: `COM ZONA BENEVENTO` nella zona Samnium).
 
 ### D-14 — Consensi
 Importati e mostrati: 2A iscrizione e attività, 2B foto e video, 2C comunicazioni commerciali,
-riviste. Andrea ha dichiarato che il consenso alle newsletter c'è; quale consenso le copre è V-26.
+riviste. La newsletter è coperta dal **2A**: solo contenuti associativi, mai commerciali o di sponsor.
 
 ### D-15 — Interfaccia
 Una sola applicazione Django, responsive, che sul telefono è l'app del capo. Installabile come PWA
@@ -241,6 +253,8 @@ fino alla scadenza, nessun nuovo tentativo automatico, revoca se la richiesta vi
 `SESTANTE_INVITI_TOKEN` mai nei log. L'account creato vale **solo per Timone**. Senza token la
 piattaforma funziona e avvisa la segreteria che l'invito non può partire.
 
+Nessun invito di massa: entra solo chi ne ha necessità (circa cento persone il primo anno, poche decine poi).
+
 Limiti sui tentativi con django-axes o equivalente, usando l'IP del client letto come da A-03.
 
 ### D-66 — Collegamento tra account Sestante e capo
@@ -256,7 +270,11 @@ Nel profilo c'è un'email per gli avvisi, precompilata con quella dell'account e
 nuova email vale solo dopo la conferma da un link. Non cambia l'email di accesso.
 
 ### D-68 — Soci con due codici
-Timone **segnala** alla segreteria i possibili doppioni. Non li unisce: si correggono su BuonaStrada.
+Capita a chi è stato ricensito con un codice nuovo, se il nazionale non riesce a riconciliare i due.
+- Timone cerca i possibili doppioni: stesso **codice fiscale** (indizio forte), oppure stesso nome, cognome e
+  data di nascita. **Decide sempre la segreteria**: collega i due codici o dice che sono persone diverse.
+- Vale il codice con l'**anno di censimento più alto**; a parità di anno sceglie la segreteria. L'altro resta
+  collegato, anche per le statistiche. Account, note e incarichi seguono la persona, non il codice.
 
 ### D-69 — Icona dell'app
 Approvata il 30/12/2026: ruota di timone bianca su viola `#462D7B`, con l'emblema ufficiale di AGESCI
@@ -275,6 +293,13 @@ Approvata il 30/12/2026 (era la proposta P-01, che prevedeva il viola dei capi):
 `#462D7B`, con la variante del tema `AGESCI_THEME_BRANCA = "generico2"`. Lo usano anche le pagine d'errore e
 di manutenzione e il `theme_color` del manifest.
 
+### D-75 — Testi, informativa e aggiornamento dal web
+Approvata il 30/12/2026 (P-02, P-13).
+- Testi delle email modificabili dalla segreteria, con anteprima e ritorno al testo originale.
+- Informativa modificabile dal sito, con le versioni. La prima bozza la scrive chi sviluppa; la approva la
+  Regione prima della produzione (V-33).
+- L'amministratore può avviare l'aggiornamento da una pagina, come in Plancia e Tana.
+
 ### D-26 — Titolari del trattamento
 - Note spese, anticipi, IBAN, spostamenti, targhe, giustificativi, bilanci: **AGESCI Regione
   Campania**, C.F. 80094100635.
@@ -291,7 +316,9 @@ versione 3.03, e produrre i PDF da caricare su BuonaCaccia. In Timone **non c'è
 preventivo è informativo.
 
 ### D-40 — Varianti e voci
-La variante si deduce dal tipo di evento, in una tabella configurabile (V-20).
+La variante si deduce dal tipo di evento, in una tabella modificabile dalla segreteria. Tipi iniziali: quelli
+del modello 3.03. **Formazione Capi**: CFA, CFM L/C, E/G e R/S, Campo Capi Gruppo, Stage Capi Gruppo (1 e 2
+giorni). **Area Metodo**: tutti gli altri, compreso il Campo PC per capi.
 
 | Variante | Entrate |
 |---|---|
@@ -348,7 +375,9 @@ un'anomalia da correggere prima della conferma. L'email del file precompila quel
 - Solo il compilatore attuale cede il ruolo a un altro soggetto ammesso. La segreteria può sempre
   riassegnarlo. Ogni passaggio resta nello storico.
 - Un capocampo può delegare un altro capo. Il delegato **non delega** a sua volta. La delega è
-  revocabile e scade **90 giorni dopo la fine dell'evento**, o quando il capocampo che l'ha data viene
+  revocabile. Se il delegato non ha un account, l'invito parte da solo verso l'email di BuonaStrada e la delega
+  vale dal primo accesso; la segreteria lo vede e non approva. Un'email già usata da un altro account passa
+  alla segreteria. La delega scade **90 giorni dopo la fine dell'evento**, o quando il capocampo che l'ha data viene
   tolto. Se cade la delega del compilatore, la fase resta senza compilatore.
 
 ### D-43 — Prima nota e calcolo
@@ -370,7 +399,9 @@ test automatico su un evento grande. Nessun Excel in uscita.
 
 1. Bilancio preventivo. 2. Bilancio consuntivo.
 3. Dichiarazione sul saldo: con disavanzo i capicampo chiedono l'integrazione, con avanzo si impegnano
-   a versarlo, con IBAN e causale «Avanzo [evento] – data – luogo – capi evento».
+   a versarlo. IBAN e intestatario per l'integrazione si scrivono sempre a mano e sono cifrati. L'IBAN della
+   Regione è nelle impostazioni, lo inserisce la segreteria con storico: finché è vuoto la dichiarazione con
+   avanzo non si genera e c'è un avviso. Causale «Avanzo [evento] – data – luogo – capi evento».
 4. Statistiche per la segreteria: partecipanti, staff, entrate e costi per voce, e i campi che compila
    la segreteria (anticipo dei ristorni BuonaCaccia, quote per annullamenti sotto i 3 giorni, diritti
    di segreteria, spese a carico regionale o nazionale).
@@ -388,8 +419,8 @@ PREVENTIVO_DA_COMPILARE → PREVENTIVO_INVIATO → CONSUNTIVO_DA_COMPILARE → C
   dopo la scadenza, al compilatore o ai capicampo se manca. In elenco l'evento risulta in ritardo.
 - **Riapre una fase solo la segreteria**, con motivazione. Il preventivo solo se il consuntivo non ha
   righe.
-- Visibilità: capicampo, delegati e segreteria; IRO in sola lettura su tutti; incaricati in sola
-  lettura sugli eventi del proprio centro di costo.
+- Visibilità: capicampo, delegati e segreteria; IRO e Responsabili regionali in sola lettura su tutti. Sull'
+  evento la segreteria può indicare un centro di costo, facoltativo: i suoi incaricati leggono il bilancio.
 
 ---
 
@@ -413,14 +444,17 @@ BOZZA → INVIATA → IN_VERIFICA → APPROVATA → AUTORIZZATA → LIQUIDATA
 IN_VERIFICA ⇄ DA_INTEGRARE    (serve un nuovo allegato)
 IN_VERIFICA ⇄ DA_CONFERMARE   (basta l'assenso del capo a una correzione)
 IN_VERIFICA → RESPINTA        (motivazione obbligatoria)
+APPROVATA → IN_VERIFICA         (chi autorizza la rimanda, motivazione obbligatoria)
 BOZZA, INVIATA → ANNULLATA    BOZZA → DECADUTA (chiusura dell'anno scout)
 ```
+L'anno lo **chiude la segreteria** con un pulsante, dopo aver visto quante bozze decadono: niente di automatico.
 Transizioni solo dal servizio dedicato, con blocco della riga e storico. La correzione di un importo
 conserva quello originale. Una nota liquidata non si annulla e non si elimina.
 
 ### D-19 — Autorizzazione
 - Dopo l'approvazione della segreteria autorizzano gli **IRO**, con regola **singola** (basta uno) o
-  **doppia** (entrambi), impostata da IRO o amministratore.
+  **doppia** (entrambi), impostata da IRO o amministratore. All'avvio è singola.
+- Chi autorizza può anche **rimandare in verifica** con motivazione; non può respingere.
 - Regola doppia con **un solo IRO in carica: basta lui**.
 - **Entrambi i posti IRO vacanti**: autorizzano i Responsabili regionali con la stessa regola.
 - Chi autorizza può farlo anche sulle proprie note: viene segnalato, non bloccato.
@@ -452,7 +486,7 @@ fascia oltre 200 km.
 - Foto o PDF; un file può coprire più righe. Invio bloccato se ne manca uno obbligatorio.
 - Limiti ripresi da Hirpinia: 10 MB per file, 10 file per riga; HEIC convertito in JPEG, immagini
   ridotte a 2000 px; i **PDF non si modificano mai**.
-- Tracciamento degli originali cartacei attivo e disattivabile (V-02).
+- Tracciamento degli originali cartacei attivo e disattivabile: se mancano c'è un avviso, senza blocco.
 - Promemoria sull'intestazione delle fatture: AGESCI Regione Campania, C.F. 80094100635, Via Strettola
   S. Anna alle Paludi 140, 80142 Napoli.
 - L'invio autenticato, con la dichiarazione «Le spese sostenute sono nell'esclusivo interesse
@@ -477,16 +511,18 @@ Un anticipo **erogato conta come impegnato** sul budget.
 - Albero di centri con incaricati collegati e budget per anno scout, senza somme tra padre e figli.
 - *Speso* = note liquidate. *Impegnato* = note approvate o autorizzate non pagate, più anticipi erogati
   non chiusi. *Residuo* = budget − speso; accanto un residuo indicativo che toglie anche l'impegnato.
+- All'inizio non c'è nessun centro. Timone parte da zero: per ogni centro e anno la segreteria può indicare la
+  somma già spesa prima di Timone.
 - Lo sforamento si segnala e non blocca. Import xlsx con modello, anteprima e conferma.
 - Il capo propone il centro; la segreteria può cambiarlo in verifica, con storico.
 
 ### D-25 — Documenti, copie e avvisi
 - PDF della nota con i giustificativi in coda; export csv e xlsx per la segreteria.
-- Copia di PDF e giustificativi su un **Drive condiviso** della Regione dopo la liquidazione. Le copie
-  seguono gli stessi tempi di conservazione (A-08).
+- Copia di PDF e giustificativi su un **Drive condiviso** della Regione dopo la liquidazione, in
+  cartelle «anno scout / centro di costo / numero della nota», senza nomi di persona. Le copie seguono gli stessi tempi di conservazione (A-08).
 - Promemoria settimanali per note in bozza o da integrare e anticipi aperti; giornalieri negli ultimi
-  15 giorni prima del 30 settembre. Report periodico a segreteria e IRO, con giorni e ora
-  configurabili.
+  15 giorni prima del 30 settembre. Riepilogo a segreteria e IRO con giorni e ora
+  configurabili, all'avvio **lunedì e giovedì alle 8**, solo se c'è qualcosa in attesa.
 
 ---
 
@@ -552,6 +588,13 @@ nell'app sbagliata da spostare con conferma della segreteria.
 Crea e pubblica i pubblici, vede iscritti in numero e statistiche aggregate. Non vede dati per
 persona e non carica elenchi.
 
+### D-76 — Regole aggiuntive
+Approvate il 30/12/2026 (P-06, P-07, P-08, P-17).
+- Disiscrizioni ricevute da OneSignal con un Event Stream protetto, più un controllo notturno.
+- Statistiche per persona, solo dei capi, scaricate 7 giorni dopo l'invio.
+- Tra gli esclusi, dopo la scadenza dell'anagrafica, resta solo un'impronta dell'email.
+- Totali R/S nascosti sotto i 5 iscritti.
+
 ---
 
 ## 7. Decisioni: gruppi Google
@@ -613,6 +656,13 @@ membri visibile solo ai gestori, **uscita spontanea permessa**.
 - Limiti letti il 23/11/2026, **da riverificare**: 2.400 richieste al minuto per progetto, 30 rimozioni
   al secondo per dominio, 50.000 destinatari esterni al giorno per gruppo e 100.000 per tutti i gruppi.
 
+### D-73 — Indirizzi, visibilità e separazione
+Approvata il 30/12/2026 (P-09, P-10, P-12, P-20).
+- Liste con R/S o E/G separate da quelle dei capi e solo con il profilo «avvisi» (D-59).
+- Gruppi non visibili nella rubrica del dominio. Indirizzi in minuscolo, con trattini e prefisso per tipo
+  (es. `zona-hirpinia@`).
+- La redazione vede nomi delle liste e numero di membri, mai i membri, in sola lettura.
+
 ### D-71 — R/S nei gruppi Google
 Decisa da Andrea il 30/12/2026; supera «mai R/S».
 - Membri: gli R/S caricati dalla segreteria (D-49), censiti nell'anno e con **almeno 16 anni**, calcolati
@@ -636,9 +686,9 @@ Decisa da Andrea il 30/12/2026.
   30/12/2026; chiude V-38).
 - Ogni lista è legata a un evento ed è **temporanea**. Alla creazione si indica la **data di chiusura**
   (obbligatoria). Alla scadenza Timone avvisa la segreteria che la lista è scaduta e sarà distrutta.
-  **Un mese dopo la scadenza** si distruggono in automatico il gruppo su Google, tutti i dati dei ragazzi
+  La lista continua a funzionare e la segreteria può spostare la data in avanti. **Un mese dopo la scadenza**
+  si distruggono in automatico il gruppo su Google, tutti i dati dei ragazzi
   e il file caricato. Resta solo un registro senza dati personali.
-- Dettaglio da approvare: P-20.
 
 ---
 
@@ -654,8 +704,8 @@ Un solo modulo per i permessi e una sola funzione di visibilità per ogni oggett
 | Incaricato con centro di costo | legge note e budget dei propri centri, senza IBAN | legge gli eventi del proprio centro | — | — |
 | Segreteria | verifica, approva, paga, compila per altri, gestisce eventi, centri, esterni | carica e corregge eventi, riassegna il compilatore, riapre, compila le statistiche | tutto, tranne le chiavi | tutto |
 | IRO | autorizza; centri di costo, budget, regola | legge | — | — |
-| RR | autorizza solo con entrambi i posti IRO vacanti | — (lettura: P-16) | — | — |
-| Redazione | — | — | pubblici, segmenti, statistiche aggregate | — |
+| RR | autorizza solo con entrambi i posti IRO vacanti | legge | — | — |
+| Redazione | — | — | pubblici, segmenti, statistiche aggregate | nomi delle liste e numeri |
 | Amministratore | tutto | tutto | tutto, comprese le chiavi | tutto |
 
 Ogni capo mantiene i permessi della riga «Capo» qualunque altro ruolo abbia. Un permesso nuovo non
@@ -784,7 +834,10 @@ Tutti i moduli vanno in produzione **insieme**, con l'ultima fase.
 | **F10** | Conservazione automatica, pagina dell'informativa, manuale completo |
 | **F11** | Prova completa di installazione, aggiornamento, backup e ripristino; consegne A-07; release `v1.0.0`; produzione |
 
-Una fase alla volta. Alla fine di ognuna si aggiornano la tabella nel `CLAUDE.md` e il `CHANGELOG.md`.
+Da F1 a F10 si procede senza fermarsi (Andrea, 30/12/2026); F11 aspetta il suo via libera. I dubbi non
+risolti dalla specifica si risolvono con la scelta più prudente e reversibile, annotata in
+`docs/decisioni-in-corso.md`; ci si ferma per deroghe, scelte irreversibili e dubbi su soldi, permessi o dati
+personali che cambiano una regola. Alla fine di ogni fase si aggiornano la tabella nel `CLAUDE.md` e il `CHANGELOG.md`.
 
 ---
 
@@ -792,23 +845,7 @@ Una fase alla volta. Alla fine di ognuna si aggiornano la tabella nel `CLAUDE.md
 
 | N. | Proposta |
 |---|---|
-| P-02 | Aggiornamento avviato dal web, come Plancia e Tana |
-| P-03 | Foto del profilo da Sestante (scope `avatar`) |
-| P-04 | Un delegato senza account segue la richiesta normale (D-65) prima di poter essere delegato |
-| P-05 | Centro di costo facoltativo sull'evento, indicato dalla segreteria, per dare la lettura agli incaricati (D-45) |
-| P-06 | Disiscrizioni ricevute da OneSignal con un Event Stream protetto, più un controllo notturno |
-| P-07 | Statistiche per persona scaricate 7 giorni dopo l'invio |
-| P-08 | Tra gli esclusi, dopo la scadenza dell'anagrafica, conservare solo un'impronta dell'email |
-| P-09 | Gruppi non visibili nella directory del dominio |
-| P-10 | Indirizzi dei gruppi in minuscolo con trattini e prefisso per tipo (es. `zona-hirpinia@`) |
 | P-11 | Avviso quando un gruppo supera 10.000 membri |
-| P-12 | La redazione vede i gruppi Google in sola lettura |
-| P-13 | Testi delle email modificabili dalla segreteria, come in Hirpinia |
-| P-14 | Dichiarazione sul saldo con l'IBAN preso dal profilo del capocampo |
-| P-15 | Possibili doppioni (D-68) cercati su nome, cognome ed email uguali |
-| P-16 | I Responsabili regionali leggono i bilanci degli eventi |
-| P-17 | Totali R/S nascosti sotto i 5 iscritti, perché in un gruppo piccolo un totale può rivelare la persona |
-| P-20 | Gruppi con R/S o E/G separati da quelli dei capi e solo con il profilo «avvisi» (D-59) |
 
 ---
 
@@ -816,19 +853,12 @@ Una fase alla volta. Alla fine di ognuna si aggiornano la tabella nel `CLAUDE.md
 
 | N. | Verifica | Serve per | Intanto |
 |---|---|---|---|
-| V-01 | Export BuonaStrada con codici di gruppo e zona, sesso, cellulare | F1 | 14 colonne con alias |
-| V-02 | Bastano i giustificativi digitali? (tesoriere) | F5 | tracciamento degli originali attivo |
 | V-03 | Volumi di note, eventi e allegati; spazio per i backup | F11 | nessun numero ipotizzato |
 | V-08 | Tariffe chilometriche prima del 12/10/2026 | F5 | solo dal 12/10/2026 |
-| V-10 | Un IRO può rimandare o respingere una nota? | F5 | può solo autorizzare |
-| V-12 | Chi entra in Sestante con Google o Apple non ha il secondo fattore di Sestante, e Timone per contratto non lo richiede. È accettabile per chi vede dati di minorenni e IBAN? | F2 | si segue il contratto; il caso va deciso prima della produzione |
 | V-13 | Casella mittente e servizio SMTP | F2 | valori vuoti in `.env.template` |
 | V-15 | Provider Sestante di sviluppo o Authentik locale | F2 | senza SSO l'app parte lo stesso |
-| V-20 | Variante di ciascun tipo di evento e tipi usati in Campania | F3 | tabella configurabile |
-| V-22 | Segreteria e BuonaCaccia accettano i PDF di Timone al posto del foglio Excel? | F3 | impaginazione fedele |
 | V-23 | Forma del link su `buonacaccia.agesci.it` | F3 | accettati entrambi i domini |
 | V-24 | Limiti del piano Growth: etichette per utente, eventi, stream | F8 | al massimo 5 etichette |
-| V-26 | Quale consenso copre la newsletter, per capi e R/S | F8 | nessun invio di dati reali a OneSignal prima della risposta |
 | V-27 | Creare via API un utente disiscritto lo riattiva? | F8 | prova su un'app di test |
 | V-28 | Il file per persona contiene aperture e disiscrizioni? L'invio riporta il segmento? | F8 | statistiche limitate ai dati presenti |
 | V-29 | OneSignal responsabile del trattamento (USA): contratto e trasferimento | F8 | solo email, identificativo ed etichette |
@@ -836,8 +866,6 @@ Una fase alla volta. Alla fine di ognuna si aggiornano la tabella nel `CLAUDE.md
 | V-31 | Casella della segreteria proprietaria dei gruppi | F9 | gruppi spenti |
 | V-32 | htmx, ed eventuale editor di testo, con la CSP senza `eval` | F0 | verificare sulla versione installata |
 | V-33 | Informativa e valutazione d'impatto (DPIA) scritte e approvate | F11 | niente produzione senza |
-| V-35 | Ogni invito genera una notifica agli amministratori di Sestante: con molti capi può essere tanta | F2 | nessun invio di massa |
-| V-36 | IBAN della Regione su cui versare l'avanzo, da stampare sulla dichiarazione. Quello nel modello 3.03 potrebbe essere vecchio | F3 | campo nelle impostazioni, vuoto finché la segreteria non lo conferma |
 
 ---
 
