@@ -1,5 +1,6 @@
 """Logging di produzione: file, console ed email agli amministratori senza i 503."""
 
+import datetime
 import logging
 import re
 import traceback
@@ -68,6 +69,21 @@ def ruota_log() -> None:
         if vecchio.exists():
             vecchio.replace(corrente.with_name(f"{NOME_FILE}.{n + 1}"))
     corrente.replace(corrente.with_name(f"{NOME_FILE}.1"))
+
+
+def elimina_log_vecchi(limite: datetime.datetime) -> int:
+    """I file già ruotati, scritti l'ultima volta prima del limite. Quello in uso non si tocca."""
+    cartella = getattr(settings, "LOG_DIR", None)
+    if cartella is None:
+        return 0
+    vecchi = [
+        file
+        for file in Path(cartella).glob(f"{NOME_FILE}.*")
+        if file.stat().st_mtime < limite.timestamp()
+    ]
+    for file in vecchi:
+        file.unlink()
+    return len(vecchi)
 
 
 def non_manutenzione(record: logging.LogRecord) -> bool:

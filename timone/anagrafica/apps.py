@@ -7,15 +7,24 @@ class AnagraficaConfig(AppConfig):
 
     def ready(self) -> None:
         from timone.accounts.permessi import e_segreteria
+        from timone.core.conservazione import Regola, registra_regola
         from timone.core.management.commands.dati_iniziali import CARICAMENTI
         from timone.core.management.commands.scheduler import LAVORI
         from timone.core.menu import Sezione, Voce, registra_sezione
 
+        from .anonimizzazione import anonimizza_scaduti
         from .importazione import elimina_file_scaduti
         from .incarichi import carica_tipi_iniziali
 
         CARICAMENTI.append(carica_tipi_iniziali)
         LAVORI.append(elimina_file_scaduti)
+        registra_regola(
+            Regola(
+                "Capi non più censiti, senza documenti contabili",
+                "24 mesi dalla fine dell'ultimo anno di censimento",
+                anonimizza_scaduti,
+            )
+        )
         voci = (
             ("Capi", "anagrafica:capi"),
             ("Incarichi regionali", "anagrafica:incarichi"),

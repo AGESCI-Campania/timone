@@ -1,4 +1,4 @@
-"""Anonimizzazione di un capo (A-08). La scadenza la decide chi chiama (F10).
+"""Anonimizzazione di un capo (A-08). La scadenza sta in `scaduti`.
 
 Restano la riga, gli incarichi e tutto ciò che punta alla persona; spariscono i dati personali.
 """
@@ -7,9 +7,10 @@ from collections.abc import Callable
 from typing import Any
 
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q, QuerySet
 from django.utils import timezone
 
+from timone.core.anno import anno_scout
 from timone.core.storico import registra
 
 from .blocco import blocca_anagrafica
@@ -54,3 +55,20 @@ def anonimizza(capo: Capo, utente: Any = None) -> bool:
         riga.save()
     registra("capo.anonimizzato", capo, utente=utente, descrizione="Dati personali eliminati")
     return True
+
+
+ANNI_DALL_ULTIMO_CENSIMENTO = 2
+
+
+def scaduti() -> QuerySet[Capo]:
+    """Non più attivi, con l'ultimo anno di censimento finito da almeno 24 mesi."""
+    recenti = Censimento.objects.filter(
+        codice__capo=OuterRef("pk"), anno_scout__gte=anno_scout() - ANNI_DALL_ULTIMO_CENSIMENTO
+    )
+    return Capo.objects.filter(
+        ~Exists(recenti), attivo=False, anonimizzato_il__isnull=True, unito_a__isnull=True
+    )
+
+
+def anonimizza_scaduti() -> int:
+    return sum(anonimizza(capo) for capo in scaduti())

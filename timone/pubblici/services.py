@@ -11,6 +11,7 @@ from django.db.models.functions import Lower
 from django.utils import timezone
 
 from timone.accounts.permessi import e_redazione, e_segreteria
+from timone.core.conservazione import un_anno_fa
 from timone.core.storico import registra
 from timone.organizzazione.models import Gruppo, Zona, normalizza
 
@@ -301,3 +302,11 @@ def scarta_anteprime_vecchie() -> None:
             caricato_il__lt=timezone.now() - DURATA_ANTEPRIMA,
         )
     )
+
+
+def elimina_giovani_scaduti() -> int:
+    """12 mesi dall'ultimo import che li contiene (A-08)."""
+    scaduti = SocioGiovane.objects.filter(ultimo_import_il__lt=un_anno_fa())
+    quanti = scaduti.count()
+    scaduti.delete()
+    return quanti

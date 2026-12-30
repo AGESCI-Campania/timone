@@ -9,7 +9,14 @@ class CoreConfig(AppConfig):
     def ready(self) -> None:
         from timone.accounts.permessi import e_amministratore, e_segreteria
 
-        from . import aggiornamenti, canali, impostazioni, informativa, notifiche
+        from . import (
+            aggiornamenti,
+            canali,
+            conservazione,
+            impostazioni,
+            informativa,
+            notifiche,
+        )
         from .management.commands.dati_iniziali import CARICAMENTI
         from .management.commands.scheduler import LAVORI
         from .menu import Sezione, Voce, registra_sezione
@@ -34,6 +41,10 @@ class CoreConfig(AppConfig):
                 notifiche.CANALI.append(canale)
         CARICAMENTI.append(informativa.carica_prima_bozza)
         LAVORI.append(aggiornamenti.controllo_periodico)
+        LAVORI.append(conservazione.giro_quotidiano)
+        conservazione.registra_regola(
+            conservazione.Regola("Log degli accessi", "12 mesi", conservazione.togli_accessi_vecchi)
+        )
 
         for pannello in (
             impostazioni.Pannello(
@@ -49,6 +60,13 @@ class CoreConfig(AppConfig):
                 "core:informativa_modifica",
                 e_segreteria,
                 20,
+            ),
+            impostazioni.Pannello(
+                "Conservazione dei dati",
+                "Quanto durano i dati e che cosa è già stato tolto.",
+                "core:conservazione",
+                e_segreteria,
+                30,
             ),
             impostazioni.Pannello(
                 "Aggiornamenti",

@@ -9,5 +9,6 @@ urlpatterns = [
     path("impostazioni/testi/", views.testi, name="testi"),
     path("impostazioni/testi/<slug:codice>/", views.testo, name="testo"),
     path("impostazioni/informativa/", views.informativa_modifica, name="informativa_modifica"),
+    path("impostazioni/conservazione/", views.conservazione, name="conservazione"),
     path("impostazioni/aggiornamenti/", views.aggiornamenti, name="aggiornamenti"),
 ]

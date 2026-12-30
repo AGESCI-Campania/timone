@@ -14,9 +14,16 @@ from . import aggiornamenti as aggiorna
 from . import informativa as info
 from . import testi as registro
 from .canali import push_configurate
+from .conservazione import regole
 from .forms import ImpostazioniForm, InformativaForm, TestoEmailForm
 from .impostazioni import pannelli
-from .models import Impostazioni, RichiestaAggiornamento, TestoEmail, VersioneInformativa
+from .models import (
+    Impostazioni,
+    RegistroConservazione,
+    RichiestaAggiornamento,
+    TestoEmail,
+    VersioneInformativa,
+)
 from .storico import registra
 
 leggi_e_invia = require_http_methods(["GET", "HEAD", "POST"])
@@ -139,6 +146,13 @@ def informativa_modifica(request: HttpRequest) -> HttpResponse:
         ),
     }
     return render(request, "core/informativa_modifica.html", contesto)
+
+
+@require_safe
+@richiede(e_segreteria)
+def conservazione(request: HttpRequest) -> HttpResponse:
+    contesto = {"regole": regole(), "registro": RegistroConservazione.objects.all()[:200]}
+    return render(request, "core/conservazione.html", contesto)
 
 
 @leggi_e_invia

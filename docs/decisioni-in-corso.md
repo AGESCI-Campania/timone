@@ -62,3 +62,6 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Andrea le rive
 | F3 | Promemoria dei bilanci | Dalle 8; a chi ha appena ricevuto l'evento niente promemoria arretrati | `bilanci/promemoria.py` |
 | F3 | Righe di prima nota | Al massimo 500 per fase (il modello ne ha 147) | `RIGHE_MASSIME` in `bilanci/services.py` |
 | F3 | Capicampo, delegati e compilatori di bilanci inviati | Restano identificabili per 10 anni, come chi ha note spese | `capo_trattenuto` in `bilanci/services.py` |
+| F10 | Da quando si contano i 24 mesi dei capi | Dalla fine (30 settembre) dell'ultimo anno scout di censimento, e solo per chi non è più attivo dopo un import: senza import nessuno scade | `scaduti` in `anagrafica/anonimizzazione.py` |
+| F10 | Registro della conservazione | Data, tipo di dato e quantità; lo vede la segreteria nelle impostazioni | `core/conservazione.py` |
+| F10 | Log degli accessi | Accessi riusciti nel database e file di log già ruotati, dopo 12 mesi; lo storico delle azioni resta | `togli_accessi_vecchi` in `core/conservazione.py` |
