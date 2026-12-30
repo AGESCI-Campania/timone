@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block page_title %}Informativa sulla privacy{% endblock %}
+{% block content %}
+  <h1>Informativa sulla privacy</h1>
+  {% if bozza %}<div class="alert theme-warning"><p><strong>Bozza.</strong> Questo testo non è ancora stato approvato da AGESCI Regione Campania.</p></div>{% endif %}
+  {% if versione %}
+    {% if versione.pubblicata_il %}<p class="fg-2">In vigore dal {{ versione.pubblicata_il|date:"j F Y"|lower }}.</p>{% endif %}
+    {{ html }}
+  {% else %}
+    <p>L'informativa non è ancora disponibile.</p>
+  {% endif %}
+{% endblock %}

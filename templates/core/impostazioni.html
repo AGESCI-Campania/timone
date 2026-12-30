@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block page_title %}Impostazioni{% endblock %}
+{% block content %}
+  <h1>Impostazioni</h1>
+  <div class="row g-7">
+    <div class="col-12 lg:col-7">
+      <h2>Piattaforma</h2>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn-solid theme-primary">Salva</button>
+      </form>
+      <h2 class="mt-7">Altre impostazioni</h2>
+      <ul>
+        {% for pannello in pannelli %}<li><a href="{% url pannello.url_name %}">{{ pannello.titolo }}</a><br><span class="fg-2">{{ pannello.descrizione }}</span></li>{% endfor %}
+      </ul>
+    </div>
+    <div class="col-12 lg:col-5">
+      <div class="card"><div class="card-body">
+        <h2 class="fs-lg">Servizi collegati</h2>
+        <ul class="list-unstyled">
+          {% for nome, attivo in stato %}<li class="mb-2">{{ nome }}: {% if attivo %}<span class="badge theme-success">configurato</span>{% else %}<span class="badge theme-warning">non configurato</span>{% endif %}</li>{% endfor %}
+        </ul>
+        <p class="fg-2">Si configurano sul server.</p>
+      </div></div>
+    </div>
+  </div>
+{% endblock %}

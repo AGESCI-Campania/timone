@@ -14,6 +14,12 @@ NOME_FILE = "timone.log"
 DIMENSIONE_MASSIMA = 5 * 1024 * 1024
 FILE_CONSERVATI = 5
 
+# Librerie che a livello INFO scrivono indirizzi email (hijack) o URL con token (httpx: la revoca
+# di un invito ha il token nel percorso)
+LOGGER_SILENZIOSI: dict[str, Any] = {
+    nome: {"level": "WARNING"} for nome in ("hijack", "httpx", "httpcore", "urllib3")
+}
+
 
 class FiltroSegreti(SafeExceptionReporterFilter):
     """Django riconosce i segreti dal nome in inglese: qui si aggiunge «chiave»."""
@@ -99,5 +105,6 @@ def configurazione(cartella: Path) -> dict[str, Any]:
             # Solo verso root (console e file): niente gestori di default
             "django": {"handlers": [], "level": "INFO", "propagate": True},
             "django.request": {"handlers": ["mail_admins"], "level": "ERROR", "propagate": True},
+            **LOGGER_SILENZIOSI,
         },
     }

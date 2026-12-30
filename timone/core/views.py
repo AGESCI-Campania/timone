@@ -4,11 +4,13 @@ from django.shortcuts import render
 from django.templatetags.static import static
 from django.views.decorators.http import require_safe
 
+from . import cose_da_fare
 from .errori import pagina_statica
 
 
 def home(request: HttpRequest) -> HttpResponse:
-    return render(request, "core/home.html")
+    cose = cose_da_fare.per(request.user) if request.user.is_authenticated else []
+    return render(request, "core/home.html", {"cose_da_fare": cose})
 
 
 def healthz(request: HttpRequest) -> HttpResponse:

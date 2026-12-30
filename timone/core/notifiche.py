@@ -1,12 +1,12 @@
 """Avvisi di servizio (D-16): un solo punto d'ingresso per tutti i moduli.
 
 Partono dopo la conferma della transazione; un avviso fallito non blocca mai l'operazione.
-Email e push si registrano in CANALI (fase F2); fino ad allora gli avvisi non escono.
+I canali (email e push, `core.canali`) si registrano in CANALI all'avvio.
 """
 
 import logging
-from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass, field
 from typing import Any
 
 from django.db import transaction
@@ -16,12 +16,15 @@ log = logging.getLogger("timone.notifiche")
 
 @dataclass(frozen=True)
 class Avviso:
-    """`url` è un percorso interno. `modello` è il codice del testo email modificabile (D-75)."""
+    """`url` è un percorso interno. `modello` è il codice del testo email modificabile (D-75),
+    registrato con `core.testi.registra_modello`; `valori` riempie le sue variabili ({nome} c'è
+    sempre). Senza modello parte l'email generica con titolo e testo. Titolo e testo vanno anche nella notifica push, che si legge a schermo bloccato: niente dati riservati."""
 
     titolo: str
     testo: str
     url: str = ""
     modello: str = ""
+    valori: Mapping[str, object] = field(default_factory=dict, hash=False)
 
 
 CANALI: list[Callable[[Any, Avviso], object]] = []

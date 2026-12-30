@@ -1,0 +1,13 @@
+from django.urls import path
+
+from . import views_gestione as views
+
+app_name = "core"
+urlpatterns = [
+    path("informativa/", views.informativa, name="informativa"),
+    path("impostazioni/", views.impostazioni, name="impostazioni"),
+    path("impostazioni/testi/", views.testi, name="testi"),
+    path("impostazioni/testi/<slug:codice>/", views.testo, name="testo"),
+    path("impostazioni/informativa/", views.informativa_modifica, name="informativa_modifica"),
+    path("impostazioni/aggiornamenti/", views.aggiornamenti, name="aggiornamenti"),
+]
