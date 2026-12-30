@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block page_title %}Pagina iniziale{% endblock %}
+{% block content %}
+  <h1>Timone</h1>
+  <p class="fs-lg">La piattaforma amministrativa di AGESCI Regione Campania.</p>
+  {% if request.user.is_superuser %}
+    <p><a href="{% url 'admin:index' %}" class="btn-solid theme-primary">Amministrazione tecnica</a></p>
+  {% else %}
+    <p>La piattaforma è in allestimento: le funzioni non sono ancora disponibili.</p>
+  {% endif %}
+{% endblock %}

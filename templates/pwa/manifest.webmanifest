@@ -1,0 +1,17 @@
+{% load static %}{
+  "name": "Timone – AGESCI Campania",
+  "short_name": "Timone",
+  "description": "Piattaforma amministrativa di AGESCI Regione Campania",
+  "lang": "it",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#6689cc",
+  "icons": [
+    {"src": "{% static 'timone/img/pwa/icona-192.png' %}", "sizes": "192x192", "type": "image/png"},
+    {"src": "{% static 'timone/img/pwa/icona-512.png' %}", "sizes": "512x512", "type": "image/png"},
+    {"src": "{% static 'timone/img/pwa/icona-maskable-512.png' %}", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

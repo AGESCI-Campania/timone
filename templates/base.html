@@ -1,0 +1,45 @@
+{% extends "agesci_theme/base.html" %}
+{% load static %}
+{# Base di tutte le pagine di Timone, comprese quelle di allauth #}
+{% block title %}{% block page_title %}{% endblock %} – {{ agesci_theme_nome }}{% endblock %}
+
+{% block extra_head %}
+  <link rel="manifest" href="{% url 'manifest' %}">
+  <link rel="apple-touch-icon" href="{% static 'timone/img/pwa/apple-touch-icon.png' %}">
+  <meta name="apple-mobile-web-app-title" content="Timone">
+  <meta name="robots" content="noindex">
+  {# CSP senza eval né stili inline: htmx non deve usarli #}
+  <meta name="htmx-config" content='{"allowEval": false, "includeIndicatorStyles": false}'>
+  <script src="{% static 'timone/vendor/htmx-2.0.11/htmx.min.js' %}" defer></script>
+  <script src="{% static 'timone/js/pwa.js' %}" defer></script>
+{% endblock %}
+
+{% block header_nav %}
+  <li class="nav-item"><a href="{% url 'home' %}" class="nav-link">Pagina iniziale</a></li>
+{% endblock %}
+
+{% block offcanvas_nav %}
+  <li><a href="{% url 'home' %}" class="nav-link">Pagina iniziale</a></li>
+{% endblock %}
+
+{% block header_actions %}
+  {% if request.user.is_authenticated %}
+    <a href="{% url 'account_logout' %}" class="btn-outline theme-secondary">Esci</a>
+  {% else %}
+    <a href="{% url 'account_login' %}" class="btn-solid theme-primary">Accedi</a>
+  {% endif %}
+{% endblock %}
+
+{# I blocchi interni del footer del tema stanno in un include e non si possono sovrascrivere #}
+{% block footer %}
+<footer class="ag-footer py-7">
+  <div class="container">
+    <div class="ag-footer__bottom d-flex flex-column sm:flex-row justify-content-between align-items-center gap-3">
+      <p>© AGESCI Regione Campania</p>
+      <ul>
+        <li><a href="https://campania.agesci.it" target="_blank" rel="noopener">campania.agesci.it</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+{% endblock %}
