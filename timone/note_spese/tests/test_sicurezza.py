@@ -1,0 +1,43 @@
+"""Firme e IBAN: ciò che non si può fare al posto di altri e ciò che non resta nel browser."""
+
+import pytest
+from django.core.exceptions import PermissionDenied
+from django.urls import reverse
+
+from timone.accounts.models import Ruolo
+from timone.note_spese import transizioni
+from timone.note_spese.models import Impostazioni, NotaSpese, Stato
+
+pytestmark = pytest.mark.django_db
+
+
+def _anche(utente, tipo):
+    Ruolo.objects.create(utente=utente, tipo=tipo, origine="SESTANTE")
+
+
+def test_una_persona_sola_non_da_le_due_firme(entra, crea_nota, capo, porta, nomina):
+    """Un Incaricato che è anche in segreteria può usare Timone al posto dell'altro, non firmare."""
+    Impostazioni.objects.create(regola="DOPPIA")
+    lei, lui = nomina("IRO", "F"), nomina("IRO", "M")
+    _anche(lei, "SEGRETERIA")
+    nota = porta(crea_nota(capo), capo, "APPROVATA")
+    transizioni.autorizza(nota, lei)
+    client = entra(lei)
+    client.post("/accessi/impersona/", {"user_pk": lui.pk})
+    for azione in ("autorizza", "rimanda"):
+        client.post(reverse("note_spese:azione", args=[nota.pk, azione]), {"motivo": "x"})
+    nota = NotaSpese.objects.get(pk=nota.pk)
+    assert nota.stato == Stato.APPROVATA and nota.autorizzazioni.count() == 1
+    lui.utente_reale = lei
+    with pytest.raises(PermissionDenied):
+        transizioni.autorizza(nota, lui)
+
+
+def test_l_amministratore_che_impersona_puo_autorizzare(
+    crea_nota, crea_utente, capo, porta, nomina
+):
+    """Potrebbe farlo comunque con il proprio account (§ 8)."""
+    lui = nomina("IRO", "M")
+    lui.utente_reale = crea_utente("ADMIN")
+    nota = porta(crea_nota(capo), capo, "APPROVATA")
+    assert transizioni.autorizza(nota, lui).stato == Stato.AUTORIZZATA

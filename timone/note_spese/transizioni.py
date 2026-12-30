@@ -359,11 +359,20 @@ def _firme_sufficienti(nota: NotaSpese, collegio: Collegio) -> bool:
     return bool(in_carica) and in_carica <= {f.titolare_id for f in firme}
 
 
+def _decide_di_persona(utente: Any) -> bool:
+    """Chi impersona non firma al posto di un altro, o darebbe da solo le due firme. Fa eccezione
+    l'amministratore, che può sempre autorizzare (§ 8)."""
+    reale = getattr(utente, "utente_reale", None)
+    return reale is None or piattaforma().e_amministratore(reale)
+
+
 def puo_decidere(utente: Any, nota: NotaSpese) -> bool:
     """Può autorizzare o rimandare adesso. L'amministratore può sempre (§ 8)."""
     p = piattaforma()
-    return nota.stato == Stato.APPROVATA and (
-        p.titolare_per(utente, p.collegio()) is not None or p.e_amministratore(utente)
+    return (
+        nota.stato == Stato.APPROVATA
+        and _decide_di_persona(utente)
+        and (p.titolare_per(utente, p.collegio()) is not None or p.e_amministratore(utente))
     )
 
 
@@ -378,6 +387,8 @@ def autorizza(nota: NotaSpese, utente: Any) -> NotaSpese:
     collegio = p.collegio()
     titolare = p.titolare_per(utente, collegio)
     if titolare is None and not p.e_amministratore(utente):
+        raise PermissionDenied
+    if not _decide_di_persona(utente):
         raise PermissionDenied
     nota = blocca(nota)
     if nota.stato == Stato.APPROVATA:
@@ -429,6 +440,8 @@ def rimanda(nota: NotaSpese, utente: Any, motivo: str) -> NotaSpese:
     """Torna alla segreteria; le firme già date non valgono per il giro successivo."""
     p = piattaforma()
     if p.titolare_per(utente, p.collegio()) is None and not p.e_amministratore(utente):
+        raise PermissionDenied
+    if not _decide_di_persona(utente):
         raise PermissionDenied
     nota = blocca(nota)
     nota.motivo_rinvio = _motivo(motivo)
