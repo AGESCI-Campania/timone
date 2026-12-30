@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}Importa centri di costo{% endblock %}
+{% block content %}
+  <h1>Importa centri di costo e budget</h1>
+  {% if righe %}
+    <h2>Anteprima per l'anno {{ anno|anno_scout }}</h2>
+    {% if con_anomalie %}
+      <div class="alert theme-danger mb-5"><div>Righe da correggere: {{ con_anomalie }}. Non è stato importato nulla: correggi il file e caricalo di nuovo.</div></div>
+    {% endif %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Riga</th><th>Codice</th><th>Nome</th><th>Centro padre</th><th class="text-end">Budget</th><th class="text-end">Già speso</th><th>Esito</th></tr></thead>
+        <tbody>
+          {% for r in righe %}
+            <tr>
+              <td>{{ r.numero }}</td><td>{{ r.codice }}</td><td>{{ r.nome }}</td><td>{{ r.padre|default:"—" }}</td>
+              <td class="text-end">{{ r.budget|euro|default:"non cambia" }}</td>
+              <td class="text-end">{{ r.speso_prima|euro|default:"non cambia" }}</td>
+              <td>{% if r.anomalie %}<span class="fg-danger">{{ r.anomalie|join:" " }}</span>{% else %}{{ r.esito }}{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if firmate %}
+      <form method="post" class="d-flex flex-wrap gap-3 mb-7">
+        {% csrf_token %}<input type="hidden" name="righe" value="{{ firmate }}">
+        <button type="submit" class="btn-solid theme-primary">Conferma l'import</button>
+        <a class="btn-outline theme-secondary" href="{% url 'centri:importa' %}">Annulla</a>
+      </form>
+    {% endif %}
+  {% endif %}
+  {% if not firmate %}
+    <p>Parti dal <a href="{% url 'centri:modello' %}">modello Excel</a>, che contiene già i centri presenti. I centri si riconoscono dal codice; una cella vuota negli importi non cambia nulla. Prima di salvare vedrai un'anteprima.</p>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn-solid theme-primary">Mostra l'anteprima</button>
+    </form>
+  {% endif %}
+{% endblock %}

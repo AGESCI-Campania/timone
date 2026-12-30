@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}Centri di costo{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-5">
+    <div>
+      <h1>Centri di costo e budget</h1>
+      <p class="fg-2 mb-0">Ogni centro ha il proprio budget: gli importi non si sommano nel centro padre.</p>
+    </div>
+    {% if gestisce %}
+      <div class="d-flex flex-wrap gap-3">
+        <a class="btn-outline theme-secondary" href="{% url 'centri:modello' %}?anno={{ anno }}">Scarica il modello Excel</a>
+        <a class="btn-outline theme-primary" href="{% url 'centri:importa' %}">Importa da file</a>
+        <a class="btn-solid theme-primary" href="{% url 'centri:nuovo' %}">Nuovo centro</a>
+      </div>
+    {% endif %}
+  </div>
+  {% include "centri/_anno.html" %}
+  {% if righe %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Centro</th><th>Incaricati</th><th class="text-end">Budget</th><th class="text-end">Speso</th>
+            <th class="text-end">Impegnato</th><th class="text-end">Residuo</th><th class="text-end">Residuo indicativo</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in righe %}
+            <tr>
+              <td>
+                {% for _ in r.livelli %}<span class="ps-4" aria-hidden="true"></span>{% endfor %}
+                <a href="{% url 'centri:dettaglio' r.centro.pk %}?anno={{ anno }}">{{ r.centro.nome }}</a>
+                <span class="fg-2">{{ r.centro.codice }}</span>
+                {% if not r.centro.attivo %}<span class="badge theme-secondary">Non attivo</span>{% endif %}
+              </td>
+              <td>{{ r.incaricati|join:", "|default:"—" }}</td>
+              <td class="text-end">{{ r.conto.budget|euro|default:"non indicato" }}</td>
+              <td class="text-end">{{ r.conto.speso|euro }}</td>
+              <td class="text-end">{{ r.conto.impegnato|euro }}</td>
+              <td class="text-end">
+                {{ r.conto.residuo|euro|default:"—" }}
+                {% if r.conto.sforato %}<span class="badge theme-danger">Sforato</span>{% endif %}
+              </td>
+              <td class="text-end">
+                {{ r.conto.residuo_indicativo|euro|default:"—" }}
+                {% if r.conto.a_rischio %}<span class="badge theme-warning">A rischio</span>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="fg-2">Speso: note già pagate, più quanto speso prima di Timone. Impegnato: note approvate o autorizzate non ancora pagate e anticipi ancora aperti. Residuo: budget meno speso; quello indicativo toglie anche l'impegnato.</p>
+  {% else %}
+    <p>Non c'è ancora nessun centro di costo.</p>
+  {% endif %}
+{% endblock %}
