@@ -143,11 +143,14 @@ curl -I http://timone.agescicampania.net/            # redirect a https
 
 Si possono compilare anche dopo: senza, Timone parte lo stesso.
 
-- **SSO**: serve il provider di Timone su Sestante (issuer
-  `https://auth.agescicampania.net/application/o/timone/`). Client ID e secret vanno in `.env`
-  come `SOCIAL_SESTANTE_CLIENT_ID` e `SOCIAL_SESTANTE_CLIENT_SECRET`; finché sono vuoti il
-  pulsante «Accedi con SSO AGESCI Campania» è nascosto. `SESTANTE_INVITI_TOKEN` (token dell'account
-  `svc-timone-inviti`) serve solo per gli inviti: vuoto = nessun invito.
+- **SSO**: contenuti già pronti in [`docs/consegne/sestante.md`](consegne/sestante.md). Dopo aver
+  applicato il blueprint su Sestante, copiare in `.env` `SOCIAL_SESTANTE_CLIENT_ID` e
+  `SOCIAL_SESTANTE_CLIENT_SECRET`; finché sono vuoti il pulsante «Accedi con SSO AGESCI Campania» è
+  nascosto.
+- **Inviti**: `SESTANTE_INVITI_TOKEN` (token `svc-timone-inviti`). Vuoto = gli account si preparano lo
+  stesso, ma l'invito non parte e la segreteria viene avvisata.
+- **Notifiche push**: le chiavi VAPID le genera `installa.sh`, non c'è altro da fare. Il server deve
+  poter chiamare in uscita i servizi push di Google, Mozilla, Apple e Microsoft.
 - **Email**: casella mittente e server SMTP sono **ancora da decidere**. Vanno in `.env`
   `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`,
   `DEFAULT_FROM_EMAIL`, `SERVER_EMAIL` e `ADMIN_EMAILS` (notifiche degli errori). Con un relay che
@@ -166,11 +169,17 @@ singoli, altrimenti arriva troncato.
 non è collegata da nessuna parte; al primo accesso va configurato il TOTP, obbligatorio. Serve
 quando Sestante non risponde: tutti gli altri utenti entrano con Sestante.
 
+Chi è nel gruppo `admin-multipiattaforma` di Sestante è amministratore di Timone, chi è in
+`segreteria` è segreteria: basta che entrino. Poi, in **Impostazioni**, indicare l'email della
+segreteria e controllare che i servizi collegati risultino configurati.
+
 ## 9. Verifiche finali
 
 - [ ] `https://timone.agescicampania.net` risponde con certificato valido; HTTP reindirizza a HTTPS
 - [ ] `docker compose ps`: tutti i servizi `healthy`
 - [ ] accesso di emergenza con TOTP
+- [ ] accesso con Sestante di una persona della segreteria, che vede il menù **Accessi**
+- [ ] un invito di prova arriva e il link apre la pagina di Sestante
 - [ ] `systemctl list-timers timone-backup.timer` mostra la prossima esecuzione
 - [ ] un backup fatto a mano (`scripts/backup.sh`) e **un ripristino provato** (§ 11)
 
@@ -195,6 +204,34 @@ versioni successive.
 
 Tornare a mano a una versione precedente non annulla le migrazioni già applicate: se la versione
 nuova ha cambiato il database va ripristinato anche il backup fatto prima dell'aggiornamento.
+
+### Aggiornamento dal web (facoltativo)
+
+Un amministratore può avviare l'aggiornamento da **Impostazioni › Aggiornamenti**. È **spento** finché
+un amministratore del server non lo installa:
+
+```bash
+sudo bash -c 'cd /opt/timone && source scripts/_comune.sh && source scripts/_timone.sh && installa_aggiornamenti_systemd'
+systemctl status timone-aggiorna.path
+```
+
+Per toglierlo: lo stesso comando con `rimuovi_aggiornamenti_systemd` alla fine.
+
+Come funziona: Timone scrive solo `aggiornamenti/richiesta.json`; `timone-aggiorna.path` la vede e
+lancia `scripts/esegui-aggiornamento.sh`, che accetta solo una versione `vX.Y.Z` successiva
+all'installata ed esegue `scripts/aggiorna.sh --si`. I container non hanno mai accesso a Docker.
+
+| File in `/opt/timone` | Contenuto |
+| --- | --- |
+| `aggiornamenti/installato` | creato dall'installazione: accende la pagina |
+| `aggiornamenti/richiesta.json` | richiesta appena fatta dal sito |
+| `aggiornamenti/in-corso.json` | richiesta presa in carico |
+| `aggiornamenti/stato.json` | avanzamento ed esito mostrati nella pagina |
+| `backups/log-aggiornamenti/` | log completi, gli ultimi 20 |
+
+Se un aggiornamento si interrompe (per esempio per un riavvio del server) resta `in-corso.json`:
+controllare lo stato con `docker compose ps`, poi cancellare quel file. Diagnosi:
+`journalctl -u timone-aggiorna`.
 
 ### Aggiornamento non riuscito con il database cambiato
 

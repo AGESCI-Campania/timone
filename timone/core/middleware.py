@@ -14,6 +14,8 @@ PERCORSI_LIBERI = (
     "/favicon.ico",
     "/accesso-emergenza/",
     "/accounts/2fa/authenticate/",
+    # Chi ha lanciato l'aggiornamento dal web ne segue l'avanzamento
+    "/impostazioni/aggiornamenti/",
 )
 
 

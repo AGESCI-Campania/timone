@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block page_title %}Collega il codice socio{% endblock %}
+{% block content %}
+  <h1>Collega il tuo codice socio</h1>
+  {% if in_attesa %}<div class="alert theme-info"><p>La tua richiesta con il codice {{ in_attesa.codice_socio }} aspetta la segreteria. Inviandone un'altra la sostituisci.</p></div>{% endif %}
+  <p>Non abbiamo riconosciuto il tuo account dall'email. Scrivi il codice socio: la segreteria controlla e completa il collegamento.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn-solid theme-primary">Invia</button>
+  </form>
+{% endblock %}

@@ -5,7 +5,7 @@ from .models import User
 
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
-    """Consultazione: gli account nascono da installa.sh e, con il modulo accessi, da Sestante."""
+    """Consultazione: gli account nascono da installa.sh, da Sestante e dagli inviti."""
 
     list_display = ("email", "first_name", "last_name", "is_active", "last_login")
     search_fields = ("email", "first_name", "last_name")

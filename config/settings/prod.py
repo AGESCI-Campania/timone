@@ -22,6 +22,7 @@ SECURE_HSTS_SECONDS = 31536000
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
 DIETRO_PROXY = True
+AGGIORNAMENTI_CONTROLLO_RELEASE = True  # controllo giornaliero dell'ultima release su GitHub
 
 # Nel database, condivisa tra i processi: contiene i limiti sui tentativi e i codici TOTP già usati.
 # Con poche voci ammesse basterebbero molti accessi falliti per far cancellare i contatori.

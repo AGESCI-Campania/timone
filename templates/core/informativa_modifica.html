@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block page_title %}Modifica informativa{% endblock %}
+{% block content %}
+  <p><a href="{% url 'core:impostazioni' %}">Impostazioni</a></p>
+  <h1>Informativa sulla privacy</h1>
+  <p>{% if bozza %}C'è una bozza non pubblicata.{% else %}Nessuna bozza in corso: salvando ne crei una.{% endif %}
+    {% if pubblicata %}Versione in vigore dal {{ pubblicata.pubblicata_il|date:"d/m/Y" }}.{% else %}Nessuna versione è ancora in vigore.{% endif %}
+    <a href="{% url 'core:informativa' %}">Apri la pagina pubblica</a>.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <p class="fg-2">Una riga che inizia con «## » è un titolo; con «- » è una voce di elenco. Una riga vuota separa i paragrafi.</p>
+    <button type="submit" name="azione" value="salva" class="btn-solid theme-primary">Salva la bozza</button>
+    <button type="submit" name="azione" value="anteprima" class="btn-outline theme-secondary">Anteprima</button>
+  </form>
+  {% if anteprima %}<h2 class="mt-7">Anteprima</h2><div class="card"><div class="card-body">{{ anteprima }}</div></div>{% endif %}
+  {% if bozza and puo_pubblicare %}
+    <h2 class="mt-7">Pubblica</h2>
+    <p>Pubblica solo il testo approvato dalla Regione. Vale l'ultima bozza salvata; dopo non si può più modificare.</p>
+    <form method="post">{% csrf_token %}<button type="submit" name="azione" value="pubblica" class="btn-solid theme-danger">Pubblica la bozza</button></form>
+  {% endif %}
+  <h2 class="mt-7">Versioni pubblicate</h2>
+  {% for v in versioni %}
+    <details><summary>{{ v.pubblicata_il|date:"d/m/Y H:i" }}{% if v.pubblicata_da %}, {{ v.pubblicata_da.nome_visibile }}{% endif %}</summary><pre>{{ v.testo }}</pre></details>
+  {% empty %}<p>Nessuna.</p>{% endfor %}
+{% endblock %}

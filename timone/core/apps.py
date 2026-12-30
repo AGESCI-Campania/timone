@@ -5,3 +5,70 @@ class CoreConfig(AppConfig):
     name = "timone.core"
     label = "core"
     verbose_name = "Nucleo"
+
+    def ready(self) -> None:
+        from timone.accounts.permessi import e_amministratore, e_segreteria
+
+        from . import aggiornamenti, canali, impostazioni, informativa, notifiche
+        from .management.commands.dati_iniziali import CARICAMENTI
+        from .management.commands.scheduler import LAVORI
+        from .menu import Sezione, Voce, registra_sezione
+        from .testi import ModelloTesto, Variabile, registra_modello
+
+        registra_modello(
+            ModelloTesto(
+                canali.GENERICO,
+                "Avviso generico",
+                "{titolo}",
+                "Ciao {nome},\n\n{testo}",
+                {
+                    "titolo": Variabile("Titolo dell'avviso", "Nota da controllare"),
+                    "testo": Variabile(
+                        "Testo dell'avviso", "C'è una nota che aspetta te.", obbligatoria=True
+                    ),
+                },
+            )
+        )
+        for canale in (canali.email, canali.push):
+            if canale not in notifiche.CANALI:
+                notifiche.CANALI.append(canale)
+        CARICAMENTI.append(informativa.carica_prima_bozza)
+        LAVORI.append(aggiornamenti.controllo_periodico)
+
+        for pannello in (
+            impostazioni.Pannello(
+                "Testi delle email",
+                "Cambia i messaggi che Timone manda, con anteprima e ritorno all'originale.",
+                "core:testi",
+                e_segreteria,
+                10,
+            ),
+            impostazioni.Pannello(
+                "Informativa sulla privacy",
+                "Prepara una nuova versione. La pubblica un amministratore.",
+                "core:informativa_modifica",
+                e_segreteria,
+                20,
+            ),
+            impostazioni.Pannello(
+                "Aggiornamenti",
+                "Versione installata e aggiornamento del server.",
+                "core:aggiornamenti",
+                e_amministratore,
+                90,
+            ),
+        ):
+            impostazioni.registra_pannello(pannello)
+        registra_sezione(
+            Sezione(
+                "Impostazioni",
+                "core:impostazioni",
+                e_segreteria,
+                ordine=900,
+                voci=(
+                    Voce("Testi delle email", "core:testi", e_segreteria),
+                    Voce("Informativa", "core:informativa_modifica", e_segreteria),
+                    Voce("Aggiornamenti", "core:aggiornamenti", e_amministratore),
+                ),
+            )
+        )

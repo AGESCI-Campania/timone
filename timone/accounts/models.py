@@ -47,6 +47,14 @@ class User(AbstractUser):
         "anagrafica.Capo", models.PROTECT, null=True, blank=True, related_name="utente"
     )
 
+    # D-67: vuota = si usa l'email di accesso. La nuova vale solo dopo la conferma dal link
+    email_avvisi = models.EmailField("email per gli avvisi", blank=True)
+    email_avvisi_in_attesa = models.EmailField(blank=True, editable=False)
+    push_attive = models.BooleanField("notifiche push", default=True)
+    # Immagine arrivata da Sestante, già ridotta e ricodificata; l'impronta è dell'originale
+    foto = models.FileField(upload_to="foto/", blank=True)
+    foto_impronta = models.CharField(max_length=64, blank=True, editable=False)
+
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS: ClassVar[list[str]] = []
 
@@ -72,12 +80,34 @@ class User(AbstractUser):
     def __str__(self) -> str:
         return self.email
 
+    @property
+    def nome_visibile(self) -> str:
+        """Nome del capo, altrimenti quello di Sestante, altrimenti l'email."""
+        if self.capo:
+            return self.capo.nome_completo
+        return self.get_full_name() or self.email
+
+    @property
+    def indirizzo_avvisi(self) -> str:
+        return self.email_avvisi or self.email
+
 
 class RuoloQuerySet(models.QuerySet["Ruolo"]):
     def attivi(self, giorno: datetime.date | None = None) -> RuoloQuerySet:
+        """Non chiusi e nel periodo. Una delega vale solo finché vale il ruolo di chi delega, anche
+        prima che il lavoro notturno la chiuda."""
         giorno = giorno or timezone.localdate()
-        return self.filter(dal__lte=giorno).filter(
-            models.Q(al__isnull=True) | models.Q(al__gte=giorno)
+
+        def vale(prefisso: str = "") -> models.Q:
+            return models.Q(
+                **{f"{prefisso}chiuso_il__isnull": True, f"{prefisso}dal__lte": giorno}
+            ) & (
+                models.Q(**{f"{prefisso}al__isnull": True})
+                | models.Q(**{f"{prefisso}al__gte": giorno})
+            )
+
+        return self.filter(vale()).filter(
+            models.Q(delegato_da__isnull=True) | vale("delegato_da__")
         )
 
 
@@ -115,7 +145,9 @@ class Ruolo(models.Model):
         "self", models.PROTECT, null=True, blank=True, related_name="deleghe"
     )
     dal = models.DateField(default=timezone.localdate)
-    al = models.DateField(null=True, blank=True)
+    al = models.DateField(null=True, blank=True)  # ultimo giorno compreso
+    # Revoca con effetto immediato: `al` da solo varrebbe fino a sera
+    chiuso_il = models.DateTimeField(null=True, blank=True, editable=False)
 
     objects = RuoloQuerySet.as_manager()
 
@@ -135,7 +167,105 @@ class Ruolo(models.Model):
                 | (~models.Q(tipo__in=("ADMIN", "SEGRETERIA")) & ~models.Q(origine="SESTANTE")),
                 name="ruolo_globale_solo_da_sestante",
             ),
+            models.CheckConstraint(
+                condition=models.Q(origine="DELEGA", delegato_da__isnull=False, al__isnull=False)
+                | (~models.Q(origine="DELEGA") & models.Q(delegato_da__isnull=True)),
+                name="ruolo_delega_a_tempo",
+            ),
         )
 
     def __str__(self) -> str:
         return self.get_tipo_display()
+
+
+class InvitoSestante(models.Model):
+    """Invito a creare l'account su Sestante (contratto SSO § 10), uno per utente.
+
+    `token` è la chiave dell'invito e finisce nel link: mai nei log, nello storico o nelle pagine.
+    """
+
+    class Stato(models.TextChoices):
+        DA_INVIARE = "DA_INVIARE", "In partenza"
+        IN_CORSO = "IN_CORSO", "Invio non completato"
+        INVIATO = "INVIATO", "Inviato"
+        ERRORE = "ERRORE", "Non partito"
+        SENZA_TOKEN = "SENZA_TOKEN", "Inviti non configurati"
+        REVOCATO = "REVOCATO", "Revocato"
+        USATO = "USATO", "Accettato"
+
+    class Motivo(models.TextChoices):
+        ACCESSO = "ACCESSO", "Accesso a Timone"
+        RUOLO = "RUOLO", "Ruolo assegnato"  # si revoca se il ruolo viene tolto prima dell'accesso
+
+    utente = models.OneToOneField(User, models.CASCADE, related_name="invito")
+    stato = models.CharField(max_length=12, choices=Stato, default=Stato.DA_INVIARE)
+    motivo = models.CharField(max_length=10, choices=Motivo, default=Motivo.ACCESSO)
+    token = models.CharField(max_length=64, blank=True, editable=False)
+    richiesto_da = models.ForeignKey(User, models.SET_NULL, null=True, related_name="+")
+    creato_il = models.DateTimeField(auto_now_add=True)
+    scade_il = models.DateTimeField(null=True, blank=True)
+    inviato_il = models.DateTimeField(null=True, blank=True)
+    errore = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        verbose_name = "invito su Sestante"
+        verbose_name_plural = "inviti su Sestante"
+
+    def __str__(self) -> str:
+        return self.get_stato_display()
+
+    @property
+    def scaduto(self) -> bool:
+        return self.scade_il is not None and self.scade_il <= timezone.now()
+
+    @property
+    def da_sistemare(self) -> bool:
+        return self.stato in ("IN_CORSO", "ERRORE", "SENZA_TOKEN") or (
+            self.stato == "INVIATO" and self.scaduto
+        )
+
+
+class RichiestaAccesso(models.Model):
+    """Coda della segreteria (D-65, D-66, D-42).
+
+    Le richieste dalla pagina pubblica nascono RICEVUTA senza nessun controllo, così la risposta è
+    la stessa per tutti; il confronto con l'anagrafica avviene dopo, e quelle che non corrispondono
+    si eliminano.
+    """
+
+    class Tipo(models.TextChoices):
+        ACCESSO = "ACCESSO", "Richiesta di accesso"
+        COLLEGAMENTO = "COLLEGAMENTO", "Collegamento al codice socio"
+        DELEGA = "DELEGA", "Email da sistemare per una delega"
+
+    class Stato(models.TextChoices):
+        RICEVUTA = "RICEVUTA", "Da controllare"
+        APERTA = "APERTA", "In attesa"
+        APPROVATA = "APPROVATA", "Approvata"
+        RIFIUTATA = "RIFIUTATA", "Rifiutata"
+        ANNULLATA = "ANNULLATA", "Annullata"
+
+    tipo = models.CharField(max_length=12, choices=Tipo)
+    stato = models.CharField(max_length=10, choices=Stato, default=Stato.APERTA, db_index=True)
+    codice_socio = models.CharField(max_length=12, blank=True)
+    email_dichiarata = models.EmailField(blank=True)  # quella che la persona dà per BuonaStrada
+    email_accesso = models.EmailField(blank=True)
+    capo = models.ForeignKey(
+        "anagrafica.Capo", models.CASCADE, null=True, blank=True, related_name="richieste_accesso"
+    )
+    utente = models.ForeignKey(
+        User, models.CASCADE, null=True, blank=True, related_name="richieste_accesso"
+    )
+    richiesto_da = models.ForeignKey(User, models.SET_NULL, null=True, blank=True, related_name="+")
+    ricevuta_il = models.DateTimeField(auto_now_add=True)
+    decisa_il = models.DateTimeField(null=True, blank=True)
+    decisa_da = models.ForeignKey(User, models.SET_NULL, null=True, blank=True, related_name="+")
+    motivo = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        verbose_name = "richiesta di accesso"
+        verbose_name_plural = "richieste di accesso"
+        ordering = ("ricevuta_il", "pk")
+
+    def __str__(self) -> str:
+        return f"{self.get_tipo_display()} ({self.get_stato_display()})"

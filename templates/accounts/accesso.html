@@ -2,5 +2,15 @@
 {% block page_title %}Accedi{% endblock %}
 {% block content %}
   <h1>Accedi</h1>
-  <p>Si entrerà con l'account SSO AGESCI Campania. L'accesso non è ancora attivo.</p>
+  {% if request.user.is_authenticated %}<p>Sei già entrato come {{ request.user.nome_visibile }}.</p>{% endif %}
+  {% if sestante %}
+    <p>Timone usa l'account unico delle piattaforme di AGESCI Campania.</p>
+    <p><a href="{{ sestante }}" class="btn-solid theme-primary btn-lg">Accedi con SSO AGESCI Campania</a></p>
+  {% else %}
+    <p>L'accesso non è ancora attivo.</p>
+  {% endif %}
+  {% if richieste_aperte %}
+    <h2 class="mt-7">Non hai ancora un accesso?</h2>
+    <p>Se sei un capo censito in Campania <a href="{% url 'accounts:richiesta_accesso' %}">chiedi l'accesso alla segreteria</a>.</p>
+  {% endif %}
 {% endblock %}

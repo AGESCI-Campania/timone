@@ -1,0 +1,9 @@
+{% autoescape off %}{{ testo }}
+{% if collegamento %}
+Apri in Timone: {{ collegamento }}
+{% endif %}
+--
+Timone – AGESCI Regione Campania
+{{ base_url }}
+{% if email_segreteria %}Per aiuto scrivi alla Segreteria regionale: {{ email_segreteria }}
+{% endif %}Messaggio automatico: non rispondere a questo indirizzo.{% endautoescape %}

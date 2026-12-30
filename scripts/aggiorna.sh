@@ -9,7 +9,10 @@
 #       scripts/aggiorna.sh v0.2.0          # una release precisa
 #       scripts/aggiorna.sh --si v0.2.0     # senza domande (solo verso versioni successive)
 #
-# --si     non chiede conferme
+# --si               non chiede conferme
+# --stato-file FILE  scrive l'avanzamento in JSON (per l'aggiornamento dal web)
+# --id N             id della richiesta dal web, riportato nel file di stato
+# --log FILE         copia anche qui tutto l'output (le ultime righe finiscono nel file di stato)
 #
 # Il repo resta in "detached HEAD" sul tag installato (ammesso dal § 3 di INTEGRAZIONE.md del
 # frontend; vedi docs/installazione.md). Eseguire come proprietario del repo (agesci), mai root.
@@ -29,22 +32,71 @@ source scripts/_timone.sh
 
 CONFERMA=true
 VERSIONE=""
+STATO_FILE=""
+ID_RICHIESTA="null"
+LOG_FILE=""
 
-uso() { sed -n '2,16p' "$RADICE/scripts/aggiorna.sh" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+uso() { sed -n '2,19p' "$RADICE/scripts/aggiorna.sh" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 while [[ $# -gt 0 ]]; do
 	case "$1" in
 		--si) CONFERMA=false; shift ;;
+		--stato-file) STATO_FILE="${2:?}"; shift 2 ;;
+		--id) ID_RICHIESTA="${2:?}"; shift 2 ;;
+		--log) LOG_FILE="${2:?}"; shift 2 ;;
 		-h|--help) uso 0 ;;
 		-*) avviso "Opzione sconosciuta: $1"; uso 1 ;;
 		*) VERSIONE="$1"; shift ;;
 	esac
 done
+[[ "$ID_RICHIESTA" == "null" || "$ID_RICHIESTA" =~ ^[0-9]+$ ]] || errore "--id non valido."
+if [[ -n "$LOG_FILE" ]]; then
+	mkdir -p "$(dirname "$LOG_FILE")"
+	exec > >(tee -a "$LOG_FILE") 2>&1
+fi
 
 richiedi_comandi docker git gzip
 (( EUID != 0 )) || errore "Non eseguire come root: entrare come agesci (sudo -iu agesci)."
 [[ -f .env ]] || errore ".env mancante: eseguire prima scripts/installa.sh"
 docker network inspect "$RETE_PROXY" >/dev/null 2>&1 || errore "Rete $RETE_PROXY mancante."
+[[ -z "$STATO_FILE" ]] || richiedi_comandi python3
 
+# --- Stato per la pagina web (scrittura atomica) --------------------------------------------
+# stato <fase> <messaggio> [percentuale] [esito]
+stato() {
+	[[ -n "$STATO_FILE" ]] || return 0
+	STATO_ID="$ID_RICHIESTA" STATO_VERSIONE="$VERSIONE" STATO_FASE="$1" STATO_MESSAGGIO="$2" \
+	STATO_PERCENTUALE="${3:-}" STATO_ESITO="${4:-}" STATO_LOG="$LOG_FILE" \
+	python3 - "$STATO_FILE" <<'PY'
+import datetime, json, os, sys, tempfile
+destinazione = sys.argv[1]
+e = os.environ
+righe = []
+if e["STATO_LOG"] and os.path.exists(e["STATO_LOG"]):
+    with open(e["STATO_LOG"], encoding="utf-8", errors="replace") as f:
+        righe = [r.rstrip("\n") for r in f.readlines()[-200:]]
+dati = {
+    "id": None if e["STATO_ID"] == "null" else int(e["STATO_ID"]),
+    "versione": e["STATO_VERSIONE"],
+    "fase": e["STATO_FASE"][:40],
+    "messaggio": e["STATO_MESSAGGIO"][:500],
+    "percentuale": int(e["STATO_PERCENTUALE"]) if e["STATO_PERCENTUALE"] else None,
+    "esito": e["STATO_ESITO"] or None,
+    "aggiornato_at": datetime.datetime.now().astimezone().isoformat(),
+    "log": righe,
+}
+cartella = os.path.dirname(os.path.abspath(destinazione))
+fd, tmp = tempfile.mkstemp(dir=cartella, prefix=".stato-")
+with os.fdopen(fd, "w", encoding="utf-8") as f:
+    json.dump(dati, f, ensure_ascii=False)
+os.chmod(tmp, 0o664)
+os.replace(tmp, destinazione)
+PY
+}
+# Errore fatale prima di aver toccato qualcosa: stato "fallito" ed uscita.
+fallisci() {
+	stato fine "$1" "" fallito
+	errore "$1"
+}
 chiedi() {
 	$CONFERMA || return 0
 	local risposta
@@ -76,24 +128,26 @@ migrazioni() {
 }
 
 # --- Quale versione ----------------------------------------------------------------------------
+stato presa_in_carico "Controllo della versione richiesta" 5
 richiedi_albero_pulito
-git fetch --tags --force --quiet || errore "Non riesco a scaricare le versioni da GitHub (git fetch)."
+git fetch --tags --force --quiet || fallisci "Non riesco a scaricare le versioni da GitHub (git fetch)."
 if [[ -z "$VERSIONE" ]]; then
 	VERSIONE="$(git tag -l 'v[0-9]*' --sort=-v:refname | head -1)"
-	[[ -n "$VERSIONE" ]] || errore "Nessuna release trovata (tag vX.Y.Z)."
+	[[ -n "$VERSIONE" ]] || fallisci "Nessuna release trovata (tag vX.Y.Z)."
 fi
-[[ "$VERSIONE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || errore "Versione non valida: $VERSIONE (atteso vX.Y.Z)."
-git rev-parse -q --verify "refs/tags/$VERSIONE" >/dev/null || errore "La release $VERSIONE non esiste."
+[[ "$VERSIONE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fallisci "Versione non valida: $VERSIONE (atteso vX.Y.Z)."
+git rev-parse -q --verify "refs/tags/$VERSIONE" >/dev/null || fallisci "La release $VERSIONE non esiste."
 PRIMA="$(git rev-parse HEAD)"
 NOME_PRIMA="$(git describe --tags --exact-match 2>/dev/null || git rev-parse --short HEAD)"
 if [[ "$(git rev-parse "$VERSIONE^{commit}")" == "$PRIMA" ]]; then
 	info "Timone è già alla versione $VERSIONE."
+	stato fine "Timone è già alla versione $VERSIONE." 100 completato
 	exit 0
 fi
 INSTALLATA="$(git describe --tags --abbrev=0 --match 'v[0-9]*' "$PRIMA" 2>/dev/null || true)"
 if [[ -n "$INSTALLATA" ]] && ! dopo "${VERSIONE#v}" "${INSTALLATA#v}"; then
 	avviso "La $VERSIONE non è successiva alla versione installata ($INSTALLATA)."
-	$CONFERMA || errore "Con --si si può solo passare a una versione successiva."
+	$CONFERMA || fallisci "Con --si si può solo passare a una versione successiva."
 	chiedi "Tornare comunque alla $VERSIONE?" || exit 1
 fi
 info "Aggiornamento da $NOME_PRIMA a $VERSIONE."
@@ -112,11 +166,12 @@ if [[ -n "$mancanti" ]]; then
 	avviso "La $VERSIONE richiede variabili nuove in .env (vedi i commenti in .env.template):"
 	# shellcheck disable=SC2001
 	sed 's/^/      /' <<<"$mancanti" >&2
-	errore "Aggiungere a .env: $(tr '\n' ' ' <<<"$mancanti")e rilanciare l'aggiornamento."
+	fallisci "Aggiungere a .env: $(tr '\n' ' ' <<<"$mancanti")e rilanciare l'aggiornamento."
 fi
 chiedi "Aggiornare ora a $VERSIONE?" || exit 1
 
 # --- Manutenzione e backup ---------------------------------------------------------------------
+stato manutenzione "Attivo la manutenzione" 15
 GIA_IN_MANUTENZIONE=false
 if [[ "$(manage manutenzione stato 2>/dev/null | tail -n 1)" == "attiva" ]]; then
 	GIA_IN_MANUTENZIONE=true
@@ -131,7 +186,9 @@ togli_manutenzione() {
 		|| avviso "Togli la manutenzione con: docker compose exec web uv run python manage.py manutenzione disattiva"
 }
 
-mkdir -p backups
+stato backup "Backup del database" 25
+# aggiornamenti è montata nel container: se mancasse la creerebbe Docker come root
+mkdir -p backups aggiornamenti
 BACKUP="backups/timone-db-$(date +%Y%m%d-%H%M%S)-pre-${VERSIONE#v}.sql.gz"
 info "Backup del database in $BACKUP"
 # Contiene dati personali: leggibile solo da proprietario e gruppo, come gli archivi di backup.sh.
@@ -140,33 +197,37 @@ info "Backup del database in $BACKUP"
 if ! docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' | (umask 027; gzip > "$BACKUP") \
 	|| [[ ! -s "$BACKUP" ]]; then
 	togli_manutenzione
-	errore "Backup del database non riuscito: aggiornamento annullato."
+	fallisci "Backup del database non riuscito: aggiornamento annullato."
 fi
 # Tengo gli ultimi 10 backup di aggiornamento
 find backups -maxdepth 1 -name 'timone-db-*.sql.gz' | sort -r | tail -n +11 | xargs -r rm -f
 if ! MIGRAZIONI_PRIMA="$(migrazioni)"; then
 	togli_manutenzione
-	errore "Non riesco a leggere le migrazioni dal database: aggiornamento annullato."
+	fallisci "Non riesco a leggere le migrazioni dal database: aggiornamento annullato."
 fi
 
 # --- La versione nuova ---------------------------------------------------------------------------
+stato download "Passo al codice della $VERSIONE" 35
 if ! git -c advice.detachedHead=false checkout --quiet "$VERSIONE"; then
 	togli_manutenzione
-	errore "Non riesco a passare al codice della $VERSIONE: resto alla $NOME_PRIMA."
+	fallisci "Non riesco a passare al codice della $VERSIONE: resto alla $NOME_PRIMA."
 fi
 # Le funzioni caricate all'avvio sono della versione precedente: da qui valgono quelle nuove
 # (es. unit systemd cambiate dalla release)
 source scripts/_comune.sh
 source scripts/_timone.sh
+stato build "Costruzione delle immagini (qualche minuto)" 45
 conserva_immagini
 if ! costruisci_immagini --pull; then
 	git -c advice.detachedHead=false checkout --quiet "$PRIMA"
 	ripristina_immagini || true
 	togli_manutenzione
-	errore "La costruzione della $VERSIONE non è riuscita: resto alla $NOME_PRIMA."
+	fallisci "La costruzione della $VERSIONE non è riuscita: resto alla $NOME_PRIMA."
 fi
 docker compose pull --ignore-buildable --quiet || avviso "Pull delle immagini esterne non riuscito: uso quelle presenti."
+stato avvio "Avvio della $VERSIONE (migrazioni del database comprese)" 70
 docker compose up -d --remove-orphans || true
+stato verifica "Attendo che tutti i servizi rispondano" 85
 if servizi_sani 600 "${SERVIZI_SALUTE[@]}"; then
 	# Dati iniziali della release: idempotente, crea solo ciò che manca. Un errore qui non
 	# annulla l'aggiornamento.
@@ -177,11 +238,14 @@ if servizi_sani 600 "${SERVIZI_SALUTE[@]}"; then
 	# Unit systemd: idempotenti, senza sudo stampano il comando per l'amministratore
 	installa_servizio_systemd timone "$UNIT_PROXY"
 	installa_backup_systemd
+	allinea_aggiornamenti_systemd
 	info "Fatto: Timone è alla versione $VERSIONE. Backup del database: $BACKUP"
+	stato fine "Timone è alla versione $VERSIONE." 100 completato
 	exit 0
 fi
 
 # --- Non risponde: torno alla versione precedente -----------------------------------------------
+stato rollback "La $VERSIONE non risponde: torno alla $NOME_PRIMA" 90
 avviso "La $VERSIONE non risponde: torno alla $NOME_PRIMA."
 docker compose logs --tail 40 web || true
 CAMBIATO=false
@@ -197,18 +261,22 @@ if $CAMBIATO; then
 	ripristina_immagini || costruisci_immagini || avviso "Non riesco a ripristinare le immagini della $NOME_PRIMA: costruirle con docker compose build web nginx."
 	docker compose stop web scheduler || true
 	docker compose up -d --no-deps nginx || true
-	avviso "La $VERSIONE ha già cambiato il database: prima di riavviare la $NOME_PRIMA ripristinare il backup $BACKUP (vedi docs/installazione.md, «Aggiornamento non riuscito con il database cambiato»). Timone resta in manutenzione."
+	messaggio="La $VERSIONE ha già cambiato il database: prima di riavviare la $NOME_PRIMA ripristinare il backup $BACKUP (vedi docs/installazione.md, «Aggiornamento non riuscito con il database cambiato»). Timone resta in manutenzione."
+	avviso "$messaggio"
+	stato fine "$messaggio" "" fallito
 	exit 1
 fi
 # Le immagini della versione precedente sono ancora lì (conserva_immagini): niente build.
 if ! ripristina_immagini && ! costruisci_immagini; then
-	errore "Non riesco a ripristinare la $NOME_PRIMA: Timone resta in manutenzione. Backup: $BACKUP"
+	fallisci "Non riesco a ripristinare la $NOME_PRIMA: Timone resta in manutenzione. Backup: $BACKUP"
 fi
 docker compose up -d --remove-orphans || true
 if servizi_sani 600 "${SERVIZI_SALUTE[@]}"; then
 	togli_manutenzione
+	stato fine "Aggiornamento non riuscito: Timone è tornato alla $NOME_PRIMA (database invariato)." "" fallito
 	avviso "Timone è di nuovo alla $NOME_PRIMA e risponde. Il database non era cambiato."
 else
+	stato fine "Né la $VERSIONE né la $NOME_PRIMA rispondono: Timone resta in manutenzione. Backup: $BACKUP" "" fallito
 	avviso "Neanche la $NOME_PRIMA risponde: Timone resta in manutenzione. Backup: $BACKUP"
 fi
 exit 1

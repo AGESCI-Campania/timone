@@ -17,6 +17,7 @@ mise.local.toml
 .coverage
 htmlcov
 backups
+aggiornamenti
 logs
 media
 privati

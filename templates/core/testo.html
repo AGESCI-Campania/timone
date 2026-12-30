@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block page_title %}{{ modello.nome }}{% endblock %}
+{% block content %}
+  <p><a href="{% url 'core:testi' %}">Testi delle email</a></p>
+  <h1>{{ modello.nome }}</h1>
+  <div class="row g-7">
+    <div class="col-12 lg:col-6">
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <p>
+          <button type="submit" name="azione" value="salva" class="btn-solid theme-primary">Salva</button>
+          <button type="submit" name="azione" value="anteprima" class="btn-outline theme-secondary">Anteprima</button>
+        </p>
+      </form>
+      {% if cambiato %}
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit" name="azione" value="originale" class="btn-outline theme-danger">Torna al testo originale</button>
+        </form>
+      {% endif %}
+      <h2 class="fs-lg mt-5">Parole che Timone sostituisce</h2>
+      <ul>
+        {% for nome, variabile in variabili %}<li><code>{{ nome }}</code>: {{ variabile.descrizione }}{% if variabile.obbligatoria %} (indispensabile){% endif %}</li>{% endfor %}
+      </ul>
+    </div>
+    <div class="col-12 lg:col-6">
+      <h2 class="fs-lg">Anteprima con dati di esempio</h2>
+      <div class="card"><div class="card-body">
+        <p><strong>{{ anteprima.0 }}</strong></p>
+        {{ anteprima.2 }}
+      </div></div>
+      <p class="fg-2">In fondo Timone aggiunge il pulsante per aprire la pagina, quando serve, e i recapiti della segreteria.</p>
+    </div>
+  </div>
+{% endblock %}

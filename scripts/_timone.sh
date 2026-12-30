@@ -51,6 +51,84 @@ installa_backup_systemd() {
 		scripts/backup.sh timone.service
 }
 
+# Aggiornamento dal web, FACOLTATIVO: Django scrive aggiornamenti/richiesta.json (bind mount),
+# timone-aggiorna.path lo vede e avvia timone-aggiorna.service, che lancia
+# scripts/esegui-aggiornamento.sh come proprietario del repo. Il container non ha mai accesso a
+# Docker. Lo installa solo l'amministratore del server (docs/installazione.md § 10); il file
+# aggiornamenti/installato accende la pagina di Timone.
+unita_aggiornamenti() { # $1 = cartella in cui scrivere le unit
+	local dir utente docker_bin
+	dir="$(pwd -P)"
+	utente="$(stat -c %U "$dir")"
+	docker_bin="$(command -v docker)"
+	cat > "$1/timone-aggiorna.service" <<UNIT
+# Generato da scripts/_timone.sh di ${dir} — non modificare a mano.
+[Unit]
+Description=AGESCI Campania - aggiornamento di Timone richiesto dal web
+Wants=docker.service
+After=docker.service timone.service
+
+[Service]
+Type=oneshot
+User=${utente}
+WorkingDirectory=${dir}
+Environment=PATH=$(dirname "$docker_bin"):/usr/local/bin:/usr/bin:/bin
+ExecStart=${dir}/scripts/esegui-aggiornamento.sh
+TimeoutStartSec=45min
+UNIT
+	cat > "$1/timone-aggiorna.path" <<UNIT
+# Generato da scripts/_timone.sh di ${dir} — non modificare a mano.
+[Unit]
+Description=AGESCI Campania - richieste di aggiornamento di Timone dal web
+
+[Path]
+PathExists=${dir}/aggiornamenti/richiesta.json
+Unit=timone-aggiorna.service
+
+[Install]
+WantedBy=paths.target
+UNIT
+}
+# Da amministratore, con sudo. Ripetibile.
+installa_aggiornamenti_systemd() {
+	local cartella="/etc/systemd/system" tmp nome utente
+	(( EUID == 0 )) || errore "Va eseguito da un amministratore, con sudo."
+	[[ -d /run/systemd/system ]] || errore "systemd non disponibile."
+	utente="$(stat -c %U .)"
+	[[ "$utente" != "root" ]] || errore "La cartella del repo deve essere di agesci, non di root."
+	tmp="$(mktemp -d)"
+	unita_aggiornamenti "$tmp"
+	for nome in timone-aggiorna.service timone-aggiorna.path; do
+		install -m 644 "$tmp/$nome" "$cartella/$nome"
+	done
+	rm -rf "$tmp"
+	systemctl daemon-reload
+	systemctl enable --now --quiet timone-aggiorna.path
+	runuser -u "$utente" -- mkdir -p aggiornamenti
+	runuser -u "$utente" -- touch aggiornamenti/installato
+	info "Aggiornamento dal web installato."
+}
+rimuovi_aggiornamenti_systemd() {
+	(( EUID == 0 )) || errore "Va eseguito da un amministratore, con sudo."
+	systemctl disable --now --quiet timone-aggiorna.path || true
+	rm -f /etc/systemd/system/timone-aggiorna.{path,service} aggiornamenti/installato
+	systemctl daemon-reload
+	info "Aggiornamento dal web rimosso."
+}
+# Da aggiorna.sh: se è installato e una release ha cambiato le unit, dice come aggiornarle.
+allinea_aggiornamenti_systemd() {
+	local cartella="/etc/systemd/system" tmp
+	[[ -f "$cartella/timone-aggiorna.path" ]] || return 0
+	tmp="$(mktemp -d)"
+	unita_aggiornamenti "$tmp"
+	if ! cmp -s "$tmp/timone-aggiorna.service" "$cartella/timone-aggiorna.service" \
+		|| ! cmp -s "$tmp/timone-aggiorna.path" "$cartella/timone-aggiorna.path"; then
+		avviso "Le unit dell'aggiornamento dal web sono cambiate: le aggiorna un amministratore con"
+		avviso "  sudo bash -c 'cd $(pwd -P) && source scripts/_comune.sh && source scripts/_timone.sh && installa_aggiornamenti_systemd'"
+	fi
+	rm -rf "$tmp"
+}
+
 # Costruisce le immagini una alla volta (Django, poi nginx): in parallelo il picco di memoria
 # può far terminare la build per memoria esaurita su un server piccolo.
 costruisci_immagini() {

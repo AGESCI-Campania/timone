@@ -16,3 +16,14 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Andrea le rive
 | F1 | Il capo vede la propria scheda? | No: la vedono solo segreteria e amministratore | `visibili` in `anagrafica/models.py` |
 | F1 | Unione di due zone create per errore | Aggiunta, solo per la segreteria; non si può annullare e la pagina lo dice | `organizzazione/services.py` |
 | Base | Librerie da verificare in F1 (A-01) | django-fsm-2 e django-hijack compatibili con Django 6.1 e usate; al posto di django-auditlog uno storico proprio, che non registra mai i valori riservati | `core/storico.py` |
+| F2 | Chi può usare Timone al posto di un altro | Segreteria e amministratori; la segreteria non può farlo con Incaricati all'Organizzazione, Responsabili regionali e amministratori, perché verificherebbe e autorizzerebbe da sola le note | `rango` in `accounts/permessi.py` |
+| F2 | Chi gestisce gli account | La segreteria tutti, tranne gli amministratori e sé stessa. **Da valutare**: può anche correggere email e collegamento di un Incaricato all'Organizzazione; resta nello storico | `puo_gestire` in `accounts/permessi.py` |
+| F2 | Richieste di accesso pubbliche | Risposta sempre uguale; la verifica avviene dopo ed elimina quelle sbagliate. 5 l'ora per indirizzo, 300 in tutto | `accounts/richieste.py`, `views_profilo.py` |
+| F2 | Conservazione delle richieste di accesso decise | Non prevista dalla specifica: per ora restano fino all'anonimizzazione del capo. **Da decidere** | `accounts/anonimizzazione.py` |
+| F2 | Ruolo tolto su Sestante | Vale dal prossimo accesso; per bloccare subito si disattiva l'account | `accounts/adapters.py` |
+| F2 | Email cambiata su Sestante | Si aggiorna anche su Timone, se è libera | `accounts/adapters.py` |
+| F2 | Informativa sulla privacy | La segreteria prepara la bozza, la pubblica solo l'amministratore e solo senza parti da completare | `core/informativa.py` |
+| F2 | Scelta di un delegato | Codice socio e cognome insieme, per non rivelare di chi è un codice | `DelegaForm` |
+| F2 | Ruolo tolto prima dell'iscrizione | Si revoca anche l'invito, se era nato per quel ruolo | `accounts/inviti.py` |
+| F2 | Immagini Gravatar | Ignorate: servirebbe aprire la pagina a un altro sito | `accounts/foto.py` |
+| F2 | Account di un capo diventato anonimo | Disattivato e senza dati personali; chi ha ancora un ruolo non diventa anonimo | `accounts/anonimizzazione.py` |

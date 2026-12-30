@@ -3,9 +3,24 @@
 {% block content %}
   <h1>Timone</h1>
   <p class="fs-lg">La piattaforma amministrativa di AGESCI Regione Campania.</p>
-  {% if request.user.is_superuser %}
-    <p><a href="{% url 'admin:index' %}" class="btn-solid theme-primary">Amministrazione tecnica</a></p>
+  {% if not request.user.is_authenticated %}
+    <p>Entra con il tuo account SSO AGESCI Campania.</p>
+    <p><a href="{% url 'account_login' %}" class="btn-solid theme-primary">Accedi</a></p>
   {% else %}
-    <p>La piattaforma è in allestimento: le funzioni non sono ancora disponibili.</p>
+    {% if request.user.is_superuser %}
+      <p><a href="{% url 'admin:index' %}" class="btn-solid theme-primary">Amministrazione tecnica</a></p>
+    {% elif not request.user.capo_id %}
+      <div class="alert theme-warning"><p>Il tuo account non è ancora collegato a un capo. <a href="{% url 'accounts:collegamento' %}">Indica il tuo codice socio</a>.</p></div>
+    {% endif %}
+    <h2>Cose da fare</h2>
+    {% if cose_da_fare %}
+      <ul>
+        {% for cosa in cose_da_fare %}
+          <li><a href="{{ cosa.url }}">{{ cosa.etichetta }}</a>{% if cosa.numero is not None %} <span class="badge {% if cosa.urgente %}theme-danger{% else %}theme-primary{% endif %}">{{ cosa.numero }}</span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>Niente in sospeso.</p>
+    {% endif %}
   {% endif %}
 {% endblock %}

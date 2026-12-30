@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+{% block page_title %}Aggiornamenti{% endblock %}
+{% block content %}
+  <p><a href="{% url 'core:impostazioni' %}">Impostazioni</a></p>
+  <h1>Aggiornamenti</h1>
+  <p>Versione installata: <strong>{{ installata }}</strong></p>
+  {% if release.versione %}
+    <p>Ultima versione pubblicata: <strong>{{ release.versione }}</strong>{% if release.pubblicata_il %} del {{ release.pubblicata_il|date:"d/m/Y" }}{% endif %}{% if release.url %} · <a href="{{ release.url }}" rel="noopener">note su GitHub</a>{% endif %}</p>
+    {% if release.note %}<details><summary>Novità</summary><pre>{{ release.note }}</pre></details>{% endif %}
+  {% endif %}
+  {% if release.errore %}<div class="alert theme-warning"><p>{{ release.errore }}</p></div>{% endif %}
+  <p class="fg-2">Ultimo controllo: {% if release.controllata_il %}{{ release.controllata_il|date:"d/m/Y H:i" }}{% else %}mai{% endif %}.</p>
+  <form method="post">{% csrf_token %}<button name="azione" value="controlla" class="btn-outline theme-primary">Controlla ora</button></form>
+  {% if not installato %}
+    <div class="alert theme-info mt-5"><p>L'aggiornamento da questa pagina non è attivo: lo deve installare chi amministra il server. Fino ad allora si aggiorna dal server.</p></div>
+  {% elif disponibile and not in_corso %}
+    {% if recente %}
+      <form method="post" class="mt-5">{% csrf_token %}<input type="hidden" name="versione" value="{{ release.versione }}"><button name="azione" value="aggiorna" class="btn-solid theme-primary">Aggiorna a {{ release.versione }}</button></form>
+      <p class="fg-2">Timone resta fermo per qualche minuto. Il server salva prima il database e, se qualcosa non va, torna alla versione di adesso.</p>
+    {% else %}
+      <p class="mt-5">Per aggiornare devi essere entrato da meno di 5 minuti: <a href="{% url 'account_logout' %}">esci</a> e rientra.</p>
+    {% endif %}
+  {% endif %}
+  <div id="riavvio" class="alert theme-info mt-5" role="status" hidden><p>Timone si sta riavviando: questa pagina riprende da sola.</p></div>
+  <div id="avanzamento"{% if in_corso %} data-in-corso{% endif %}>
+    {% if ultima %}
+      <div class="card mt-5"><div class="card-body">
+        <h2 class="fs-lg">{{ ultima.versione }}: {{ ultima.get_stato_display }}</h2>
+        {% if ultima.percentuale is not None %}<progress class="w-100" max="100" value="{{ ultima.percentuale }}">{{ ultima.percentuale }}%</progress>{% endif %}
+        <p>{{ ultima.messaggio }}</p>
+        {% if in_corso.stato == "IN_ATTESA" %}<form method="post">{% csrf_token %}<button name="azione" value="annulla" class="btn-outline theme-danger">Annulla la richiesta</button></form>{% endif %}
+        {% if ultima.log %}<details><summary>Registro</summary><pre>{{ ultima.log }}</pre></details>{% endif %}
+      </div></div>
+    {% endif %}
+  </div>
+  <h2 class="mt-7">Richieste precedenti</h2>
+  <ul>{% for r in richieste %}<li>{{ r.richiesta_il|date:"d/m/Y H:i" }}: da {{ r.versione_partenza }} a {{ r.versione }}, {{ r.get_stato_display|lower }}{% if r.richiesta_da %} ({{ r.richiesta_da.nome_visibile }}){% endif %}</li>{% empty %}<li>Nessuna.</li>{% endfor %}</ul>
+{% endblock %}
+{% block extra_js %}{{ block.super }}<script src="{% static 'timone/js/aggiornamenti.js' %}" defer></script>{% endblock %}

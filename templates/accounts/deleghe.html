@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block page_title %}Le tue deleghe{% endblock %}
+{% block content %}
+  <p><a href="{% url 'accounts:profilo' %}">Il tuo profilo</a></p>
+  <h1>Le tue deleghe</h1>
+  <p>Chi riceve la delega può fare le stesse cose che fai tu con quel ruolo, fino al giorno indicato. Se il tuo ruolo finisce prima, finisce anche la delega.</p>
+  <h2>Deleghe attive</h2>
+  <ul>
+    {% for d in deleghe %}
+      <li>{{ d.utente.nome_visibile }}: {{ d.get_tipo_display }}{% if d.centro %}, {{ d.centro }}{% endif %}, fino al {{ d.al|date:"d/m/Y" }}
+        <form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="ruolo" value="{{ d.pk }}"><button type="submit" name="azione" value="revoca" class="btn-outline theme-danger btn-sm">Revoca</button></form></li>
+    {% empty %}<li>Nessuna.</li>{% endfor %}
+  </ul>
+  {% if delegabili %}
+    <h2 class="mt-7">Nuova delega</h2>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn-solid theme-primary">Dai la delega</button>
+    </form>
+    <p class="fg-2">Se la persona non ha ancora un account riceve un invito alla sua email di BuonaStrada.</p>
+  {% else %}
+    <p>In questo momento non hai ruoli che si possono delegare.</p>
+  {% endif %}
+{% endblock %}
