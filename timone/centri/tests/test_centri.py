@@ -1,6 +1,7 @@
 """Centri di costo e budget (D-24, § 8)."""
 
 import io
+import zipfile
 
 import pytest
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -223,3 +224,21 @@ def test_lo_storico_del_centro_non_contiene_nomi(crea_utente, crea_capo, albero)
     for voce in voci:
         assert "Inventata" not in f"{voce.descrizione} {voce.dettagli}"
         assert "@" not in f"{voce.descrizione} {voce.dettagli}"
+
+
+def test_import_rifiuta_i_file_gonfiati_o_rovinati():
+    buono = xlsx(["A", "Alfa", None, None, None])
+    gonfio, rovinato = io.BytesIO(), io.BytesIO()
+    with (
+        zipfile.ZipFile(buono) as da,
+        zipfile.ZipFile(gonfio, "w", zipfile.ZIP_DEFLATED) as uno,
+        zipfile.ZipFile(rovinato, "w", zipfile.ZIP_DEFLATED) as due,
+    ):
+        for voce in da.namelist():
+            foglio = voce.endswith("sheet1.xml")
+            uno.writestr(voce, da.read(voce) + (b" " * 60 * 1024 * 1024 if foglio else b""))
+            due.writestr(voce, b"<worksheet><sheetData><row" if foglio else da.read(voce))
+    for file in (gonfio, rovinato):
+        file.seek(0)
+        with pytest.raises(importazione.FileNonValido):
+            importazione.leggi(file)
