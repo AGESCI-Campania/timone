@@ -6,13 +6,14 @@ import io
 from pathlib import Path
 
 import pytest
-from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.exceptions import PermissionDenied
 from django.utils import timezone
 from pypdf import PdfReader
 
+from timone.bilanci import ganci
 from timone.centri.budget import situazione
 from timone.centri.models import Budget
-from timone.eventi.models import Evento
+from timone.eventi import services as eventi
 from timone.note_spese import caricamento, compilazione, conti, pdf, transizioni
 from timone.note_spese.interfacce import piattaforma
 from timone.note_spese.models import CategoriaSpesa, Localita, NotaSpese, TariffaChilometrica
@@ -184,11 +185,10 @@ def test_unire_un_evento_sposta_le_note(crea_nota, capo, segreteria, evento):
     doppione = piattaforma().crea_evento({"titolo": "Campo prova"}, capo)
     assert not doppione.convalidato
     nota = crea_nota(capo, evento=doppione)
-    assert transizioni.unisci_eventi(doppione, evento, segreteria) == 1
+    eventi.unisci(doppione, evento, utente=segreteria)
     assert NotaSpese.objects.get(pk=nota.pk).evento == evento
     assert doppione not in piattaforma().eventi()
-    with pytest.raises(ValidationError, match="unire"):  # un evento convalidato non si unisce
-        transizioni.unisci_eventi(evento, Evento.objects.create(titolo="Altro"), segreteria)
+    assert ganci.note_liquidate(evento) == 0  # inviata o no, conta solo quando è pagata
 
 
 # --- D-03

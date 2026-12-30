@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block page_title %}Eventi e bilanci{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-4 mb-5">
+    <h1 class="mb-0">Eventi e bilanci</h1>
+    {% if segreteria %}
+      <div class="d-flex flex-wrap gap-3">
+        <a class="btn-solid theme-primary" href="{% url 'eventi:nuovo' %}">Nuovo evento</a>
+        <a class="btn-outline theme-primary" href="{% url 'eventi:carica' %}">Carica da Excel</a>
+      </div>
+    {% endif %}
+  </div>
+  <form method="get" class="row g-5 align-items-end mb-7">
+    <div class="col-12 md:col-4"><label for="cerca">Cerca</label><input class="form-control" type="search" id="cerca" name="cerca" value="{{ cerca }}" placeholder="Titolo, luogo o codice BuonaCaccia"></div>
+    <div class="col-6 md:col-3"><label for="stato">Stato</label>
+      <select class="form-control" id="stato" name="stato">
+        <option value="">Tutti</option>
+        {% for valore, nome in stati %}<option value="{{ valore }}"{% if valore == stato %} selected{% endif %}>{{ nome }}</option>{% endfor %}
+      </select></div>
+    <div class="col-6 md:col-2"><label for="anno">Anno scout</label>
+      <select class="form-control" id="anno" name="anno">
+        <option value="">Tutti</option>
+        {% load timone %}{% for a in anni %}<option value="{{ a }}"{% if a == anno %} selected{% endif %}>{{ a|anno_scout }}</option>{% endfor %}
+      </select></div>
+    <div class="col-12 md:col-2"><button class="btn-solid theme-primary">Filtra</button></div>
+  </form>
+  <div class="list-group">
+    {% for voce in voci %}
+      <a class="list-group-item list-group-item-action" href="{% url 'bilanci:evento' voce.evento.pk %}">
+        <span class="d-flex flex-wrap justify-content-between gap-3">
+          <strong>{{ voce.evento.titolo }}</strong>
+          <span class="d-flex flex-wrap gap-2">
+            {% if not voce.evento.convalidato %}<span class="badge theme-warning">Da convalidare</span>{% endif %}
+            {% if voce.ritardo %}<span class="badge theme-danger">In ritardo</span>{% endif %}
+            <span class="badge theme-primary">{{ voce.stato }}</span>
+          </span>
+        </span>
+        <span class="d-block fg-2">
+          {{ voce.evento.tipo|default:"Tipo da indicare" }}{% if voce.evento.dal %} · {{ voce.evento.dal|date:"d/m/Y" }}{% if voce.evento.al %}–{{ voce.evento.al|date:"d/m/Y" }}{% endif %}{% endif %}{% if voce.evento.localita %} · {{ voce.evento.localita }}{% endif %}
+        </span>
+        <span class="d-block fg-2">
+          {% for capo in voce.capicampo %}{{ capo.nome_completo }}{% if not forloop.last %}, {% endif %}{% empty %}Senza capicampo{% endfor %}
+          {% if voce.corrente and voce.corrente.scadenza %} · scadenza {{ voce.corrente.get_fase_display|lower }}: {{ voce.corrente.scadenza|date:"d/m/Y" }}{% endif %}
+        </span>
+      </a>
+    {% empty %}
+      <p>Nessun evento trovato.</p>
+    {% endfor %}
+  </div>
+  {% if pagina.has_other_pages %}
+    <nav class="d-flex justify-content-between mt-5" aria-label="Pagine">
+      {% if pagina.has_previous %}<a href="{% querystring pagina=pagina.previous_page_number %}">Precedenti</a>{% else %}<span></span>{% endif %}
+      <span>Pagina {{ pagina.number }} di {{ pagina.paginator.num_pages }}</span>
+      {% if pagina.has_next %}<a href="{% querystring pagina=pagina.next_page_number %}">Successivi</a>{% else %}<span></span>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

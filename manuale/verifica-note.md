@@ -57,7 +57,7 @@ Quando arrivano, usa **Originali di carta ricevuti**. Se mancano la nota si può
 
 - **Nota per altri**: la segreteria compila e invia per un capo o per una persona non socia, che si può
   registrare dalla stessa pagina.
-- **Eventi da convalidare**: gli eventi creati dai capi. Convalidali, oppure uniscili all'evento giusto se
+- **Eventi e bilanci → Eventi da convalidare**: gli eventi creati dai capi. Convalidali, oppure uniscili all'evento giusto se
   c'era già: le note si spostano da sole. L'unione non si annulla.
 
 ## Chiusura dell'anno

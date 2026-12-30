@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block page_title %}Tipi di evento{% endblock %}
+{% block content %}
+  <h1>Tipi di evento</h1>
+  <p>Il tipo decide quale versione del bilancio si compila. Un cambio non tocca i bilanci già inviati.</p>
+  <p><a class="btn-solid theme-primary" href="{% url 'eventi:tipo_nuovo' %}">Nuovo tipo</a></p>
+  <div class="table-responsive"><table class="table"><thead><tr><th scope="col">Nome</th><th scope="col">Versione del bilancio</th><th scope="col">Stato</th></tr></thead>
+    <tbody>{% for t in tipi %}<tr><td><a href="{% url 'eventi:tipo' t.pk %}">{{ t.nome }}</a></td><td>{{ t.get_variante_display }}</td><td>{% if t.attivo %}Attivo{% else %}Non più usato{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="3">Nessun tipo.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

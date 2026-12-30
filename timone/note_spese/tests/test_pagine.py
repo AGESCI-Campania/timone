@@ -106,7 +106,6 @@ def test_le_pagine_della_segreteria(crea_nota, segreteria, capo, evento, entra):
         "elenco",
         "nuova_per_altri",
         "nuovo_esterno",
-        "eventi",
         "nuovo_evento",
         "chiusura",
     ):
@@ -127,8 +126,9 @@ def test_evento_creato_da_un_capo_poi_convalidato_o_unito(capo, segreteria, even
     assert not nuovo.convalidato and risposta.url.endswith(f"?evento={nuovo.pk}")
     assert "Mio evento" in client.get(risposta.url).content.decode()
     client = entra(segreteria)
-    assert client.get(url("evento", nuovo.pk)).status_code == 200
-    client.post(url("evento", nuovo.pk), {"evento": evento.pk})
+    pagina = reverse("eventi:unisci", args=[nuovo.pk])
+    assert client.get(pagina).status_code == 200
+    client.post(pagina, {"destinazione": evento.pk})
     nuovo.refresh_from_db()
     assert nuovo.unito_a == evento
 
@@ -139,9 +139,9 @@ def test_evento_creato_da_un_capo_poi_convalidato_o_unito(capo, segreteria, even
         (None, set()),
         ("IRO", {"impostazioni", "elenco"}),
         ("RR", set()),
-        ("SEGRETERIA", {"elenco", "chiusura", "eventi", "nuova_per_altri", "nuovo_esterno", "lavoro"}),
+        ("SEGRETERIA", {"elenco", "chiusura", "nuova_per_altri", "nuovo_esterno", "lavoro"}),
         ("ADMIN", {
-            "elenco", "chiusura", "eventi", "nuova_per_altri", "nuovo_esterno", "lavoro",
+            "elenco", "chiusura", "nuova_per_altri", "nuovo_esterno", "lavoro",
             "impostazioni", "nuova_categoria", "nuova_tariffa",
         }),
     ],
@@ -149,7 +149,7 @@ def test_evento_creato_da_un_capo_poi_convalidato_o_unito(capo, segreteria, even
 def test_pagine_per_ruolo(ruolo, nomi_permessi, crea_utente, entra):
     client = entra(crea_utente(*([ruolo] if ruolo else [])))
     for nome in (
-        "chiusura", "eventi", "nuova_per_altri", "nuovo_esterno", "lavoro", "impostazioni",
+        "chiusura", "nuova_per_altri", "nuovo_esterno", "lavoro", "impostazioni",
         "nuova_categoria", "nuova_tariffa",
     ):  # fmt: skip
         atteso = 200 if nome in nomi_permessi else 403

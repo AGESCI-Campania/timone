@@ -49,3 +49,16 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Andrea le rive
 | F5 | Anno chiuso | Non si riapre | `chiudi_anno` in `note_spese/transizioni.py` |
 | F5 | Eventi creati dai capi | Si uniscono solo quelli non ancora convalidati | `note_spese/piattaforma_timone.py` |
 | F5 | Avvisi sulle note | Motivi e dettagli solo nell'email; la notifica sul telefono dice solo che cosa è successo | `avvisa` in `note_spese/piattaforma_timone.py` |
+| F3 | Dichiarazione in perdita, con l'IBAN dei capicampo (**da confermare**) | La scaricano solo capicampo, delegati e segreteria; Incaricati all'Organizzazione e Responsabili regionali vedono che c'è ma non la aprono | `puo_scaricare` in `bilanci/documenti.py` |
+| F3 | Avanzo con l'IBAN della Regione non ancora inserito | Il consuntivo si invia lo stesso; la dichiarazione si crea dopo con un pulsante | `genera_dichiarazione` in `bilanci/documenti.py` |
+| F3 | Statistiche (**da confermare**) | Non ripetono due errori del foglio 10 del modello (quote di BuonaCaccia contate due volte, colonna della banca ignorata): i totali possono essere diversi dall'Excel. Ci sono tutti e sei i campi della segreteria del modello | `contesto_statistiche` in `bilanci/documenti.py` |
+| F3 | Quote a consuntivo | Tutte in cassa o in banca, anche dove il modello annerisce la banca; a preventivo solo cassa | `bilanci/voci.py` |
+| F3 | Delega per un evento | Una alla volta per capocampo, a un capo indicato con codice socio e cognome; senza data di fine dell'evento non scade | `eventi/services.py` |
+| F3 | «Consuntivo da compilare» | Comincia quando si indica il primo compilatore del consuntivo | `stato` in `bilanci/transizioni.py` |
+| F3 | Dati necessari per l'invio | Tipo, date e località; la versione del bilancio si fissa lì | `invia` in `bilanci/transizioni.py` |
+| F3 | Riapertura del preventivo | Bloccata se il consuntivo è inviato o ha già righe o entrate | `motivo_blocco_riapertura` in `bilanci/transizioni.py` |
+| F3 | Import degli eventi | Una sola anomalia blocca tutto; il capocampo 2 vuoto non toglie quello presente | `eventi/importa.py` |
+| F3 | Eventi creati dai capi | Nell'elenco degli eventi li vede solo la segreteria fino alla convalida; si uniscono solo se non hanno capicampo né bilancio | `eventi/visibilita.py`, `eventi/services.py` |
+| F3 | Promemoria dei bilanci | Dalle 8; a chi ha appena ricevuto l'evento niente promemoria arretrati | `bilanci/promemoria.py` |
+| F3 | Righe di prima nota | Al massimo 500 per fase (il modello ne ha 147) | `RIGHE_MASSIME` in `bilanci/services.py` |
+| F3 | Capicampo, delegati e compilatori di bilanci inviati | Restano identificabili per 10 anni, come chi ha note spese | `capo_trattenuto` in `bilanci/services.py` |

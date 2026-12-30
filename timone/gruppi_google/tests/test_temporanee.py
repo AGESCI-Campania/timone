@@ -8,6 +8,8 @@ from django.core.files.base import ContentFile
 from django.utils import timezone
 
 from timone.core.models import Storico
+from timone.eventi import services as eventi
+from timone.eventi.models import Evento
 from timone.gruppi_google import aggiornamento, services, temporanee
 from timone.gruppi_google.client import ErroreGoogle
 from timone.gruppi_google.models import (
@@ -294,3 +296,12 @@ def test_una_lista_accesa_non_si_rimuove_a_mano(temporanea, google, accendi, seg
     services.spegni(temporanea, utente=segretaria)
     with pytest.raises(ValidationError, match="si distrugge da sola"):
         services.rimuovi(temporanea, utente=segretaria)
+
+
+def test_l_unione_di_due_eventi_sposta_la_lista(temporanea, segretaria):
+    lista = temporanea
+    doppione, giusto = lista.evento, Evento.objects.create(titolo="Quello giusto")
+    Evento.objects.filter(pk=doppione.pk).update(convalidato=False)
+    eventi.unisci(doppione, giusto, utente=segretaria)
+    lista.refresh_from_db()
+    assert lista.evento == giusto

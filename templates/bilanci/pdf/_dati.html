@@ -1,0 +1,7 @@
+<table class="dati">
+  <tr><th>Evento:</th><td colspan="3">{{ evento.tipo|default:"" }}</td></tr>
+  <tr><th>Descrizione del Campo:</th><td colspan="3">{{ evento.titolo }}</td></tr>
+  <tr><th>Data: dal</th><td>{{ evento.dal|date:"d/m/Y" }}</td><th>al</th><td>{{ evento.al|date:"d/m/Y" }}</td></tr>
+  <tr><th>Località:</th><td colspan="3">{{ evento.localita }}</td></tr>
+  <tr><th>Capi Evento:</th><td colspan="3">{{ capi_evento }}</td></tr>
+</table>

@@ -1,0 +1,27 @@
+{% extends "bilanci/pdf/_base.html" %}
+{% load timone %}
+{% block titolo %}Statistiche – {{ evento.titolo }}{% endblock %}
+{% block stile %}.stat th { background: #800080; color: #fff; text-align: right; } .stat td { text-align: right; width: 40mm; background: #c0c0c0; } .stat .segreteria td { background: #fff; }{% endblock %}
+{% block corpo %}
+<h1>{{ foglio }} - STATISTICHE USO SEGRETERIA dati a consuntivo - {{ area }}</h1>
+<div class="regione"><span class="etichetta">Regione:</span><span class="nome">{{ regione }}</span></div>
+{% include "bilanci/pdf/_dati.html" %}
+<table class="stat">
+  <tr><th>Numero allievi partecipanti</th><td>{{ quadro.partecipanti }}</td></tr>
+  <tr><th>Numero staff partecipanti</th><td>{{ quadro.staff }}</td></tr>
+  <tr class="separa"><td colspan="2"></td></tr>
+  {% for nome, importo in entrate %}<tr><th>{{ nome }}</th><td>{{ importo|euro }}</td></tr>{% endfor %}
+  <tr class="separa"><td colspan="2"></td></tr>
+  <tr><th>Costo incontri preparatori</th><td>{{ costo_prima|euro }}</td></tr>
+  {% for nome, importo in costi_campo %}<tr><th>{{ nome }}</th><td>{{ importo|euro }}</td></tr>{% endfor %}
+  <tr><th>Costo post campo</th><td>{{ costo_dopo|euro }}</td></tr>
+  <tr><th>Differenza</th><td>{{ quadro.saldo|euro }}</td></tr>
+  <tr class="separa"><td colspan="2"></td></tr>
+  {% for nome, campo, importo in dati_segreteria %}<tr class="segreteria"><th>{{ nome|capfirst }}</th><td>{{ importo|euro }}</td></tr>{% endfor %}
+  <tr class="separa"><td colspan="2"></td></tr>
+  <tr><th>Totale entrate campo</th><td>{{ quadro.totale_entrate|euro }}</td></tr>
+  <tr><th>Totale spese campo</th><td>{{ quadro.totale_uscite|euro }}</td></tr>
+  <tr><th>Quota da restituire da avanzo evento</th><td>{{ avanzo|euro }}</td></tr>
+  <tr><th>Quota da richiedere per disavanzo evento</th><td>{{ disavanzo|euro }}</td></tr>
+</table>
+{% endblock %}

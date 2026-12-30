@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}Statistiche – {{ evento.titolo }}{% endblock %}
+{% block content %}
+  <p><a href="{% url 'bilanci:evento' evento.pk %}">{{ evento.titolo }}</a></p>
+  <h1>Statistiche dell'evento</h1>
+  {% if not inviato %}<div class="alert theme-warning">Il consuntivo non è ancora stato inviato: i dati sono provvisori.</div>{% endif %}
+  <p><a class="btn-outline theme-primary" href="{% url 'bilanci:statistiche_pdf' evento.pk %}">Scarica il PDF</a></p>
+  <div class="table-responsive"><table class="table"><tbody>
+    <tr><td>Partecipanti</td><td class="text-end">{{ quadro.partecipanti }}</td></tr>
+    <tr><td>Staff</td><td class="text-end">{{ quadro.staff }}</td></tr>
+    {% for nome, importo in entrate %}<tr><td>{{ nome }}</td><td class="text-end">{{ importo|euro }}</td></tr>{% endfor %}
+    <tr><th scope="row">Totale entrate</th><th class="text-end">{{ quadro.totale_entrate|euro }}</th></tr>
+    <tr><td>Costo incontri preparatori</td><td class="text-end">{{ costo_prima|euro }}</td></tr>
+    {% for nome, importo in costi_campo %}<tr><td>{{ nome }}</td><td class="text-end">{{ importo|euro }}</td></tr>{% endfor %}
+    <tr><td>Costo dopo il campo</td><td class="text-end">{{ costo_dopo|euro }}</td></tr>
+    <tr><th scope="row">Totale uscite</th><th class="text-end">{{ quadro.totale_uscite|euro }}</th></tr>
+    <tr><th scope="row">Saldo</th><th class="text-end">{{ quadro.saldo|euro }}</th></tr>
+  </tbody></table></div>
+  <h2 class="fs-xl">Dati della segreteria</h2>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn-solid theme-primary">Salva</button></form>
+{% endblock %}

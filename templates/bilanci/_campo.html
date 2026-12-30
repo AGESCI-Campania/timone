@@ -1,0 +1,6 @@
+<div class="form-field">
+  {{ campo.label_tag }}
+  {{ campo }}
+  {{ campo.errors }}
+  {% if campo.help_text %}<span class="form-text" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</span>{% endif %}
+</div>

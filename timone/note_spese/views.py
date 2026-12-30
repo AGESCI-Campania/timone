@@ -830,59 +830,7 @@ def elimina_allegato(request: HttpRequest, pk: int, allegato: int) -> HttpRespon
     return redirect("note_spese:dettaglio", pk)
 
 
-# --- Segreteria: eventi e chiusura dell'anno ----------------------------------------------
-
-
-@require_safe
-@richiede(_e_segreteria)
-def eventi(request: HttpRequest) -> HttpResponse:
-    return render(
-        request,
-        "note_spese/eventi.html",
-        {
-            "eventi": piattaforma().eventi_da_convalidare(),
-            "breadcrumb_items": _percorso(("Eventi da convalidare", "")),
-        },
-    )
-
-
-@richiede(_e_segreteria)
-def evento(request: HttpRequest, pk: int) -> HttpResponse:
-    """Convalida l'evento di un capo o lo unisce a uno che c'è già."""
-    voce = get_object_or_404(piattaforma().eventi_da_convalidare(), pk=pk)
-    dati = request.POST if request.method == "POST" else None
-    if dati is not None:
-        try:
-            if "convalida" in dati:
-                transizioni.convalida_evento(voce, request.user)
-                messages.success(request, "Evento convalidato.")
-            else:
-                scelto = dati.get("evento", "")
-                destinazione = (
-                    piattaforma()
-                    .eventi()
-                    .filter(pk=int(scelto) if scelto.isdecimal() and len(scelto) < 18 else 0)
-                )
-                if not destinazione.exists():
-                    raise ValidationError("Cerca l'evento a cui unirlo e sceglilo dall'elenco.")
-                n = transizioni.unisci_eventi(voce, destinazione.get(), request.user)
-                messages.success(request, f"Evento unito. Note spostate: {n}.")
-        except ValidationError as errore:
-            messages.error(request, " ".join(errore.messages))
-        else:
-            return redirect("note_spese:eventi")
-    return render(
-        request,
-        "note_spese/evento.html",
-        {
-            "evento": voce,
-            "note": NotaSpese.objects.filter(evento=voce).count(),
-            "campo": ricerca.campo("eventi", "evento", "Evento giusto", dati),
-            "breadcrumb_items": _percorso(
-                ("Eventi da convalidare", reverse("note_spese:eventi")), (str(voce), "")
-            ),
-        },
-    )
+# --- Segreteria: chiusura dell'anno ----------------------------------------------------------
 
 
 @richiede(_e_segreteria)

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block page_title %}Carica eventi{% endblock %}
+{% block content %}
+  <h1>Carica eventi da Excel</h1>
+  <p><a href="{% url 'eventi:modello' %}">Scarica il modello da compilare</a>. Dopo il caricamento vedi un'anteprima: niente cambia finché non confermi.</p>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="btn-solid theme-primary">Carica e controlla</button></form>
+  {% if recenti %}
+    <h2 class="fs-xl mt-7">Ultimi caricamenti</h2>
+    <ul>{% for c in recenti %}<li>{{ c.caricato_il|date:"d/m/Y H:i" }}{% if c.caricato_da.capo %}, {{ c.caricato_da.capo.nome_completo }}{% endif %}:
+      {% if c.stato == "ANTEPRIMA" %}<a href="{% url 'eventi:anteprima' c.pk %}">{{ c.get_stato_display|lower }}</a>{% else %}{{ c.get_stato_display|lower }}{% endif %}{% if c.riepilogo %} ({{ c.riepilogo.nuovi }} nuovi, {{ c.riepilogo.aggiornati }} aggiornati){% endif %}</li>{% endfor %}</ul>
+  {% endif %}
+{% endblock %}

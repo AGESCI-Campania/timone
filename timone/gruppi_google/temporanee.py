@@ -272,3 +272,8 @@ def elimina_file_orfani() -> None:
         percorso = f"{CARTELLA}/{nome}"
         if percorso not in conosciuti and archivio.get_modified_time(percorso) < limite:
             archivio.delete(percorso)
+
+
+def sposta_evento(origine: Any, destinazione: Any, utente: Any) -> None:
+    """Chiamata dal modulo degli eventi quando ne unisce due."""
+    MailingList.objects.filter(evento=origine).update(evento=destinazione)

@@ -24,6 +24,9 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 - Centri di costo ad albero, budget per anno scout con speso, impegnato e residuo, import da Excel.
 - Note spese: compilazione dal telefono, rimborsi chilometrici, giustificativi, verifica,
   autorizzazione singola o doppia, pagamento, PDF con i giustificativi, chiusura dell'anno.
+- Eventi: creazione, import da Excel con anteprima, capicampo, deleghe, convalida e unione.
+- Bilanci degli eventi: preventivo e consuntivo, PDF come il modello nazionale, dichiarazione sul saldo,
+  promemoria delle scadenze, statistiche.
 - Compose di produzione e di sviluppo, script di installazione, aggiornamento e backup, CI.
 - Pubblici: chi riceve una comunicazione, scelto per zona, gruppo, branca, anno e incarico.
 - Rover e Scolte: import dal file «Ricerca Soci» di BuonaStrada, solo dai 16 anni e con il consenso.

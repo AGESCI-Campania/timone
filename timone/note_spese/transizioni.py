@@ -553,20 +553,12 @@ def cambia_impostazioni(utente: Any, *, regola: str, originali: bool) -> Imposta
     return impostazioni
 
 
-# --- Eventi creati dai capi (D-17) --------------------------------------------------------
+# --- Unione di due eventi -------------------------------------------------------------------
 
 
 @transaction.atomic
-def convalida_evento(evento: Any, utente: Any) -> None:
-    richiedi_segreteria(utente)
-    piattaforma().convalida_evento(evento, utente)
-
-
-@transaction.atomic
-def unisci_eventi(evento: Any, destinazione: Any, utente: Any) -> int:
-    """Sposta le note sull'evento giusto. L'evento unito resta nel database, fuori dagli elenchi."""
-    richiedi_segreteria(utente)
-    piattaforma().segna_unito(evento, destinazione, utente)
+def sposta_evento(evento: Any, destinazione: Any, utente: Any) -> int:
+    """Chiamata dal modulo degli eventi quando ne unisce due: le note passano al secondo."""
     note = list(NotaSpese.objects.select_for_update(of=("self",)).filter(evento=evento))
     for nota in note:
         nota.evento = destinazione

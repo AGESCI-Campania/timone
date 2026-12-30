@@ -33,5 +33,3 @@ def da_fare(utente: Any) -> Iterator[CosaDaFare]:
         ):
             if n := NotaSpese.objects.filter(stato__in=stati).count():
                 yield CosaDaFare(etichetta, lavoro, n)
-        if n := p.eventi_da_convalidare().count():
-            yield CosaDaFare("Eventi da convalidare", reverse("note_spese:eventi"), n)

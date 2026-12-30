@@ -1,0 +1,57 @@
+{% extends "bilanci/pdf/_base.html" %}
+{% load timone %}
+{% block titolo %}Bilancio {% if preventivo %}preventivo{% else %}consuntivo{% endif %} – {{ evento.titolo }}{% endblock %}
+{% block corpo %}
+<section>
+  <h1>{{ foglio_nota }} - PRIMA NOTA USCITE A {% if preventivo %}PREVENTIVO{% else %}CONSUNTIVO{% endif %} - {{ area }}</h1>
+  <div class="regione"><span class="nome">{{ regione }}</span></div>
+  <table class="prima-nota">
+    <colgroup><col><col class="c-costo"><col class="c-quantita">{% if not preventivo %}<col class="c-conto">{% endif %}<col class="c-importo">{% if not preventivo %}<col class="c-importo">{% endif %}<col class="c-causale"></colgroup>
+    <thead>
+      <tr><th rowspan="2">DESCRIZIONE</th><th rowspan="2">Costo Unitario</th><th rowspan="2">Quantità</th>{% if not preventivo %}<th rowspan="2">B/C</th>{% endif %}<th{% if not preventivo %} colspan="2"{% endif %}>importo</th><th rowspan="2">CAUSALE</th></tr>
+      <tr><th>cassa</th>{% if not preventivo %}<th>Banca</th>{% endif %}</tr>
+    </thead>
+    <tbody>
+      {% for r in righe %}<tr><td class="descrizione">{{ r.descrizione }}</td><td class="importo">{{ r.costo_unitario_cent|euro }}</td><td class="centro">{{ r.quantita.normalize|floatformat }}</td>{% if not preventivo %}<td class="centro">{{ r.conto }}</td>{% endif %}<td class="importo">{% if r.conto == "C" %}{{ r.importo_cent|euro }}{% endif %}</td>{% if not preventivo %}<td class="importo">{% if r.conto == "B" %}{{ r.importo_cent|euro }}{% endif %}</td>{% endif %}<td class="centro">{{ r.causale }}</td></tr>
+      {% empty %}<tr><td colspan="{% if preventivo %}5{% else %}7{% endif %}">Nessuna spesa.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="pagina-bilancio{% if not preventivo %} consuntivo{% if not metodo %} largo{% endif %}{% endif %}">
+  <h1>{{ foglio_bilancio }} - BILANCIO {% if preventivo %}PREVENTIVO{% else %}CONSUNTIVO{% endif %} - {{ area }}</h1>
+  <div class="regione"><span class="etichetta">Regione:</span><span class="nome">{{ regione }}</span></div>
+  {% include "bilanci/pdf/_dati.html" %}
+  <table>
+    <tr><td class="lato entrate" rowspan="{{ entrate|length|add:1 }}"><div>ENTRATE</div></td>
+      <td class="grigio" colspan="2"></td><td class="centro">{% if preventivo %}numero{% else %}Numero Partecipanti Allievi e Capi{% endif %}</td><td class="grigio"></td><td class="centro">{% if preventivo %}Quota{% else %}Quote Campo{% endif %}</td>
+      <td class="centro importo">PREVENTIVO</td>{% if not preventivo %}<td class="centro importo">CONSUNTIVO<br>Cassa</td><td class="centro importo">CONSUNTIVO<br>Banca</td>{% endif %}</tr>
+    {% for e in entrate %}<tr>
+      {% if e.gruppo %}{% ifchanged e.gruppo %}<td class="gruppo grigio" rowspan="2">{{ e.gruppo }}</td>{% endifchanged %}<td class="grigio">{{ e.etichetta }}</td>
+      {% elif e.altra %}<td class="gruppo grigio">{{ e.etichetta }}</td><td colspan="4">{{ e.riga.descrizione }}</td>
+      {% else %}<td class="grigio" colspan="{% if e.a_quota %}2{% else %}5{% endif %}">{{ e.etichetta }}</td>{% endif %}
+      {% if e.a_quota %}{% if e.assente %}<td class="nero"></td><td class="centro grigio">x quota</td><td class="nero"></td>{% else %}<td class="centro">{{ e.riga.numero }}</td><td class="centro grigio">x quota</td><td class="importo">{{ e.riga.quota|euro }}</td>{% endif %}{% endif %}
+      {% if preventivo %}<td class="importo {% if e.assente %}nero{% else %}grigio{% endif %}">{% if not e.assente %}{{ e.riga.totale|euro }}{% endif %}</td>
+      {% else %}<td class="importo {% if e.prima is None %}nero{% else %}grigio{% endif %}">{{ e.prima|euro }}</td><td class="importo {% if e.assente %}nero{% else %}grigio{% endif %}">{% if not e.assente %}{{ e.riga.cassa|euro }}{% endif %}</td><td class="importo {% if e.banca_assente %}nero{% else %}grigio{% endif %}">{% if not e.banca_assente %}{{ e.riga.banca|euro }}{% endif %}</td>{% endif %}
+    </tr>{% endfor %}
+    <tr><td class="vuoto voce" colspan="6">Totale Entrate (A)</td>{% if preventivo %}<td class="importo grigio">{{ quadro.totale_entrate|euro }}</td>{% else %}<td class="importo grigio">{{ prima.totale_entrate|euro }}</td><td class="importo grigio">{{ quadro.entrate_cassa|euro }}</td><td class="importo grigio">{{ quadro.entrate_banca|euro }}</td>{% endif %}</tr>
+    <tr class="separa"><td colspan="9"></td></tr>
+    {% for p in uscite %}{% for r in p.righe %}<tr>
+      {% if forloop.parentloop.first and forloop.first %}<td class="lato uscite" rowspan="14"><div>USCITE</div></td>{% endif %}
+      {% if forloop.first %}<td class="gruppo {{ p.classe }}" rowspan="{{ p.righe|length }}">{{ p.titolo }}</td>{% endif %}
+      <td class="voce {{ p.classe }}" colspan="4">{{ r.etichetta }}</td>
+      {% if preventivo %}<td class="importo {{ p.classe }}">{{ r.uscita.totale|euro }}</td>{% else %}<td class="importo {{ p.classe }}">{{ r.preventivo|euro }}</td><td class="importo {{ p.classe }}">{{ r.uscita.cassa|euro }}</td><td class="importo {{ p.classe }}">{{ r.uscita.banca|euro }}</td>{% endif %}
+    </tr>{% endfor %}{% endfor %}
+    <tr><td class="vuoto voce" colspan="6">Totale Uscite (B)</td>{% if preventivo %}<td class="importo grigio">{{ quadro.totale_uscite|euro }}</td>{% else %}<td class="importo grigio">{{ prima.totale_uscite|euro }}</td><td class="importo grigio">{{ quadro.uscite_cassa|euro }}</td><td class="importo grigio">{{ quadro.uscite_banca|euro }}</td>{% endif %}</tr>
+    <tr class="separa"><td colspan="9"></td></tr>
+    <tr class="tot-entrate"><td class="centro" colspan="2">ENTRATE</td><td class="voce" colspan="4">Totale Entrate (A)</td>{% if not preventivo %}<td class="importo">{{ prima.totale_entrate|euro }}</td>{% endif %}<td class="importo"{% if not preventivo %} colspan="2"{% endif %}>{{ quadro.totale_entrate|euro }}</td></tr>
+    <tr class="tot-uscite"><td class="centro" colspan="2">USCITE</td><td class="voce" colspan="4">Totale Uscite (B)</td>{% if not preventivo %}<td class="importo">{{ prima.totale_uscite|euro }}</td>{% endif %}<td class="importo"{% if not preventivo %} colspan="2"{% endif %}>{{ quadro.totale_uscite|euro }}</td></tr>
+    <tr class="separa"><td colspan="9"></td></tr>
+    <tr class="saldo"><td class="voce" colspan="6">SALDO FINALE GESTIONE</td>{% if not preventivo %}<td class="importo">{{ prima.saldo|euro }}</td>{% endif %}<td class="importo"{% if not preventivo %} colspan="2"{% endif %}>{{ quadro.saldo|euro }}</td></tr>
+    <tr class="separa"><td colspan="9"></td></tr>
+  </table>
+  <table class="note">
+    {% if metodo and not preventivo %}<tr><th>NOTE 1)<br>Fatture o acquisti pagati dalla Segreteria</th><td class="basso">{{ bilancio.note_fatture|linebreaksbr }}</td></tr><tr><th>NOTE 2)<br>Altro</th><td>{{ bilancio.note|linebreaksbr }}</td></tr>
+    {% else %}<tr><th>NOTE:</th><td>{{ bilancio.note|linebreaksbr }}</td></tr>{% endif %}
+  </table>
+</section>
+{% endblock %}

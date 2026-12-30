@@ -15,6 +15,7 @@ from timone.centri.models import CentroDiCosto
 from timone.core.file_privati import rispondi
 from timone.core.notifiche import Avviso, avvisa
 from timone.core.storico import registra
+from timone.eventi import services as eventi
 from timone.eventi.models import Evento
 
 from .interfacce import Collegio, Ente, Persona, Titolare
@@ -142,34 +143,12 @@ class PiattaformaTimone:
 
     def crea_evento(self, dati: dict[str, Any], utente: Any) -> Evento:
         """Un evento della segreteria nasce già convalidato."""
-        evento = Evento(**dati, convalidato=self.e_segreteria(utente), creato_da=utente)
-        evento.full_clean()
-        evento.save()
-        registra("evento.creato", evento, utente=utente, descrizione="Creato dalle note spese")
-        return evento
-
-    def eventi_da_convalidare(self) -> Any:
-        return self.eventi().filter(convalidato=False).select_related("creato_da__capo", "centro")
-
-    def convalida_evento(self, evento: Evento, utente: Any) -> None:
-        evento.convalidato = True
-        evento.save(update_fields=["convalidato"])
-        registra("evento.convalidato", evento, utente=utente, descrizione="Evento convalidato")
-
-    def segna_unito(self, evento: Evento, destinazione: Evento, utente: Any) -> None:
-        # Un evento convalidato può avere bilanci e capicampo: si uniscono solo quelli dei capi
-        if evento.convalidato or destinazione.unito_a_id or evento.pk == destinazione.pk:
-            raise ValidationError("Questi due eventi non si possono unire.")
-        evento.unito_a = destinazione
-        evento.save(update_fields=["unito_a"])
-        evento.uniti.update(unito_a=destinazione)
-        registra(
-            "evento.unito",
-            evento,
-            utente=utente,
-            descrizione=f"Unito a «{destinazione}»",
-            destinazione=destinazione.pk,
-        )
+        try:
+            if self.e_segreteria(utente):
+                return eventi.salva_evento(None, dati, [], utente=utente)
+            return eventi.crea_provvisorio(utente=utente, **dati)
+        except eventi.RegolaViolata as errore:
+            raise ValidationError(str(errore)) from None
 
     def centri(self) -> Any:
         return CentroDiCosto.objects.filter(attivo=True)
