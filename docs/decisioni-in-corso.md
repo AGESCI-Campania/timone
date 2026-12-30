@@ -27,3 +27,13 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Andrea le rive
 | F2 | Ruolo tolto prima dell'iscrizione | Si revoca anche l'invito, se era nato per quel ruolo | `accounts/inviti.py` |
 | F2 | Immagini Gravatar | Ignorate: servirebbe aprire la pagina a un altro sito | `accounts/foto.py` |
 | F2 | Account di un capo diventato anonimo | Disattivato e senza dati personali; chi ha ancora un ruolo non diventa anonimo | `accounts/anonimizzazione.py` |
+| F9 | Numeri piccoli di minorenni | La redazione vede «meno di 5» quando un pubblico o una lista di Rover e Scolte ha meno di 5 persone | `numero_visibile` in `pubblici/services.py` |
+| F9 | Pubblico usato da una mailing list | Lo cambiano solo segreteria e amministratore, non la redazione | `SOLO_SEGRETERIA` in `pubblici/services.py` |
+| F9 | Rover e Scolte assenti dall'ultimo file | Diventano non attivi: **il file deve essere regionale**; l'anteprima avvisa se escono in molti | `_usciranno` in `pubblici/services.py` |
+| F9 | Mailing list di Rover e Scolte | Solo i censiti dell'anno in corso, anche se il pubblico non lo chiede | `_persone` in `gruppi_google/membri.py` |
+| F9 | Chi è escluso o esce da solo | Resta un'impronta dell'indirizzo e il legame con la persona, non l'indirizzo | `Escluso` in `gruppi_google/models.py` |
+| F9 | Soglia del 20% di uscite | Vale sempre, anche per liste minuscole; ci si ferma anche se da Google spariscono insieme più di 5 membri e più del 20% | `gruppi_google/membri.py` |
+| F9 | File di Esploratori e Guide | Conservato, senza il nome originale, fino alla distruzione della lista | `gruppi_google/temporanee.py` |
+| F9 | «Un mese dopo la chiusura» | Lo stesso giorno del mese dopo, o l'ultimo se il mese è più corto. Se Google non risponde si riprova e la lista risulta «In distruzione» | `gruppi_google/temporanee.py` |
+| F9 | Gruppo Google già esistente | Chi è in anagrafica ma non nel pubblico esce; gli sconosciuti restano. Per i minorenni serve confermare anche le impostazioni | `gruppi_google/services.py` |
+| F9 | Lista spenta e rimossa | Il gruppo resta su Google | `gruppi_google/services.py` |

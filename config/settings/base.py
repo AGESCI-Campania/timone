@@ -260,6 +260,13 @@ VAPID_PRIVATE_KEY = env.str("VAPID_PRIVATE_KEY", default="")
 AGGIORNAMENTI_DIR = Path(env.str("AGGIORNAMENTI_DIR", default=str(BASE_DIR / "aggiornamenti")))
 AGGIORNAMENTI_CONTROLLO_RELEASE = env.bool("AGGIORNAMENTI_CONTROLLO_RELEASE", default=False)
 
+# --- Mailing list su Google Gruppi (D-58) ------------------------------------------------
+# Chiave del service account dedicato: il JSON su una riga, oppure il percorso del file
+GRUPPI_SERVICE_ACCOUNT_JSON = env.str("GRUPPI_SERVICE_ACCOUNT_JSON", default="")
+GRUPPI_SERVICE_ACCOUNT_FILE = env.str("GRUPPI_SERVICE_ACCOUNT_FILE", default="")
+GRUPPI_DOMINIO = env.str("GRUPPI_DOMINIO", default="").strip().lower() or "agescicampania.net"
+GRUPPI_PROPRIETARIO = env.str("GRUPPI_PROPRIETARIO", default="")
+
 # --- Scheduler (A-02) -------------------------------------------------------------------
 SCHEDULER_INTERVALLO = env.int("SCHEDULER_INTERVALLO", default=300)  # secondi
 SCHEDULER_BATTITO = Path(env.str("SCHEDULER_BATTITO", default="/tmp/timone-scheduler-battito"))

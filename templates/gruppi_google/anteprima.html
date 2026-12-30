@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block page_title %}Controlla {{ lista.nome }}{% endblock %}
+{% block content %}
+  <h1>Controlla «{{ lista.nome }}»</h1>
+  <p>Indirizzo: <strong>{{ lista.indirizzo }}</strong>. Per ora su Google non è cambiato nulla.</p>
+  {% if vista.stato == "OCCUPATO" %}
+    <div class="alert theme-danger" role="alert"><p>Su Google l'indirizzo è già usato. Scegline un altro, oppure crea la lista con «Collega un gruppo esistente».</p></div>
+  {% elif vista.stato == "ASSENTE" %}
+    <div class="alert theme-danger" role="alert"><p>Su Google non c'è un gruppo con questo indirizzo.</p></div>
+  {% elif vista.stato == "SPARITO" %}
+    <div class="alert theme-warning" role="alert"><p>Il gruppo di prima non c'è più su Google. Confermando ne nasce uno nuovo.</p></div>
+  {% elif vista.stato == "INCERTO" %}
+    <div class="alert theme-warning" role="alert"><p>Google non dice se l'indirizzo è libero: potrebbe essere di una persona. In quel caso la lista torna spenta.</p></div>
+  {% elif vista.stato == "NUOVO" %}
+    <p>Confermando nasce un gruppo nuovo.</p>
+  {% endif %}
+
+  {% if vista.confermabile %}
+    <h2>Entrano ({{ vista.entrano|length }})</h2>
+    {% if vista.entrano %}<ul>{% for a in vista.entrano %}<li>{% for p in a.persone %}{{ p.nome_completo }}{% if not forloop.last %}, {% endif %}{% endfor %} ({{ a.indirizzo }})</li>{% endfor %}</ul>{% else %}<p>Nessuno.</p>{% endif %}
+    <h2>Escono ({{ vista.escono|length }})</h2>
+    {% if vista.escono %}<ul>{% for chi, indirizzo in vista.escono %}<li>{{ chi }} ({{ indirizzo }})</li>{% endfor %}</ul>{% else %}<p>Nessuno.</p>{% endif %}
+    {% if vista.usciti_da_soli %}
+      <h2>Non ci sono più su Google ({{ vista.usciti_da_soli|length }})</h2>
+      <p>Risultano usciti da soli: confermando passano fra gli esclusi e non vengono rimessi.</p>
+      <ul>{% for chi, indirizzo in vista.usciti_da_soli %}<li>{{ chi }} ({{ indirizzo }})</li>{% endfor %}</ul>
+    {% endif %}
+    {% if vista.proprietario_nuovo %}<p>La casella della segreteria diventa proprietaria del gruppo. Gli altri proprietari e gestori restano.</p>{% endif %}
+    {% if lista.adottata %}<p>Chi è nel gruppo ma non è in anagrafica resta e non viene mai tolto.</p>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="firma" value="{{ vista.firma }}">
+      {% if vista.impostazioni %}
+        <h2>Impostazioni del gruppo</h2>
+        <p>Con il profilo «{{ lista.get_profilo_display|lower }}» cambierebbero:</p>
+        <ul>{% for voce in vista.impostazioni %}<li>{{ voce }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if lista.adottata and not lista.gestisce_impostazioni %}
+        <div class="form-field mb-5">
+          <input type="checkbox" class="check" id="cambia" name="cambia_impostazioni" value="1"{% if lista.minori %} required{% endif %}>
+          <div class="form-field-content"><label for="cambia">Timone può cambiare le impostazioni del gruppo e tenerle così{% if lista.minori %} (obbligatorio per Rover e Scolte){% endif %}</label></div>
+        </div>
+      {% endif %}
+      <p class="d-flex flex-wrap gap-3">
+        <button type="submit" class="btn-solid theme-primary">Conferma</button>
+        <a href="{% url 'gruppi_google:lista' lista.pk %}" class="btn-outline theme-secondary">Annulla</a>
+      </p>
+    </form>
+  {% else %}
+    <p><a href="{% url 'gruppi_google:lista' lista.pk %}">Torna alla lista</a></p>
+  {% endif %}
+{% endblock %}

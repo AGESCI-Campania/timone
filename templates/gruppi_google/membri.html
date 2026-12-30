@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block page_title %}Membri di {{ lista.nome }}{% endblock %}
+{% block content %}
+  <h1>Membri di «{{ lista.nome }}»</h1>
+  <p>Persone: {{ righe|length }}. Chi è stato aggiunto a mano su Google non compare qui e Timone non lo tocca.</p>
+  {% if righe %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Nome</th><th scope="col">Codice socio</th><th scope="col">Email</th>
+            {% if lista.temporanea %}<th scope="col">Sesso</th><th scope="col">Reparto</th><th scope="col">Squadriglia</th><th scope="col">Gruppo</th><th scope="col">Zona</th>{% endif %}
+            <th scope="col">Su Google</th><th scope="col">Azioni</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for riga in righe %}
+            <tr>
+              <th scope="row">{{ riga.persona.nome_completo }}</th>
+              <td>{{ riga.persona.codice_socio }}</td>
+              <td>{{ riga.indirizzo }}</td>
+              {% if lista.temporanea %}<td>{{ riga.persona.get_sesso_display }}</td><td>{{ riga.persona.reparto }}</td><td>{{ riga.persona.squadriglia }}</td><td>{{ riga.persona.gruppo }}</td><td>{{ riga.persona.zona }}</td>{% endif %}
+              <td>{{ riga.stato }}</td>
+              <td>
+                <form method="post" action="{% url 'gruppi_google:escludi' lista.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="tipo" value="{{ riga.tipo }}"><input type="hidden" name="persona" value="{{ riga.persona.pk|stringformat:'d' }}">
+                  <button type="submit" class="btn-outline theme-secondary">Escludi</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p>Escludendo una persona resta fuori anche il suo indirizzo, quindi anche chi lo usa insieme a lei.</p>
+  {% else %}
+    <p>La lista non ha membri.</p>
+  {% endif %}
+  {% if senza_email %}
+    <h2>Senza email</h2>
+    <ul>{% for persona in senza_email %}<li>{{ persona.nome_completo }}, codice socio {{ persona.codice_socio }}</li>{% endfor %}</ul>
+  {% endif %}
+  <p><a href="{% url 'gruppi_google:lista' lista.pk %}">Torna alla lista</a></p>
+{% endblock %}

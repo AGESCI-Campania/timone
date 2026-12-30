@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load timone %}
+{% block page_title %}Rover e Scolte{% endblock %}
+{% block content %}
+  <h1>Rover e Scolte</h1>
+  <p>Servono per le mailing list e la newsletter. Si caricano solo Rover e Scolte di almeno 16 anni con il consenso per iscrizione e attività. Fra loro ci sono minorenni: li vedono solo segreteria e amministratore.</p>
+  {% if in_sospeso %}<div class="alert theme-warning" role="alert"><p>C'è un import da confermare. <a href="{% url 'pubblici:import' in_sospeso.pk %}">Aprilo</a>. Caricando un altro file si annulla.</p></div>{% endif %}
+  <h2>Carica un file</h2>
+  {% if ultimo %}<p>Ultimo import: {{ ultimo.concluso_il|date:"d/m/Y H:i" }}, anno scout {{ ultimo.anno_scout|anno_scout }}.</p>{% endif %}
+  <p>Serve l'esportazione di <strong>tutta la regione</strong>: chi non è nel file risulta non più censito ed esce dalle mailing list. Il file non viene conservato.</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn-solid theme-primary">Controlla il file</button>
+  </form>
+  <h2 class="mt-7">Elenco</h2>
+  <form method="get" role="search" class="d-flex gap-3 mb-5">
+    <label for="cerca" class="visually-hidden">Cerca per nome, cognome o codice socio</label>
+    <input type="search" id="cerca" name="cerca" value="{{ cerca }}" class="form-control" placeholder="Nome, cognome o codice socio">
+    <button type="submit" class="btn-outline theme-primary">Cerca</button>
+  </form>
+  {% if pagina.object_list %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th scope="col">Nome</th><th scope="col">Codice socio</th><th scope="col">Email</th><th scope="col">Gruppo</th><th scope="col">Zona</th><th scope="col">Anno scout</th></tr></thead>
+        <tbody>
+          {% for persona in pagina %}
+            <tr>
+              <th scope="row">{{ persona.nome_completo }}{% if not persona.attivo %} <span class="badge theme-secondary">Non più censito</span>{% endif %}</th>
+              <td>{{ persona.codice_socio }}</td>
+              <td>{{ persona.email|default:"manca" }}</td>
+              <td>{{ persona.gruppo }}</td>
+              <td>{{ persona.gruppo.zona }}</td>
+              <td>{{ persona.anno_scout|anno_scout }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "pubblici/_pagine.html" %}
+  {% else %}
+    <p>Nessuna persona trovata.</p>
+  {% endif %}
+{% endblock %}

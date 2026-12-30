@@ -93,7 +93,7 @@ I dubbi risolti da soli vanno nel rapporto: li riporta in `docs/decisioni-in-cor
 | F6 | Anticipi | da fare |
 | F7 | Promemoria e report delle note, export, copie su Drive | da fare |
 | F8 | Newsletter | da fare |
-| F9 | Gruppi Google | da fare |
+| F9 | Gruppi Google | fatta |
 | F10 | Conservazione automatica, informativa, manuale completo | da fare |
 | F11 | Prova completa, consegne agli altri repo, `v1.0.0`, produzione | da fare |
 

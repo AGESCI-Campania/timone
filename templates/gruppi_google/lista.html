@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block page_title %}{{ lista.nome }}{% endblock %}
+{% block content %}
+  <h1>{{ lista.nome }}</h1>
+  <p>{% include "gruppi_google/_stato.html" %}</p>
+  {% for problema in mancanze %}<div class="alert theme-warning" role="alert"><p>{{ problema }}</p></div>{% endfor %}
+  {% if lista.problema %}
+    <div class="alert theme-warning" role="alert">
+      <p>{{ lista.problema }}{% if lista.da_riconfermare %} L'aggiornamento è fermo: <a href="{% url 'gruppi_google:anteprima' lista.pk %}">guarda chi entra e chi esce</a> e conferma.{% endif %}</p>
+    </div>
+  {% endif %}
+  <dl>
+    <dt>Indirizzo</dt><dd>{{ lista.indirizzo }}</dd>
+    <dt>Profilo</dt><dd>{{ lista.get_profilo_display }}</dd>
+    {% if lista.pubblico %}<dt>Pubblico</dt><dd><a href="{% url 'pubblici:modifica' lista.pubblico.pk %}">{{ lista.pubblico.nome }}</a></dd>{% endif %}
+    {% if lista.adottata %}<dt>Gruppo</dt><dd>Esisteva già su Google. {% if lista.gestisce_impostazioni %}Le impostazioni le tiene Timone.{% else %}Le impostazioni non le tocca Timone.{% endif %}</dd>{% endif %}
+    {% if lista.temporanea %}
+      <dt>Evento</dt><dd>{{ lista.evento }}</dd>
+      <dt>Data di chiusura</dt><dd>{{ lista.data_chiusura|date:"d/m/Y" }}. Il {{ distruzione|date:"d/m/Y" }} si distruggono il gruppo su Google, i dati e il file.</dd>
+      <dt>Persone caricate</dt><dd>{{ quanti_ragazzi }}</dd>
+    {% endif %}
+    <dt>Membri su Google</dt><dd>{{ lista.quanti }}</dd>
+    <dt>Ultimo aggiornamento</dt><dd>{{ lista.aggiornata_il|date:"d/m/Y H:i"|default:"mai" }}</dd>
+  </dl>
+  <div class="d-flex flex-wrap gap-3 mb-5">
+    <a href="{% url 'gruppi_google:membri' lista.pk %}" class="btn-outline theme-primary">Vedi i membri</a>
+    {% if not lista.in_distruzione_dal %}
+      <a href="{% url 'gruppi_google:modifica' lista.pk %}" class="btn-outline theme-primary">Modifica</a>
+      {% if lista.accesa %}
+        <form method="post" action="{% url 'gruppi_google:aggiorna' lista.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-primary">Aggiorna adesso</button></form>
+        <form method="post" action="{% url 'gruppi_google:spegni' lista.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-secondary">Spegni</button></form>
+      {% else %}
+        <a href="{% url 'gruppi_google:anteprima' lista.pk %}" class="btn-solid theme-primary">Controlla e accendi</a>
+        {% if not lista.temporanea or lista.mai_accesa %}
+          <form method="post" action="{% url 'gruppi_google:rimuovi' lista.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-danger">Rimuovi da Timone</button></form>
+        {% endif %}
+      {% endif %}
+    {% endif %}
+  </div>
+  {% if lista.temporanea and not lista.in_distruzione_dal %}
+    <h2>Esploratori e Guide</h2>
+    <p>Compila il <a href="{% url 'gruppi_google:modello' %}">modello</a> e caricalo. Il file sostituisce chi c'è già nella lista. Metti solo ragazze e ragazzi censiti e di almeno 14 anni: Timone non può controllarlo.</p>
+    {% if da_confermare %}<div class="alert theme-warning" role="alert"><p>C'è un file da confermare. <a href="{% url 'gruppi_google:file' lista.pk da_confermare.pk %}">Aprilo</a>.</p></div>{% endif %}
+    <form method="post" enctype="multipart/form-data" action="{% url 'gruppi_google:carica_file' lista.pk %}" class="mb-5">
+      {% csrf_token %}
+      {{ form_file.as_p }}
+      <button type="submit" class="btn-solid theme-primary">Controlla il file</button>
+    </form>
+    <h2>Sposta la chiusura</h2>
+    <form method="post" action="{% url 'gruppi_google:chiusura' lista.pk %}" class="mb-5">
+      {% csrf_token %}
+      {{ form_chiusura.as_p }}
+      <button type="submit" class="btn-outline theme-primary">Sposta in avanti</button>
+    </form>
+  {% endif %}
+  {% if esclusi %}
+    <h2>Esclusi</h2>
+    <p>Non vengono rimessi nella lista finché non li riammetti.</p>
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th scope="col">Persona</th><th scope="col">Motivo</th><th scope="col">Dal</th><th scope="col">Azioni</th></tr></thead>
+        <tbody>
+          {% for escluso in esclusi %}
+            <tr>
+              <th scope="row">{{ escluso.persona }}</th><td>{{ escluso.get_motivo_display }}</td><td>{{ escluso.escluso_il|date:"d/m/Y" }}</td>
+              <td><form method="post" action="{% url 'gruppi_google:riammetti' lista.pk %}">{% csrf_token %}<input type="hidden" name="escluso" value="{{ escluso.pk|stringformat:'d' }}"><button type="submit" class="btn-outline theme-primary">Riammetti</button></form></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+  {% if esiti %}
+    <h2>Ultimi aggiornamenti</h2>
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th scope="col">Quando</th><th scope="col">Entrati</th><th scope="col">Tolti</th><th scope="col">Usciti da soli</th><th scope="col">Rifiutati da Google</th><th scope="col">Esito</th></tr></thead>
+        <tbody>{% for e in esiti %}<tr><td>{{ e.quando|date:"d/m/Y H:i" }}</td><td>{{ e.entrati }}</td><td>{{ e.usciti }}</td><td>{{ e.usciti_da_soli }}</td><td>{{ e.rifiutati }}</td><td>{% if e.riuscito %}Riuscito{% else %}{{ e.messaggio }}{% endif %}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  {% endif %}
+  <p><a href="{% url 'gruppi_google:elenco' %}">Tutte le mailing list</a></p>
+{% endblock %}

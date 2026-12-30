@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block page_title %}{{ titolo }}{% endblock %}
+{% block content %}
+  <h1>{{ titolo }}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <p class="d-flex flex-wrap gap-3">
+      <button type="submit" class="btn-solid theme-primary">Salva</button>
+      <a href="{% if lista %}{% url 'gruppi_google:lista' lista.pk %}{% else %}{% url 'gruppi_google:elenco' %}{% endif %}" class="btn-outline theme-secondary">Annulla</a>
+    </p>
+  </form>
+{% endblock %}

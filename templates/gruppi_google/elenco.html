@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block page_title %}Mailing list{% endblock %}
+{% block content %}
+  <h1>Mailing list</h1>
+  {% for problema in mancanze %}<div class="alert theme-warning" role="alert"><p>{{ problema }} Finché manca, nessuna lista si può accendere.</p></div>{% endfor %}
+  {% if segreteria %}
+    <div class="d-flex flex-wrap gap-3 mb-5">
+      <a href="{% url 'gruppi_google:nuova' %}" class="btn-solid theme-primary">Nuova lista</a>
+      <a href="{% url 'gruppi_google:temporanea' %}" class="btn-outline theme-primary">Nuova lista temporanea per Esploratori e Guide</a>
+      <a href="{% url 'gruppi_google:collega' %}" class="btn-outline theme-primary">Collega un gruppo esistente</a>
+      <a href="{% url 'gruppi_google:modello' %}" class="btn-outline theme-secondary">Scarica il modello per Esploratori e Guide</a>
+      <form method="post" action="{% url 'gruppi_google:collegamento' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn-outline theme-secondary">Controlla il collegamento</button>
+      </form>
+    </div>
+  {% endif %}
+  {% if righe %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Nome</th><th scope="col">Membri</th>
+            {% if segreteria %}<th scope="col">Indirizzo</th><th scope="col">Profilo</th><th scope="col">Stato</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for riga in righe %}
+            <tr>
+              <th scope="row">{% if segreteria %}<a href="{% url 'gruppi_google:lista' riga.lista.pk %}">{{ riga.lista.nome }}</a>{% else %}{{ riga.lista.nome }}{% endif %}</th>
+              <td>{{ riga.membri }}</td>
+              {% if segreteria %}
+                <td>{{ riga.lista.indirizzo }}</td>
+                <td>{{ riga.lista.get_profilo_display }}</td>
+                <td>{% include "gruppi_google/_stato.html" with lista=riga.lista %}</td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>Non c'è ancora nessuna mailing list.</p>
+  {% endif %}
+  {% if distrutte %}
+    <h2 class="mt-7">Liste temporanee distrutte</h2>
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th scope="col">Nome</th><th scope="col">Evento</th><th scope="col">Membri</th><th scope="col">Chiusura</th><th scope="col">Distrutta il</th></tr></thead>
+        <tbody>{% for d in distrutte %}<tr><th scope="row">{{ d.nome }}</th><td>{{ d.evento }}</td><td>{{ d.membri }}</td><td>{{ d.data_chiusura|date:"d/m/Y" }}</td><td>{{ d.distrutta_il|date:"d/m/Y H:i" }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}

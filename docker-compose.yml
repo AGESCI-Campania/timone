@@ -12,6 +12,8 @@ x-app-env: &app-env
   DATABASE_URL: postgres://${POSTGRES_USER:-timone}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD mancante in .env}@db:5432/${POSTGRES_DB:-timone}
   PRIVATE_MEDIA_ROOT: /app/privati
   LOG_DIR: /app/logs
+  # In .env il percorso della chiave è quello sul server; nel container è sempre questo
+  GRUPPI_SERVICE_ACCOUNT_FILE: ${GRUPPI_SERVICE_ACCOUNT_FILE:+/run/secrets/gruppi-service-account.json}
 
 # Un'unica immagine, costruita dal servizio web e riusata dallo scheduler: mai da un registry.
 x-app: &app
@@ -24,6 +26,7 @@ x-app: &app
     - ./logs:/app/logs
     - timone_privati:/app/privati
     - ./aggiornamenti:/app/aggiornamenti   # richieste di aggiornamento dal web
+    - ${GRUPPI_SERVICE_ACCOUNT_FILE:-/dev/null}:/run/secrets/gruppi-service-account.json:ro
   depends_on:
     db:
       condition: service_healthy
