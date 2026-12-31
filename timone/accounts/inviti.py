@@ -286,7 +286,8 @@ def _senza_segreti(testo: str, *segreti: str) -> str:
     for segreto in (settings.SESTANTE_INVITI_TOKEN, *segreti):
         if segreto:
             testo = testo.replace(segreto, "[…]")
-    testo = re.sub(r"[\w.+-]+@[\w.-]+", "[email]", testo)
+    # Una parola per volta: con «@» nell'espressione un testo lungo richiederebbe troppo tempo
+    testo = re.sub(r"[\w.+@-]+", lambda p: "[email]" if "@" in p[0] else p[0], testo)
     return re.sub(r"[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}", "[id]", testo)
 
 

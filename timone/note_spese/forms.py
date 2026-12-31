@@ -305,7 +305,7 @@ class ImpostazioniForm(forms.ModelForm):
 
 
 class RiepilogoForm(forms.Form):
-    GIORNI = (
+    NOMI_GIORNI = (
         (0, "Lunedì"),
         (1, "Martedì"),
         (2, "Mercoledì"),
@@ -316,7 +316,7 @@ class RiepilogoForm(forms.Form):
     )
     giorni = forms.TypedMultipleChoiceField(
         label="Giorni",
-        choices=GIORNI,
+        choices=NOMI_GIORNI,
         coerce=int,
         required=False,
         widget=forms.CheckboxSelectMultiple,
