@@ -452,6 +452,9 @@ Decisa da Andrea il 31/12/2026.
 - All'invio parte un **codice di conferma** solo alla persona (6 cifre, 24 ore, 5 tentativi). Se non arriva
   la nota è **inviata lo stesso**, segnalata come «identità da confermare»: la segreteria rimanda il codice o
   verifica fuori da Timone e registra come. Finché manca la conferma la nota **non si approva**.
+- La conferma serve per ogni nota aperta con il link quando era in bozza, anche se poi la invia la
+  segreteria; se la invia il titolare dal proprio account basta l'accesso. Se il link va a un'altra email, la
+  conferma avuta con il codice si ripete.
 - Verifica, autorizzazione e pagamento sono uguali per tutte le note. Gli anticipi con il link non ci sono.
 
 ### D-78 — Impostazioni dalla piattaforma
