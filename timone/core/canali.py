@@ -11,7 +11,7 @@ from django.conf import settings
 from django.utils.text import Truncator
 from pywebpush import WebPushException, webpush
 
-from . import posta, testi
+from . import configurazione, posta, testi
 from .models import IscrizionePush
 from .notifiche import Avviso
 
@@ -65,7 +65,7 @@ def _mittente() -> str:
     """Recapito richiesto dal protocollo VAPID: un indirizzo https o mailto."""
     if settings.BASE_URL.startswith("https://"):
         return settings.BASE_URL
-    return f"mailto:{settings.DEFAULT_FROM_EMAIL or 'timone@example.org'}"
+    return f"mailto:{configurazione.indirizzo_mittente() or 'timone@example.org'}"
 
 
 def push(utente: Any, avviso: Avviso) -> None:

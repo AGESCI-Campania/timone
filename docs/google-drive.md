@@ -1,7 +1,7 @@
 # Copie delle note spese su Google Drive
 
 Dopo il pagamento Timone copia il PDF della nota e i giustificativi su un Drive condiviso. Questa guida è
-per chi amministra il server e Google Workspace.
+per chi amministra Timone e Google Workspace.
 
 Finché questi passaggi non sono fatti Timone funziona lo stesso: le note pagate restano in coda e le
 copie partono da sole quando il collegamento c'è.
@@ -18,7 +18,7 @@ copie partono da sole quando il collegamento c'è.
 
 I nomi dei menù della console di Google Cloud sono quelli in inglese.
 
-**Un account di servizio solo per questo.** Non si riusa quello delle mailing list: una chiave rubata non
+**Un account di servizio solo per questo.** Non si riusa quello delle mailing list o delle email: una chiave rubata non
 deve aprire anche il resto.
 
 ## 1. Google Cloud: account di servizio e chiave
@@ -45,22 +45,18 @@ Non serve la delega a livello di dominio e non va data.
 
 L'account vede solo i Drive condivisi di cui è membro: non aggiungerlo ad altri.
 
-## 3. Configurazione sul server
+## 3. Configurazione in Timone
 
-In `/opt/timone/.env`, come utente `agesci`:
+Da amministratore: **Impostazioni → Collegamenti → Copie delle note spese su Google Drive**.
 
-| Variabile | Valore |
+| Campo | Valore |
 | --- | --- |
-| `DRIVE_CONDIVISO_ID` | l'identificativo del Drive condiviso |
-| `DRIVE_SERVICE_ACCOUNT_FILE` | il percorso assoluto del file della chiave sul server |
-| `DRIVE_SERVICE_ACCOUNT_JSON` | in alternativa, la chiave su **una sola riga**, senza apici |
+| Identificativo del Drive condiviso | l'ultima parte del suo indirizzo (§ 2) |
+| Chiave dell'account di servizio | il file `.json` del § 1 |
 
-Il file va in una cartella fuori da `/opt/timone`, leggibile solo da `agesci` (`chmod 600`). Non entra nel
-backup notturno. Se ci sono tutte e due vale la riga. Poi:
-
-```bash
-cd /opt/timone && docker compose up -d
-```
+La chiave si conserva cifrata e non si può rileggere: la pagina mostra solo l'indirizzo dell'account. Timone
+rifiuta un account già usato per le email o per le mailing list. Dopo averla caricata, cancellare il file dal
+computer. La modifica vale subito, senza riavvii.
 
 **Mai la chiave di produzione in sviluppo.**
 
@@ -93,10 +89,10 @@ trattamento dei dati. L'IBAN per intero non compare nel PDF.
 
 | Messaggio | Che cosa fare |
 | --- | --- |
-| Le copie sono spente | Manca una variabile (§ 3). |
-| Google non accetta le credenziali | Chiave sbagliata, revocata o copiata a metà, o percorso del file errato. |
+| Le copie sono spente | Manca la chiave o l'identificativo del Drive (§ 3). |
+| Google non accetta le credenziali | Chiave sbagliata, revocata, o da inserire di nuovo perché è cambiata `TIMONE_CHIAVE_CIFRATURA`. |
 | Va attivata «Google Drive API» | § 1. Può servire qualche minuto. |
 | L'account di servizio non ha il permesso | Deve essere **Gestore** del Drive condiviso (§ 2). |
-| Un file o una cartella non c'è più su Drive | Di solito si risolve da solo. Se resta, controllare `DRIVE_CONDIVISO_ID` e che l'account sia membro del Drive. |
+| Un file o una cartella non c'è più su Drive | Di solito si risolve da solo. Se resta, controllare l'identificativo del Drive (§ 3) e che l'account sia membro del Drive. |
 | Il Drive condiviso è pieno | Liberare spazio o aumentare il limite. |
 | Google non risponde | Nessuna azione: Timone riprova da solo. |

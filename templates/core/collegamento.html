@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block page_title %}{{ voce.titolo }}{% endblock %}
+{% block content %}
+  <p><a href="{% url 'core:collegamenti' %}">Collegamenti</a></p>
+  <h1>{{ voce.titolo }}</h1>
+  <p>{% if attivo %}<span class="badge theme-success">configurato</span>{% else %}<span class="badge theme-warning">non configurato</span>{% endif %} {{ voce.descrizione }}</p>
+  {% if voce.indirizzo_guida %}<p>I passaggi sono nella <a href="{{ voce.indirizzo_guida }}">guida</a>.</p>{% endif %}
+  {% if generato %}
+    <div class="alert theme-warning mb-5" role="alert"><div class="w-100">
+      <p><strong>Copia adesso il segreto: non si vedrà più.</strong> È già in uso: finché non lo scrivi su OneSignal, in ogni app, gli avvisi vengono rifiutati.</p>
+      <input class="form-control" type="text" readonly value="{{ generato }}" aria-label="Segreto da copiare" autocomplete="off">
+    </div></div>
+  {% endif %}
+  <form method="post" enctype="multipart/form-data" autocomplete="off">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" name="azione" value="salva" class="btn-solid theme-primary">Salva</button>
+  </form>
+  {% if generabile %}
+    <form method="post" class="mt-5">{% csrf_token %}<button type="submit" name="azione" value="genera" class="btn-outline theme-primary">Genera un segreto nuovo</button></form>
+    {% if inseriti %}<p class="fg-2">Quello di adesso smette subito di valere.</p>{% endif %}
+  {% endif %}
+  {% for nome in inseriti %}
+    <form method="post" class="mt-5">{% csrf_token %}<input type="hidden" name="segreto" value="{{ nome }}"><button type="submit" name="azione" value="togli" class="btn-outline theme-danger">Togli il valore inserito</button></form>
+  {% endfor %}
+{% endblock %}

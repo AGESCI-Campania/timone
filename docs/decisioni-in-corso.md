@@ -100,5 +100,10 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Andrea le rive
 | D-77 | Email cambiata | Un link mandato a un'altra casella annulla la conferma avuta con il codice | `_prepara` in `note_spese/inviti.py` |
 | D-77 | Codice fiscale di chi non è socio | Si controlla forma e carattere finale; se manca l'invio con il link si ferma, se compila la segreteria c'è solo una segnalazione | `note_spese/codice_fiscale.py` |
 | D-77 | Codice fiscale sul PDF | In chiaro solo per il titolare con account, la segreteria e la copia su Drive | `genera` in `note_spese/pdf.py` |
+| D-78 | Errori a database spento | L'email d'errore non parte, perché destinatari e server stanno nel database: resta il log | `AvvisoErrori` in `core/log.py` |
+| D-78 | Contenuto dell'email d'errore | La forma generale dell'indirizzo, non quello vero: in alcuni c'è un codice personale | `core/log.py` |
+| D-78 | Account di servizio | Email, liste e Drive devono averne tre diversi; della chiave si conservano solo i campi necessari | `core/forms_configurazione.py`, `core/google.py` |
+| D-78 | Email non partita | Nessun nuovo tentativo da sola, per non spedire doppioni | `core/gmail.py` |
+| D-78 | Password SMTP | Va riscritta se cambia server o utente: quella vecchia non va mai a un altro server | `SmtpForm` in `core/forms_configurazione.py` |
 | Sicurezza | Segreteria e autorizzazione della stessa nota (**da decidere**) | Oggi la segreteria può assegnare a sé stessa l'incarico di Incaricato regionale, e chi impersona può inviare note e bilanci e cambiare l'IBAN; nello storico resta chi ha agito | `anagrafica/incarichi.py`, `accounts/permessi.py` |
 | Sicurezza | Limiti sui file e sulle ricerche | Import dei centri 5 MB (50 una volta aperto), foto 64 megapixel, 30 ricerche di località estere all'ora per persona | `centri/importazione.py`, `note_spese/giustificativi.py`, `note_spese/views.py` |

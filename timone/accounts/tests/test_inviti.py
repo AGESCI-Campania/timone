@@ -54,8 +54,8 @@ class Sestante:
 
 
 @pytest.fixture
-def sestante(settings, monkeypatch):
-    settings.SESTANTE_INVITI_TOKEN = SEGRETO
+def sestante(configura, monkeypatch):
+    configura(inviti_token=SEGRETO)
     finto = Sestante()
     originale = httpx.Client
     monkeypatch.setattr(

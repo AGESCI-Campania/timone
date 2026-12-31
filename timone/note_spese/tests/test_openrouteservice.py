@@ -16,8 +16,8 @@ ROMA = SimpleNamespace(latitudine=Decimal("41.90"), longitudine=Decimal("12.49")
 
 
 @pytest.fixture
-def servizio(monkeypatch, settings):
-    settings.OPENROUTESERVICE_API_KEY = "chiave-finta"
+def servizio(monkeypatch, configura):
+    configura(distanze_chiave="chiave-finta")
     richieste = []
     vero = httpx.Client
 
@@ -64,8 +64,7 @@ def test_guasti_senza_valori_indovinati(servizio, risposta, caplog):
     assert "chiave-finta" not in caplog.text
 
 
-def test_senza_chiave_non_chiama(settings):
-    settings.OPENROUTESERVICE_API_KEY = ""
+def test_senza_chiave_non_chiama(db):
     with pytest.raises(ors.ServizioNonDisponibile):
         VERA(NAPOLI, ROMA)
 

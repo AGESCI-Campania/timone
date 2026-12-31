@@ -30,6 +30,42 @@ corso». La pagina si ricarica da sola ogni 30 secondi. Non c'è un pulsante nel
 Serve solo quando Sestante non risponde. Lo gestisce chi amministra il server, con un secondo fattore
 obbligatorio.
 
+## Email
+
+Apri «Impostazioni» → «Email». Finché non è configurata **nessuna email parte**: lo vedi anche fra le «Cose
+da fare».
+
+1. Scegli un modo e compila i suoi campi:
+   - «Google Workspace (consigliato)»: «Casella mittente», «Nome del mittente» e il file della chiave.
+   - «Server SMTP»: server, porta, sicurezza, utente, password e mittente.
+2. Premi «Salva e usa…». Vale l'ultimo modo salvato.
+3. Premi «Invia un'email di prova». Arriva all'indirizzo dei tuoi avvisi. Se non parte leggi il motivo.
+
+- Come preparare la chiave di Google o i dati del server: [guida all'invio delle email](../docs/email.md).
+- Se cambi server o utente devi riscrivere la password.
+- «Nessuna» sicurezza vuol dire che messaggi e password viaggiano in chiaro: evitala.
+- «Spegni l'invio» ferma tutte le email. I dati restano salvati.
+- Puoi fare al massimo 5 prove all'ora.
+
+## Collegamenti
+
+Apri «Impostazioni» → «Collegamenti». Per ogni servizio vedi se è «configurato».
+
+| Collegamento | Che cosa inserire |
+| --- | --- |
+| Mailing list su Google Gruppi | dominio, casella proprietaria e [chiave](../docs/google-gruppi.md) |
+| Copie delle note spese su Google Drive | identificativo del Drive e [chiave](../docs/google-drive.md) |
+| Distanze stradali | la chiave di OpenRouteService |
+| Avvisi di disiscrizione dalla newsletter | il segreto: «Genera un segreto nuovo», poi [copialo su OneSignal](../docs/newsletter.md) |
+| Inviti su Sestante | il token degli inviti |
+| Avvisi degli errori | gli indirizzi di chi deve sapere che una pagina si è interrotta, uno per riga |
+
+- Chiavi, password e segreti **non si rileggono**. Un campo vuoto lascia quello di prima. Per cancellarlo usa
+  «Togli».
+- Ogni collegamento con Google vuole un account di servizio diverso.
+- Le modifiche valgono subito e restano nello storico, senza i valori.
+- Non si può modificare mentre usi Timone al posto di un'altra persona.
+
 ## Newsletter: app e chiavi
 
 Apri «Newsletter» → «App e chiavi», oppure «Impostazioni» → «Newsletter».

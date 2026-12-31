@@ -25,6 +25,8 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 - Note spese: compilazione dal telefono, rimborsi chilometrici, giustificativi, verifica,
   autorizzazione singola o doppia, pagamento, PDF con i giustificativi, chiusura dell'anno.
 - Note spese compilate senza account, con un link via email e un codice di conferma.
+- Email e servizi collegati configurabili dal sito: Google Workspace o SMTP, con email di prova; mailing
+  list, Drive, distanze, newsletter, inviti e avvisi degli errori. Chiavi e password sono cifrate.
 - Eventi: creazione, import da Excel con anteprima, capicampo, deleghe, convalida e unione.
 - Bilanci degli eventi: preventivo e consuntivo, PDF come il modello nazionale, dichiarazione sul saldo,
   promemoria delle scadenze, statistiche.
@@ -49,9 +51,5 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 ### Variabili nuove in `.env.template`
 
-Tutte: è la prima versione del file. Per le mailing list: `GRUPPI_SERVICE_ACCOUNT_JSON` o
-`GRUPPI_SERVICE_ACCOUNT_FILE`, `GRUPPI_DOMINIO`, `GRUPPI_PROPRIETARIO` (guida: `docs/google-gruppi.md`).
-Per la newsletter: `ONESIGNAL_EVENTI_SEGRETO` (guida: `docs/newsletter.md`).
-Per i chilometri delle note spese: `OPENROUTESERVICE_API_KEY`, facoltativa.
-Per le copie su Drive: `DRIVE_CONDIVISO_ID` e `DRIVE_SERVICE_ACCOUNT_JSON` o
-`DRIVE_SERVICE_ACCOUNT_FILE`, facoltative (guida: `docs/google-drive.md`).
+Tutte: è la prima versione del file. Email e servizi collegati non stanno in `.env`: si configurano da
+Impostazioni (guida per le email: `docs/email.md`).

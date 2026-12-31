@@ -23,6 +23,7 @@ from django.utils import timezone
 
 from timone.accounts.models import Ruolo, User
 from timone.anagrafica.models import ImportAnagrafica
+from timone.core import configurazione
 from timone.core.notifiche import Avviso, avvisa
 from timone.pubblici.models import ImportGiovani
 
@@ -65,11 +66,11 @@ def mancanze() -> list[str]:
     problemi = []
     if not client.configurato():
         problemi.append(
-            "Timone non è collegato a Google: sul server manca la chiave dell'account di servizio."
+            "Timone non è collegato a Google: manca la chiave dell'account di servizio."
         )
     if not proprietario():
-        problemi.append("Sul server manca la casella proprietaria delle mailing list.")
-    elif not proprietario().endswith(f"@{settings.GRUPPI_DOMINIO}"):
+        problemi.append("Manca la casella proprietaria delle mailing list.")
+    elif not proprietario().endswith(f"@{configurazione.gruppi_dominio()}"):
         problemi.append("La casella proprietaria non è del dominio delle mailing list.")
     return problemi
 
@@ -145,7 +146,7 @@ class _Aggiornamento:
         self.lista = lista
         self.turno = turno
         self.completo = completo
-        self.google = client.ClientGruppi(settings.GRUPPI_DOMINIO)
+        self.google = client.ClientGruppi(configurazione.gruppi_dominio())
         self.esito = Esito(lista=lista)
         self.da_non_togliere: set[str] = set()
         self.non_riconosciuti = 0

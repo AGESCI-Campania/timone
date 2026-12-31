@@ -6,12 +6,12 @@ import logging
 import uuid
 from typing import Any
 
-from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.db import transaction
 from django.utils import timezone
 
+from timone.core import configurazione
 from timone.core.storico import registra
 
 from . import client
@@ -238,7 +238,7 @@ def _elimina_gruppo(lista: MailingList) -> None:
         return
     if not client.configurato():
         raise ErroreGoogle("Timone non è collegato a Google: il gruppo non si può eliminare.")
-    google = client.ClientGruppi(settings.GRUPPI_DOMINIO)
+    google = client.ClientGruppi(configurazione.gruppi_dominio())
     if lista.gruppo_id:
         gruppo = google.cerca(lista.gruppo_id)[0]
     else:

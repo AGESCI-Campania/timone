@@ -14,8 +14,15 @@ Nella «Panoramica» del menù «Impostazioni»:
 
 Premi «Salva».
 
-«Servizi collegati» dice che cosa è «configurato» e che cosa no. Si configura sul server. In «Altre
+«Servizi collegati» dice che cosa è «configurato» e che cosa no. Email e collegamenti li configura
+un amministratore, dal [suo manuale](amministratore.md). In «Altre
 impostazioni» ci sono le pagine qui sotto.
+
+## Email e Collegamenti
+
+Le vede solo l'amministratore: da dove partono le email e quali servizi esterni usa Timone. La
+[guida è qui](amministratore.md). Se nella panoramica «Invio delle email» è «non configurato», nessuna email
+parte, nemmeno gli inviti: avvisa un amministratore.
 
 ## Testi delle email
 

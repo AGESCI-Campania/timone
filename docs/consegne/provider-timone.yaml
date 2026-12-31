@@ -95,7 +95,7 @@ entries:
         - !KeyOf ruolo-inviti-timone
 
   # La chiave la genera Authentik: recuperarla da Directory → Tokens and App passwords →
-  # svc-timone-inviti → copia, e metterla in /opt/timone/.env come SESTANTE_INVITI_TOKEN.
+  # svc-timone-inviti → copia, e inserirla in Timone: Impostazioni → Collegamenti → Inviti.
   - model: authentik_core.token
     identifiers:
       identifier: svc-timone-inviti

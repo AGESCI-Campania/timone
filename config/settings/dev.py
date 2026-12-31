@@ -4,7 +4,8 @@ from .base import *  # noqa: F401,F403
 from .base import STORAGES, env
 
 DEBUG = env.bool("DJANGO_DEBUG", default=True)
-# Email in console; con EMAIL_MAILPIT=true a Mailpit (docker-compose.dev.yml)
+# In sviluppo non parte niente, qualunque cosa dica la configurazione del sito: email in console;
+# con EMAIL_MAILPIT=true a Mailpit (docker-compose.dev.yml)
 if env.bool("EMAIL_MAILPIT", default=False):
     MAILERS = {
         "default": {
@@ -18,6 +19,7 @@ if env.bool("EMAIL_MAILPIT", default=False):
     }
 else:
     MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
+DEFAULT_FROM_EMAIL = "Timone <timone@localhost>"
 STORAGES = {
     **STORAGES,
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},

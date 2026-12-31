@@ -93,8 +93,9 @@ Lo script:
 
 Lo script si può rilanciare: non rigenera segreti né superutenti già esistenti.
 
-> `TIMONE_CHIAVE_CIFRATURA` cifra gli IBAN: **se si perde, i dati cifrati non si leggono più**. È
-> in `.env` e quindi negli archivi di backup: tenerne al sicuro una copia fuori dal server.
+> `TIMONE_CHIAVE_CIFRATURA` cifra gli IBAN, le chiavi e le password dei servizi: **se si perde, i dati
+> cifrati non si leggono più** e chiavi e password vanno inserite di nuovo. È in `.env` e quindi negli archivi
+> di backup: tenerne al sicuro una copia fuori dal server.
 
 ## 5. Avvio al boot e backup (amministratore)
 
@@ -139,46 +140,44 @@ curl -I https://timone.agescicampania.net/healthz/   # 200
 curl -I http://timone.agescicampania.net/            # redirect a https
 ```
 
-## 7. SSO Sestante ed email
+## 7. SSO Sestante, email e altri servizi
 
-Si possono compilare anche dopo: senza, Timone parte lo stesso.
+Si possono configurare anche dopo: senza, Timone parte lo stesso.
+
+### In `.env`
 
 - **SSO**: contenuti già pronti in [`docs/consegne/sestante.md`](consegne/sestante.md). Dopo aver
   applicato il blueprint su Sestante, copiare in `.env` `SOCIAL_SESTANTE_CLIENT_ID` e
   `SOCIAL_SESTANTE_CLIENT_SECRET`; finché sono vuoti il pulsante «Accedi con SSO AGESCI Campania» è
   nascosto.
-- **Inviti**: `SESTANTE_INVITI_TOKEN` (token `svc-timone-inviti`). Vuoto = gli account si preparano lo
-  stesso, ma l'invito non parte e la segreteria viene avvisata.
 - **Notifiche push**: le chiavi VAPID le genera `installa.sh`, non c'è altro da fare. Il server deve
   poter chiamare in uscita i servizi push di Google, Mozilla, Apple e Microsoft.
-- **Email**: casella mittente e server SMTP sono **ancora da decidere**. Vanno in `.env`
-  `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`,
-  `DEFAULT_FROM_EMAIL`, `SERVER_EMAIL` e `ADMIN_EMAILS` (notifiche degli errori). Con un relay che
-  controlla il nome del client impostare anche `EMAIL_EHLO` con il nome del server. Prova di invio:
-
-```bash
-docker compose exec web uv run python manage.py sendtestemail <indirizzo>
-```
-
-- **Mailing list su Google Gruppi**: account di servizio, ruolo e chiave si preparano seguendo
-  [`google-gruppi.md`](google-gruppi.md). In `.env` vanno `GRUPPI_SERVICE_ACCOUNT_JSON` (oppure
-  `GRUPPI_SERVICE_ACCOUNT_FILE`), `GRUPPI_DOMINIO` e `GRUPPI_PROPRIETARIO`. Finché manca la chiave o
-  la casella proprietaria nessuna lista si accende.
-- **Newsletter su OneSignal**: le app e le chiavi si inseriscono in Timone, seguendo
-  [`newsletter.md`](newsletter.md). In `.env` va solo `ONESIGNAL_EVENTI_SEGRETO`, per ricevere subito le
-  disiscrizioni; vuoto = si leggono ogni notte.
-- **Copie delle note spese su Google Drive**: Drive condiviso, account di servizio e chiave si
-  preparano seguendo [`google-drive.md`](google-drive.md). In `.env` vanno `DRIVE_CONDIVISO_ID` e
-  `DRIVE_SERVICE_ACCOUNT_JSON` (oppure `DRIVE_SERVICE_ACCOUNT_FILE`). Finché mancano nessuna copia
-  parte: le note pagate restano in coda. Il container `scheduler` deve poter uscire verso
-  `www.googleapis.com` e `oauth2.googleapis.com`.
-- **Distanze stradali**: `OPENROUTESERVICE_API_KEY` serve ai rimborsi chilometrici delle note spese.
-  Chiave gratuita da <https://openrouteservice.org/dev/#/home> → Tokens. Il container `web` deve poter
-  uscire verso `api.openrouteservice.org`. Vuota: le note si inviano lo stesso, ma i chilometri li
-  scrive la segreteria. Al servizio arrivano solo coordinate di comuni e nomi di località estere.
 
 Dopo ogni modifica a `.env`: `docker compose up -d`. Un valore che contiene `$` va scritto tra apici
 singoli, altrimenti arriva troncato.
+
+### Dal sito, dopo il primo accesso (§ 8)
+
+Email e servizi collegati li configura un **amministratore di Timone** dal sito. Le modifiche valgono
+subito, senza riavvii. Chiavi e password si conservano cifrate con `TIMONE_CHIAVE_CIFRATURA` e non si
+possono rileggere.
+
+| Pagina | Che cosa | Finché manca |
+| --- | --- | --- |
+| Impostazioni → Email | invio con Google Workspace o con un server SMTP: [`email.md`](email.md) | **nessuna email parte**, inviti e avvisi compresi |
+| Collegamenti → Inviti su Sestante | il token `svc-timone-inviti` ([`consegne/sestante.md`](consegne/sestante.md)) | gli account si preparano, ma l'invito non parte e la segreteria viene avvisata |
+| Collegamenti → Mailing list su Google Gruppi | chiave, dominio e casella proprietaria: [`google-gruppi.md`](google-gruppi.md) | nessuna lista si accende |
+| Collegamenti → Copie delle note spese su Google Drive | chiave e Drive condiviso: [`google-drive.md`](google-drive.md) | le note pagate restano in coda |
+| Collegamenti → Avvisi di disiscrizione dalla newsletter | il segreto di OneSignal: [`newsletter.md`](newsletter.md) | le disiscrizioni si leggono ogni notte |
+| Collegamenti → Distanze stradali | chiave gratuita da <https://openrouteservice.org/dev/#/home> → Tokens | i chilometri li scrive la segreteria |
+| Collegamenti → Avvisi degli errori | gli indirizzi che ricevono un'email a ogni errore 500 | gli errori restano solo in `logs/` |
+
+- L'email degli errori dice in quale punto del programma si è fermata la pagina, mai i dati inviati. Con il
+  **database spento non può partire**, perché destinatari e server stanno lì: resta il log.
+- A OpenRouteService arrivano solo coordinate di comuni e nomi di località estere.
+- I container `web` e `scheduler` devono poter uscire verso `oauth2.googleapis.com`,
+  `gmail.googleapis.com`, `admin.googleapis.com`, `www.googleapis.com`, `api.openrouteservice.org`,
+  `api.onesignal.com`, `auth.agescicampania.net` o il server SMTP, secondo i servizi usati.
 
 ## 8. Primo accesso
 
@@ -188,7 +187,7 @@ quando Sestante non risponde: tutti gli altri utenti entrano con Sestante.
 
 Chi è nel gruppo `admin-multipiattaforma` di Sestante è amministratore di Timone, chi è in
 `segreteria` è segreteria: basta che entrino. Poi, in **Impostazioni**, indicare l'email della
-segreteria e controllare che i servizi collegati risultino configurati.
+segreteria, configurare email e collegamenti (§ 7) e controllare che risultino configurati.
 
 ## 9. Verifiche finali
 
@@ -196,6 +195,7 @@ segreteria e controllare che i servizi collegati risultino configurati.
 - [ ] `docker compose ps`: tutti i servizi `healthy`
 - [ ] accesso di emergenza con TOTP
 - [ ] accesso con Sestante di una persona della segreteria, che vede il menù **Accessi**
+- [ ] **Impostazioni → Email → Invia un'email di prova**: il messaggio arriva
 - [ ] un invito di prova arriva e il link apre la pagina di Sestante
 - [ ] la segreteria ha inserito IBAN e intestatario della Regione in *Eventi e bilanci → Impostazioni*
       (senza, non si creano le dichiarazioni degli eventi in avanzo)
@@ -285,9 +285,9 @@ A mano: `scripts/backup.sh` (deve essere acceso il servizio `db`; `web` può ess
 conservazione si cambiano in `.env` con `BACKUP_DIR` e `BACKUP_GIORNI` (senza: `backups/` e 14
 giorni).
 
-> **L'archivio va protetto come un segreto**: contiene dati personali, le password dei servizi e la
-> chiave che cifra gli IBAN. Lo leggono solo `agesci` e il suo gruppo (`-rw-r-----`). La copia fuori
-> dal server è a cura dell'amministratore: solo verso destinazioni protette.
+> **L'archivio va protetto come un segreto**: contiene dati personali, le chiavi dei servizi e la
+> chiave che le decifra, insieme agli IBAN. Lo leggono solo `agesci` e il suo gruppo
+> (`-rw-r-----`). La copia fuori dal server è a cura dell'amministratore: solo verso destinazioni protette.
 
 ### Ripristino sullo stesso server
 
@@ -308,7 +308,7 @@ rm -rf "$R"
 
 `.env` resta quello del server. Se è andato perso o è cambiato, rimettere quello del backup
 (`cp "$R/env" .env && chmod 600 .env`, prima di `docker compose up`): senza la stessa
-`TIMONE_CHIAVE_CIFRATURA` gli IBAN non si leggono.
+`TIMONE_CHIAVE_CIFRATURA` gli IBAN e le chiavi dei servizi non si leggono.
 
 ### Ripristino su un server nuovo
 

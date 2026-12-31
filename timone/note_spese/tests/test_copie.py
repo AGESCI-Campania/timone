@@ -100,9 +100,8 @@ def chiave() -> str:
 
 
 @pytest.fixture
-def finto(monkeypatch, settings, chiave):
-    settings.DRIVE_SERVICE_ACCOUNT_JSON = chiave
-    settings.DRIVE_CONDIVISO_ID = "radice"
+def finto(monkeypatch, configura, chiave):
+    configura(drive_chiave=chiave, drive_condiviso_id="radice")
     servizio = DriveFinto()
     monkeypatch.setattr(
         drive.httpx,
@@ -187,8 +186,8 @@ def test_errori_spiegati_senza_dettagli(finto, pagata, stato, motivo, atteso, ca
     assert atteso in errore and "SEGRETO" not in errore + caplog.text
 
 
-def test_chiave_sbagliata(finto, pagata, settings):
-    settings.DRIVE_SERVICE_ACCOUNT_JSON = "{}"
+def test_chiave_sbagliata(finto, pagata, configura):
+    configura(drive_chiave="{}")
     copie.copie_su_drive()
     assert "credenziali" in CopiaDrive.objects.get().errore
 

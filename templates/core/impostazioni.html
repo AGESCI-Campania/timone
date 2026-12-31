@@ -21,7 +21,7 @@
         <ul class="list-unstyled">
           {% for nome, attivo in stato %}<li class="mb-2">{{ nome }}: {% if attivo %}<span class="badge theme-success">configurato</span>{% else %}<span class="badge theme-warning">non configurato</span>{% endif %}</li>{% endfor %}
         </ul>
-        <p class="fg-2">Si configurano sul server.</p>
+        {% if amministratore %}<p><a href="{% url 'core:email' %}">Email</a> e <a href="{% url 'core:collegamenti' %}">collegamenti</a> si configurano qui; accesso con Sestante, notifiche push e aggiornamento dal web sul server.</p>{% else %}<p class="fg-2">Li configura un amministratore.</p>{% endif %}
       </div></div>
     </div>
   </div>

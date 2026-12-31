@@ -250,7 +250,7 @@ Sestante non ha registrazione libera. Un capo senza account:
 
 Regole dell'invito dal contratto SSO § 10: solo ruoli locali, scadenza 7 giorni, link riutilizzabile
 fino alla scadenza, nessun nuovo tentativo automatico, revoca se la richiesta viene annullata,
-`SESTANTE_INVITI_TOKEN` mai nei log. L'account creato vale **solo per Timone**. Senza token la
+Il token degli inviti (D-78) mai nei log. L'account creato vale **solo per Timone**. Senza token la
 piattaforma funziona e avvisa la segreteria che l'invito non può partire.
 
 Nessun invito di massa: entra solo chi ne ha necessità (circa cento persone il primo anno, poche decine poi).
@@ -637,7 +637,7 @@ segreteria e amministratore.
 
 ### D-58 — Collegamento a Google
 - Service account dedicato con il solo ruolo **Groups Admin**, **senza delega a livello di dominio**.
-  Chiave in `.env` (`GRUPPI_SERVICE_ACCOUNT_JSON` o `_FILE`), diversa da quella di Drive e mai usata in
+  Chiave inserita dal sito e cifrata (D-78), diversa da quella di Drive e mai usata in
   sviluppo.
 - Admin SDK Directory e Groups Settings API. Pulsante «Controlla il collegamento» in sola lettura, che
   dice cosa manca.
@@ -835,7 +835,7 @@ funzioni. Email con i `MAILERS`, dopo la conferma della transazione.
 | Targhe, tratte, passeggeri | no | OpenRouteService riceve coordinate e, per l'estero, il nome della località; mai targhe o persone |
 | Bilanci evento | no: solo numeri dei partecipanti | PDF scaricati dai capicampo |
 
-Integrazioni, elenco completo: Sestante, SMTP, OpenRouteService, Google Drive, OneSignal, Google
+Integrazioni, elenco completo: Sestante, Gmail API o SMTP, OpenRouteService, Google Drive, OneSignal, Google
 Gruppi. BuonaStrada e BuonaCaccia solo tramite file e link.
 
 ---

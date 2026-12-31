@@ -3,6 +3,7 @@
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 
@@ -91,6 +92,101 @@ class Impostazioni(models.Model):
     def corrente(cls) -> Impostazioni:
         # Senza riga valgono i valori iniziali: nessuna scrittura durante una lettura
         return cls.objects.filter(pk=1).first() or cls(pk=1)
+
+
+class Configurazione(models.Model):
+    """Invio delle email e servizi collegati (una sola riga, pk=1).
+
+    Si legge e si scrive solo con `timone.core.configurazione`. I campi `…_cifrato` contengono
+    segreti: nessuna pagina li mostra e nello storico va solo il nome del campo.
+    """
+
+    class ModoEmail(models.TextChoices):
+        SPENTO = "", "Spento"
+        GOOGLE = "GOOGLE", "Google Workspace"
+        SMTP = "SMTP", "Server SMTP"
+
+    class Sicurezza(models.TextChoices):
+        STARTTLS = "STARTTLS", "STARTTLS (di solito porta 587)"
+        SSL = "SSL", "SSL/TLS (di solito porta 465)"
+        NESSUNA = "NESSUNA", "Nessuna: messaggi e password viaggiano in chiaro"
+
+    email_modo = models.CharField(
+        "modo di invio", max_length=10, choices=ModoEmail, blank=True, default=ModoEmail.SPENTO
+    )
+    mittente_nome = models.CharField(
+        "nome del mittente",
+        max_length=80,
+        blank=True,
+        default="Timone",
+        help_text="Chi riceve le email lo legge accanto all'indirizzo.",
+    )
+    gmail_casella = models.EmailField(
+        "casella mittente",
+        blank=True,
+        help_text="Una casella vera del dominio, non un gruppo: le email partono da qui.",
+    )
+    gmail_account = models.EmailField(blank=True, editable=False)
+    gmail_chiave_cifrato = models.TextField(blank=True, editable=False)
+    smtp_server = models.CharField(
+        "server", max_length=253, blank=True, help_text="Per esempio smtp.example.org."
+    )
+    smtp_porta = models.PositiveIntegerField(
+        "porta", default=587, validators=[MinValueValidator(1), MaxValueValidator(65535)]
+    )
+    smtp_sicurezza = models.CharField(
+        "sicurezza", max_length=10, choices=Sicurezza, default=Sicurezza.STARTTLS
+    )
+    smtp_utente = models.CharField(
+        "utente", max_length=254, blank=True, help_text="Vuoto se il server non chiede l'accesso."
+    )
+    smtp_password_cifrato = models.TextField(blank=True, editable=False)
+    smtp_ehlo = models.CharField(
+        "nome con cui Timone si presenta al server",
+        max_length=253,
+        blank=True,
+        help_text="Serve solo ad alcuni server (EHLO). Per esempio il dominio di Timone.",
+    )
+    smtp_mittente = models.EmailField("indirizzo del mittente", blank=True)
+
+    gruppi_dominio = models.CharField(
+        "dominio delle mailing list", max_length=253, default="agescicampania.net"
+    )
+    gruppi_proprietario = models.EmailField(
+        "casella proprietaria",
+        blank=True,
+        help_text="La casella della segreteria, sullo stesso dominio, proprietaria di ogni lista.",
+    )
+    gruppi_account = models.EmailField(blank=True, editable=False)
+    gruppi_chiave_cifrato = models.TextField(blank=True, editable=False)
+
+    drive_condiviso_id = models.CharField(
+        "identificativo del Drive condiviso",
+        max_length=100,
+        blank=True,
+        help_text="L'ultima parte del suo indirizzo, dopo /folders/.",
+    )
+    drive_account = models.EmailField(blank=True, editable=False)
+    drive_chiave_cifrato = models.TextField(blank=True, editable=False)
+
+    distanze_chiave_cifrato = models.TextField(blank=True, editable=False)
+    onesignal_segreto_cifrato = models.TextField(blank=True, editable=False)
+    inviti_token_cifrato = models.TextField(blank=True, editable=False)
+    errori_destinatari = models.TextField(
+        "indirizzi",
+        blank=True,
+        help_text="Uno per riga. Vuoto: nessuna email, gli errori restano solo nel log del server.",
+    )
+
+    class Meta:
+        verbose_name = "configurazione"
+        verbose_name_plural = "configurazione"
+        constraints = (
+            models.CheckConstraint(condition=models.Q(pk=1), name="configurazione_riga_unica"),
+        )
+
+    def __str__(self) -> str:
+        return "Email e collegamenti"
 
 
 class TestoEmail(models.Model):

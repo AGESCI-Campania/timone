@@ -7,18 +7,14 @@ il tentativo dopo riceve «esiste già» (409) e non nasce un doppione.
 I messaggi di `ErroreDrive` li legge la segreteria: mai chiavi, indirizzi o risposte di Google.
 """
 
-import json
 import logging
-from collections.abc import Mapping
-from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
 import httpx
-from django.conf import settings
 from google.auth.exceptions import GoogleAuthError, TransportError
-from google.auth.transport import Request, Response
-from google.oauth2 import service_account
+
+from timone.core import configurazione, google
 
 for _nome in ("httpx", "httpcore"):  # a livello INFO scrivono gli indirizzi chiamati
     logging.getLogger(_nome).setLevel(logging.WARNING)
@@ -45,61 +41,12 @@ class NonTrovato(ErroreDrive):
 
 
 def configurato() -> bool:
-    return bool(
-        (settings.DRIVE_SERVICE_ACCOUNT_JSON or settings.DRIVE_SERVICE_ACCOUNT_FILE)
-        and settings.DRIVE_CONDIVISO_ID
-    )
-
-
-class _Risposta(Response):
-    """Una risposta di httpx come la vuole google-auth."""
-
-    def __init__(self, risposta: httpx.Response) -> None:
-        self._risposta = risposta
-
-    @property
-    def status(self) -> int:
-        return self._risposta.status_code
-
-    @property
-    def headers(self) -> Mapping[str, str]:
-        return self._risposta.headers
-
-    @property
-    def data(self) -> bytes:
-        return self._risposta.content
-
-
-class _Trasporto(Request):
-    """google-auth su httpx, per non aggiungere un'altra libreria HTTP."""
-
-    def __init__(self, http: httpx.Client) -> None:
-        self._http = http
-
-    def __call__(
-        self,
-        url: str,
-        method: str = "GET",
-        body: Any = None,
-        headers: Any = None,
-        timeout: Any = None,
-        **kwargs: Any,
-    ) -> _Risposta:
-        try:
-            return _Risposta(self._http.request(method, url, content=body, headers=headers))
-        except httpx.HTTPError:
-            raise TransportError("rete") from None
+    riga = configurazione.leggi()
+    return bool(riga.drive_condiviso_id and configurazione.segreto("drive_chiave", riga))
 
 
 def _token(http: httpx.Client) -> str:
-    testo = settings.DRIVE_SERVICE_ACCOUNT_JSON or Path(
-        settings.DRIVE_SERVICE_ACCOUNT_FILE
-    ).read_text(encoding="utf-8")
-    credenziali = service_account.Credentials.from_service_account_info(
-        json.loads(testo), scopes=list(AMBITI)
-    )
-    credenziali.refresh(_Trasporto(http))
-    return credenziali.token or ""
+    return google.token(http, configurazione.segreto("drive_chiave"), AMBITI)
 
 
 def _motivi(risposta: httpx.Response) -> str:

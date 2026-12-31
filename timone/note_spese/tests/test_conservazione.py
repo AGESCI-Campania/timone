@@ -58,8 +58,7 @@ def test_la_nota_scaduta_sparisce_con_i_file(
     assert conservazione.elimina_documenti_scaduti() == 0
 
 
-def test_la_copia_su_drive_si_cancella(crea_nota, capo, porta, iro, settings):
-    settings.DRIVE_CONDIVISO_ID, settings.DRIVE_SERVICE_ACCOUNT_JSON = "x", "{}"
+def test_la_copia_su_drive_si_cancella(crea_nota, capo, porta, iro):
     nota = porta(crea_nota(capo), capo, "LIQUIDATA", iro)
     CopiaDrive.objects.filter(nota=nota).update(cartella="abc", stato="FATTA")
     _invecchia(nota, SCADUTO)

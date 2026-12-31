@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block page_title %}Collegamenti{% endblock %}
+{% block content %}
+  <p><a href="{% url 'core:impostazioni' %}">Impostazioni</a></p>
+  <h1>Collegamenti</h1>
+  <p>I servizi esterni usati da Timone. Chiavi e segreti si conservano cifrati e, una volta inseriti, non si vedono più.</p>
+  <ul class="list-unstyled">
+    {% for voce, attivo in collegamenti %}
+      <li class="mb-5"><a href="{% url 'core:collegamento' voce.codice %}">{{ voce.titolo }}</a> {% if attivo %}<span class="badge theme-success">configurato</span>{% else %}<span class="badge theme-warning">non configurato</span>{% endif %}<br><span class="fg-2">{{ voce.descrizione }}</span></li>
+    {% endfor %}
+  </ul>
+  <p>L'invio delle email ha una <a href="{% url 'core:email' %}">pagina propria</a>.</p>
+{% endblock %}
