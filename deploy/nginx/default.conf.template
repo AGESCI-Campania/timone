@@ -13,14 +13,17 @@ map $request_uri $indirizzo {
 }
 log_format timone '$remote_addr [$time_local] "$request_method $indirizzo" $status '
                   '$body_bytes_sent $request_time $upstream_status "$http_x_forwarded_for"';
-access_log /var/log/nginx/access.log timone;
-# Il log degli errori riporta l'indirizzo intero: solo quelli gravi. Se Django non risponde si vede
-# sopra (stato 503, con 502 o 504 da Django)
-error_log /var/log/nginx/error.log crit;
 
 server {
     listen 80;
     server_name _;
+
+    # Qui e non fuori da "server": lì si aggiungerebbe al log predefinito dell'immagine, che riporta
+    # anche i parametri (ricerche, chiavi dei link delle note spese)
+    access_log /var/log/nginx/access.log timone;
+    # Il log degli errori riporta l'indirizzo intero: solo quelli gravi. Se Django non risponde si
+    # vede sopra (stato 503, con 502 o 504 da Django)
+    error_log /var/log/nginx/error.log crit;
 
     # Limite effettivo degli upload
     client_max_body_size 20m;

@@ -24,6 +24,7 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 - Centri di costo ad albero, budget per anno scout con speso, impegnato e residuo, import da Excel.
 - Note spese: compilazione dal telefono, rimborsi chilometrici, giustificativi, verifica,
   autorizzazione singola o doppia, pagamento, PDF con i giustificativi, chiusura dell'anno.
+- Note spese compilate senza account, con un link via email e un codice di conferma.
 - Eventi: creazione, import da Excel con anteprima, capicampo, deleghe, convalida e unione.
 - Bilanci degli eventi: preventivo e consuntivo, PDF come il modello nazionale, dichiarazione sul saldo,
   promemoria delle scadenze, statistiche.

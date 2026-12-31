@@ -16,7 +16,7 @@ from .compilazione import elimina_allegati
 from .conti import anticipi_da_conservare, note_da_conservare
 from .copie import cancella_copia
 from .interfacce import piattaforma
-from .models import Anticipo, NotaSpese, ProfiloPagamento
+from .models import Anticipo, LinkNota, NotaSpese, ProfiloPagamento
 
 IBAN_ESTERNI = datetime.timedelta(days=731)  # due anni, per eccesso
 
@@ -105,6 +105,7 @@ def elimina_iban_scaduti() -> int:
 def dimentica_capo(capo_id: int) -> None:
     """Quando un capo diventa anonimo: IBAN proposto e note mai inviate, che non sono documenti."""
     ProfiloPagamento.objects.filter(capo=capo_id).delete()
+    LinkNota.objects.filter(nota__capo=capo_id, nota__numero__isnull=False).delete()
     for nota in NotaSpese.objects.select_for_update(of=("self",)).filter(
         capo=capo_id, numero__isnull=True
     ):

@@ -6,17 +6,19 @@ from typing import Any
 
 from django import forms
 
-from . import anticipi, passaggi, transizioni
+from . import anticipi, inviti, link, passaggi, transizioni
 from .compilazione import agisce_come_titolare, riprova_distanze
 from .forms import (
     AnticipoImportoForm,
     CentroForm,
+    IdentitaForm,
+    LinkForm,
     MotivoForm,
     PagamentoForm,
     RestituzioneForm,
     RilievoForm,
 )
-from .interfacce import piattaforma
+from .interfacce import Persona, piattaforma
 from .models import Anticipo, Impostazioni, NotaSpese, Stato, StatoAnticipo
 
 
@@ -51,7 +53,45 @@ def _restituzione(anticipo: Anticipo, **kwargs: Any) -> forms.Form:
     return RestituzioneForm(initial={"importo_visto": anticipo.da_restituire}, **kwargs)
 
 
+def _link(nota: NotaSpese, **kwargs: Any) -> forms.Form:
+    p = piattaforma()
+    attuale = link.di(nota)
+    persona = p.persona(f"capo-{nota.capo_id}" if nota.capo_id else f"esterno-{nota.esterno_id}")
+    email = attuale.email if attuale else (p.email_di(persona) if persona else "")
+    return LinkForm(segreteria=p.email_segreteria(), initial={"email": email}, **kwargs)
+
+
 AZIONI: dict[str, Azione] = {
+    "manda-link": Azione(
+        "Manda il link",
+        "La persona riceve via email un link per seguire la nota e, se è in bozza, compilarla senza "
+        "account. I link mandati prima smettono di funzionare.",
+        lambda n, u, d: inviti.manda_link(n, u, **d),
+        _link,
+        "secondary",
+        "Link mandato.",
+    ),
+    "annulla-link": Azione(
+        "Annulla il link",
+        "Il link smette subito di funzionare. La nota resta e la puoi completare tu.",
+        lambda n, u, d: inviti.annulla_link(n, u),
+        tema="secondary",
+        fatto="Link annullato.",
+    ),
+    "manda-codice": Azione(
+        "Rimanda il codice di conferma",
+        "Il codice arriva solo alla persona, che lo scrive nella pagina della nota.",
+        lambda n, u, d: inviti.manda_codice(n, u),
+        fatto="Codice mandato.",
+    ),
+    "identita": Azione(
+        "Registra la verifica dell'identità",
+        "Usala se la persona non riceve il codice, dopo averla sentita per telefono o vista di persona. "
+        "Non usare solo i recapiti scritti nella nota.",
+        lambda n, u, d: inviti.verifica_identita(n, u, d["come"]),
+        lambda nota, **k: IdentitaForm(**k),
+        fatto="Verifica registrata.",
+    ),
     "prendi-in-carico": Azione(
         "Prendi in carico",
         "La nota passa in verifica e il capo non può più annullarla.",
@@ -160,6 +200,15 @@ AZIONI: dict[str, Azione] = {
 }
 
 
+def _sul_link(nota: NotaSpese) -> list[str]:
+    attuale = link.di(nota)
+    if nota.stato in link.FINITE or not nota.per_conto:
+        return []
+    if nota.capo_id and inviti.ha_account(Persona(f"capo-{nota.capo_id}", "")):
+        return []
+    return ["manda-link", "annulla-link"] if attuale and attuale.valido else ["manda-link"]
+
+
 def possibili(nota: NotaSpese, utente: Any) -> list[str]:
     titolare = agisce_come_titolare(utente, nota)
     segreteria = piattaforma().e_segreteria(utente)
@@ -167,6 +216,8 @@ def possibili(nota: NotaSpese, utente: Any) -> list[str]:
     if segreteria:
         if nota.stato == Stato.INVIATA:
             nomi.append("prendi-in-carico")
+        if nota.numero and inviti.da_verificare(nota) and nota.stato not in link.FINITE:
+            nomi += ["manda-codice", "identita"]
         if nota.stato == Stato.IN_VERIFICA:
             nomi += ["approva", "centro", "integrazione", "richiesta-conferma", "respingi"]
         if nota.stato == Stato.AUTORIZZATA:
@@ -175,6 +226,7 @@ def possibili(nota: NotaSpese, utente: Any) -> list[str]:
             nomi.append(
                 "originali-mancanti" if nota.originali_ricevuti_il else "originali-ricevuti"
             )
+        nomi += _sul_link(nota)
     if passaggi.puo_decidere(utente, nota):
         nomi += ["autorizza", "rimanda"]
     if titolare:

@@ -5,10 +5,13 @@ from typing import Any
 from django.db.models import Q, QuerySet
 
 from .interfacce import piattaforma
+from .link import Ospite
 from .models import Anticipo, NotaSpese, ProfiloPagamento
 
 
 def e_beneficiario(utente: Any, oggetto: NotaSpese | Anticipo | ProfiloPagamento) -> bool:
+    if isinstance(utente, Ospite):
+        return isinstance(oggetto, NotaSpese) and oggetto.pk == utente.nota_id
     capo = piattaforma().capo_id(utente)
     return capo is not None and capo == oggetto.capo_id
 
@@ -49,8 +52,11 @@ def visibili(utente: Any) -> QuerySet[NotaSpese]:
     """Segreteria e amministratore: tutte. Le bozze degli altri non le vede nessun altro.
 
     Chi autorizza (Incaricati all'Organizzazione; Responsabili regionali solo se quelli mancano)
-    vede tutte le note inviate; un incaricato quelle dei propri centri; un capo le proprie.
+    vede tutte le note inviate; un incaricato quelle dei propri centri; un capo le proprie; chi è
+    entrato con un link solo quella.
     """
+    if isinstance(utente, Ospite):
+        return NotaSpese.objects.filter(pk=utente.nota_id)
     regola = _regola(utente, Q(numero__isnull=False))
     return NotaSpese.objects.all() if regola is None else NotaSpese.objects.filter(regola)
 
@@ -62,7 +68,9 @@ def anticipi_visibili(utente: Any) -> QuerySet[Anticipo]:
 
 
 def vede_iban(utente: Any, oggetto: NotaSpese | Anticipo | ProfiloPagamento) -> bool:
-    """In chiaro solo al titolare e alla segreteria."""
+    """In chiaro solo al titolare e alla segreteria. Mai con un link: potrebbe averlo un altro."""
+    if isinstance(utente, Ospite):
+        return False
     return e_beneficiario(utente, oggetto) or piattaforma().e_segreteria(utente)
 
 

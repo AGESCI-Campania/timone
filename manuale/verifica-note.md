@@ -9,6 +9,27 @@ spese».
 
 ![La pagina «Da lavorare» della segreteria](immagini/da-lavorare.png)
 
+## Segreteria: far compilare la nota a chi non ha un account
+
+1. «Nota per altri»: cerca la persona. Se non c'è, usa «registra una persona non socia» e scrivi nome,
+   cognome ed email.
+2. Scegli evento, incarico e centro di costo, poi «La persona, con un link che riceve via email». Puoi
+   aggiungere un messaggio e mandare una copia del link all'indirizzo della segreteria.
+3. La persona apre il link, inserisce spese, IBAN e codice fiscale e invia la nota. Se ha già un account
+   riceve solo un avviso ed entra come sempre.
+
+Il link vale 30 giorni dall'ultima email o dall'ultimo accesso, solo per quella nota. Dalla pagina della nota
+puoi usare «Manda il link», che annulla quello precedente, oppure «Annulla il link».
+
+![La nota appena inviata, con la casella per il codice](immagini/nota-con-link.png)
+
+**Identità da confermare.** Quando invia, la persona riceve per email un codice da scrivere nella pagina. Se
+non lo fa la nota arriva lo stesso, ma **non si può approvare** finché non fai una di queste cose:
+
+- «Rimanda il codice di conferma»: il codice arriva solo alla persona, tu non lo vedi;
+- «Registra la verifica dell'identità»: dopo averla sentita per telefono o vista di persona. Usa un recapito
+  che avevi già, non quello scritto nella nota, e scrivi come hai verificato.
+
 ## Segreteria: verificare
 
 1. «Prendi in carico»: da qui il capo non può più annullare la nota.

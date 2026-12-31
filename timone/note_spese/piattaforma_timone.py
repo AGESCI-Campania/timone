@@ -14,6 +14,7 @@ from timone.anagrafica.models import BeneficiarioEsterno, Capo, Incarico, TipoIn
 from timone.centri.budget import situazione
 from timone.centri.models import CentroDiCosto
 from timone.core.file_privati import rispondi
+from timone.core.models import Impostazioni
 from timone.core.notifiche import Avviso, avvisa
 from timone.core.storico import registra
 from timone.eventi import services as eventi
@@ -129,6 +130,29 @@ class PiattaformaTimone:
         esterno.save()
         registra("esterno.creato", esterno, utente=utente, descrizione="Beneficiario registrato")
         return Persona(f"esterno-{esterno.pk}", str(esterno), "non socio")
+
+    def email_di(self, persona: Persona) -> str:
+        tipo, _, pk = persona.chiave.partition("-")
+        modello = Capo if tipo == "capo" else BeneficiarioEsterno
+        return modello.objects.values_list("email", flat=True).get(pk=pk)
+
+    def codice_fiscale(self, nota: Any) -> str:
+        return (nota.capo or nota.esterno).codice_fiscale
+
+    def salva_codice_fiscale(self, esterno_id: int, codice: str) -> None:
+        esterno = BeneficiarioEsterno.objects.select_for_update().get(pk=esterno_id)
+        if esterno.codice_fiscale:
+            raise ValidationError(
+                "Il codice fiscale c'è già: per cambiarlo scrivi alla segreteria."
+            )
+        esterno.codice_fiscale = codice
+        esterno.save(update_fields=["codice_fiscale"])
+        registra(
+            "esterno.codice_fiscale", esterno, descrizione="Codice fiscale scritto con il link"
+        )
+
+    def email_segreteria(self) -> str:
+        return Impostazioni.corrente().email_segreteria
 
     def gruppo(self, capo_id: int) -> str:
         return _gruppo(Capo.objects.get(pk=capo_id))

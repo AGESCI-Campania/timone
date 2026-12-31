@@ -2,7 +2,7 @@
 
 import datetime
 
-from . import anticipi
+from . import anticipi, inviti
 from .interfacce import piattaforma
 from .models import Anticipo, CategoriaSpesa, Impostazioni, NotaSpese, RigaSpesa, Stato
 
@@ -75,6 +75,14 @@ def _non_ancora_impegnato(nota: NotaSpese) -> int:
 
 def segnalazioni(nota: NotaSpese) -> list[str]:
     testi: list[str] = []
+    if inviti.da_verificare(nota):
+        testi.append(
+            "Identità da confermare: chi ha compilato la nota con il link non ha ancora scritto il "
+            "codice ricevuto via email. Prima di approvarla rimanda il codice, o verifica in un altro "
+            "modo e registralo."
+        )
+    if inviti.manca_codice_fiscale(nota):
+        testi.append("Manca il codice fiscale del beneficiario.")
     for riga in nota.righe.select_related("categoria", "partenza", "arrivo", "nota"):
         if riga.importo is None:
             motivo = (

@@ -177,7 +177,7 @@ funzione di calcolo, nel nucleo. È una deroga (§ 2).
 
 ### D-09 — Beneficiari esterni
 Relatori, formatori di altre regioni e persone non socie sono registrati dalla segreteria, senza
-account. La nota la compila la segreteria per loro.
+account. La nota la compila la segreteria per loro, oppure la persona stessa con un link (D-77).
 
 ### D-10 — Import dell'anagrafica
 - Un solo formato: CSV «Ricerca Soci» di BuonaStrada (85 colonne, struttura letta su un file reale il
@@ -438,6 +438,30 @@ Le regole sono quelle del modulo Hirpinia, salvo quanto scritto qui.
 - La segreteria può compilare per un altro capo o per un beneficiario esterno.
 - L'anno di spesa è quello della prima spesa; il budget si consuma nell'anno del pagamento.
 
+### D-77 — Nota compilata con un link, senza account
+Decisa da Andrea il 31/12/2026.
+- La segreteria sceglie la persona dall'anagrafica o ne registra nome, cognome ed email; sceglie evento,
+  incarico e centro di costo e manda il link. Chi ha un account riceve solo l'avviso ed entra da lì.
+- Il link parte **solo via email**. La segreteria può mandarne una copia **solo** al proprio indirizzo
+  istituzionale, scritto nelle impostazioni. Vale per una sola nota e 30 giorni dall'ultima email o
+  dall'ultimo accesso; un link nuovo annulla i precedenti. Si può annullare.
+- La persona legge l'informativa, scrive codice fiscale (obbligatorio per i non soci), IBAN, spese e
+  giustificativi, e invia con la dichiarazione. Con lo stesso link segue lo stato, integra e conferma.
+- Dal link non si vedono elenchi, eventi o persone: i passeggeri si scrivono a mano. IBAN e codice fiscale,
+  una volta salvati, si vedono solo in parte e dopo l'invio da lì non si cambiano.
+- All'invio parte un **codice di conferma** solo alla persona (6 cifre, 24 ore, 5 tentativi). Se non arriva
+  la nota è **inviata lo stesso**, segnalata come «identità da confermare»: la segreteria rimanda il codice o
+  verifica fuori da Timone e registra come. Finché manca la conferma la nota **non si approva**.
+- Verifica, autorizzazione e pagamento sono uguali per tutte le note. Gli anticipi con il link non ci sono.
+
+### D-78 — Impostazioni dalla piattaforma
+Decisa da Andrea il 31/12/2026. Gli amministratori configurano in Timone l'invio delle email (Google
+Workspace con un account di servizio dedicato, oppure un server SMTP), Google Gruppi, Drive,
+OpenRouteService, il segreto degli avvisi OneSignal, il token degli inviti di Sestante e gli indirizzi che
+ricevono gli errori. I segreti sono cifrati nel database e non si mostrano mai più; ogni modifica resta nello
+storico senza il valore. Restano in `.env` database, chiavi interne, indirizzo del sito, backup e il
+collegamento per l'accesso con Sestante: se fosse sbagliato non entrerebbe più nessuno.
+
 ### D-18 — Stati
 ```
 BOZZA → INVIATA → IN_VERIFICA → APPROVATA → AUTORIZZATA → LIQUIDATA
@@ -490,7 +514,8 @@ fascia oltre 200 km.
 - Promemoria sull'intestazione delle fatture: AGESCI Regione Campania, C.F. 80094100635, Via Strettola
   S. Anna alle Paludi 140, 80142 Napoli.
 - L'invio autenticato, con la dichiarazione «Le spese sostenute sono nell'esclusivo interesse
-  dell'AGESCI», sostituisce la firma. Data, ora e account restano nello storico e sul PDF.
+  dell'AGESCI», sostituisce la firma. Data, ora e account restano nello storico e sul PDF. Per le note
+  compilate con il link vale l'invio confermato come in D-77.
 
 ### D-22 — IBAN e pagamento
 - IBAN nel profilo, **cifrato** (`TIMONE_CHIAVE_CIFRATURA`), proposto e copiato sulla nota. In chiaro
@@ -786,7 +811,7 @@ scadenza. Le cancellazioni valgono anche su OneSignal e Google.
 
 ### A-09 — Sicurezza e dati personali
 - Export, giustificativi, PDF e CSV reali mai nel repo, nei test o nelle fixture: solo dati sintetici.
-- Segreti solo in `.env`, salvo le chiavi OneSignal cifrate nel database (D-47).
+- Segreti in `.env` o, per ciò che si configura dalla piattaforma (D-47, D-78), cifrati nel database.
 - Storico su transizioni, importi, ruoli, collegamenti, IBAN e decisioni della segreteria, con chi le
   ha prese.
 - I dati degli R/S e degli E/G li vedono solo segreteria e amministratore.
@@ -855,7 +880,7 @@ personali che cambiano una regola. Alla fine di ogni fase si aggiornano la tabel
 |---|---|---|---|
 | V-03 | Volumi di note, eventi e allegati; spazio per i backup | F11 | nessun numero ipotizzato |
 | V-08 | Tariffe chilometriche prima del 12/10/2026 | F5 | solo dal 12/10/2026 |
-| V-13 | Casella mittente e servizio SMTP | F2 | valori vuoti in `.env.template` |
+| V-13 | Casella mittente e account di servizio per le email (modo scelto: Google Workspace, D-78) | F11 | email spente |
 | V-15 | Provider Sestante di sviluppo o Authentik locale | F2 | senza SSO l'app parte lo stesso |
 | V-23 | Forma del link su `buonacaccia.agesci.it` | F3 | accettati entrambi i domini |
 | V-24 | Limiti del piano Growth: etichette per utente, eventi, stream | F8 | al massimo 5 etichette |

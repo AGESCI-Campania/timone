@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block page_title %}Link non valido{% endblock %}
+{% block content %}
+  <h1>Questo link non è più valido</h1>
+  <p>Può essere scaduto, oppure la segreteria te ne ha mandato uno più recente: controlla l'ultima email ricevuta.</p>
+  <p>Se non la trovi chiedi un nuovo link alla segreteria{% if email_segreteria %}: <a href="mailto:{{ email_segreteria }}">{{ email_segreteria }}</a>{% endif %}.</p>
+{% endblock %}

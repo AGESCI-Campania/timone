@@ -33,7 +33,7 @@ Per l'anagrafica dei soci e i consensi il titolare è AGESCI APS nazionale: la R
 - Richieste di accesso: codice socio ed email indicati da chi le invia.
 - Note spese e anticipi: importi, giustificativi, IBAN, tratte, targhe e passeggeri. Servono per i rimborsi e per gli obblighi contabili.
 - Bilanci degli eventi: importi e numeri dei partecipanti, senza nomi dei ragazzi.
-- Beneficiari non soci: nome, cognome, codice fiscale ed email, inseriti dalla segreteria per rimborsare le spese.
+- Beneficiari non soci: nome, cognome, codice fiscale ed email, inseriti dalla segreteria o da loro stessi con il link ricevuto via email, per rimborsare le spese.
 - Storico delle operazioni e log di accesso: servono per la sicurezza e per ricostruire chi ha fatto cosa.
 
 [Da completare con la Regione: base giuridica di ciascun trattamento.]

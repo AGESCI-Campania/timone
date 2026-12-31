@@ -4,6 +4,7 @@
 <h1>{% if nota.numero %}Nota spese {{ nota.numero }}{% else %}Nota spese in bozza{% endif %}</h1>
 <table class="dati">
   <tr><th scope="row">Beneficiario</th><td>{{ nota.beneficiario }}</td></tr>
+  {% if codice_fiscale %}<tr><th scope="row">Codice fiscale</th><td>{{ codice_fiscale }}</td></tr>{% endif %}
   {% if nota.gruppo %}<tr><th scope="row">Gruppo</th><td>{{ nota.gruppo }}</td></tr>{% endif %}
   <tr><th scope="row">Evento</th><td>{{ nota.evento }}{% if nota.evento.dal %}, {{ nota.evento.dal|date:"d/m/Y" }}{% if nota.evento.al and nota.evento.al != nota.evento.dal %} – {{ nota.evento.al|date:"d/m/Y" }}{% endif %}{% endif %}{% if nota.evento.localita %}, {{ nota.evento.localita }}{% endif %}</td></tr>
   <tr><th scope="row">Incarico</th><td>{{ nota.incarico }}</td></tr>

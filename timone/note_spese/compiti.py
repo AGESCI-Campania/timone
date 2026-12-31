@@ -14,6 +14,7 @@ from .models import Anticipo, CopiaDrive, NotaSpese, Stato, StatoAnticipo
 
 # Dopo tanti tentativi non riusciti la segreteria va avvisata: non è un guasto di passaggio
 TENTATIVI_DA_SEGNALARE = 3
+DA_APPROVARE = (Stato.INVIATA, Stato.IN_VERIFICA, Stato.DA_INTEGRARE, Stato.DA_CONFERMARE)
 
 
 def _autorizza(utente: Any) -> bool:
@@ -45,6 +46,15 @@ def da_lavorare(utente: Any) -> Iterator[CosaDaFare]:
                 "Note spese da verificare",
                 lavoro,
                 NotaSpese.objects.filter(stato__in=(Stato.INVIATA, Stato.IN_VERIFICA)),
+            ),
+            (
+                "Note spese con l'identità da confermare",
+                lavoro,
+                NotaSpese.objects.filter(
+                    stato__in=DA_APPROVARE,
+                    link__aperto_il__isnull=False,
+                    link__verificata_il__isnull=True,
+                ),
             ),
             ("Note spese da pagare", lavoro, NotaSpese.objects.filter(stato=Stato.AUTORIZZATA)),
             (

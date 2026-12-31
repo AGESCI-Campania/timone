@@ -72,4 +72,4 @@ equivalente. Una zona creata due volte si può unire a quella giusta: l'unione n
 ## Beneficiari esterni
 
 Relatori, formatori di altre regioni e persone non socie. Non hanno un account: la nota spese la compila
-la segreteria. Non scrivere l'IBAN nelle note.
+la segreteria, oppure la persona stessa con un [link via email](verifica-note.md). Non scrivere l'IBAN nelle note.

@@ -14,6 +14,7 @@ from weasyprint import HTML
 from weasyprint.urls import URLFetcher
 
 from .anticipi import conto
+from .codice_fiscale import mascherato
 from .giustificativi import e_pdf
 from .interfacce import piattaforma
 from .models import CategoriaSpesa, NotaSpese, RigaSpesa
@@ -67,7 +68,9 @@ def _giustificativi(nota: NotaSpese, righe: list[RigaSpesa]) -> list[bytes]:
     return parti
 
 
-def genera(nota: NotaSpese) -> bytes:
+def genera(nota: NotaSpese, *, completo: bool = True) -> bytes:
+    """`completo` = con il codice fiscale in chiaro, per la contabilità e per il titolare."""
+    fiscale = piattaforma().codice_fiscale(nota)
     righe = list(
         nota.righe.select_related("categoria", "partenza", "arrivo").prefetch_related("passeggeri")
     )
@@ -80,6 +83,7 @@ def genera(nota: NotaSpese) -> bytes:
             "totali": _totali_per_voce(righe),
             "firme": nota.autorizzazioni.filter(giro=nota.giro),
             "ente": piattaforma().ente,
+            "codice_fiscale": fiscale if completo else mascherato(fiscale),
         },
     )
     unito = PdfWriter()

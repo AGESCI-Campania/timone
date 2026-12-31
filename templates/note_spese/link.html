@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block page_title %}La tua nota spese{% endblock %}
+{% block content %}
+  <h1>Ciao {{ nome }}</h1>
+  <p>{% if bozza %}Da qui puoi compilare la nota spese per «{{ nota.evento }}». Non serve registrarsi.{% else %}Da qui puoi seguire la nota spese per «{{ nota.evento }}».{% endif %}</p>
+  {% if bozza %}<p class="fg-2">Tieni pronti l'IBAN, il codice fiscale e le foto degli scontrini. Se ti interrompi, quello che hai salvato resta.</p>{% endif %}
+  <p><a href="{% url 'core:informativa' %}" target="_blank">Leggi l'informativa sulla privacy</a></p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn-solid theme-primary">Apri la nota</button>
+  </form>
+{% endblock %}

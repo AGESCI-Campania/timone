@@ -17,6 +17,7 @@ from timone.core.storico import registra
 
 from . import chilometri, giustificativi, iban, openrouteservice
 from .interfacce import Persona, piattaforma
+from .link import account
 from .models import (
     Allegato,
     Anticipo,
@@ -357,7 +358,7 @@ def carica(nota: NotaSpese, utente: Any, file: Any, righe: list[RigaSpesa]) -> A
             raise ValidationError(f"«{riga}» ha già {giustificativi.MAX_PER_RIGA} giustificativi.")
     contenuto, nome, tipo = giustificativi.prepara(file)
     allegato = Allegato.objects.create(
-        nota=nota, file=contenuto, nome=nome, tipo=tipo, caricato_da=utente
+        nota=nota, file=contenuto, nome=nome, tipo=tipo, caricato_da=account(utente)
     )
     allegato.righe.set(righe)
     if nota.stato == Stato.DA_INTEGRARE:

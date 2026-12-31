@@ -7,7 +7,7 @@ from django.utils import timezone
 
 from timone.core.denaro import da_testo, in_euro
 
-from . import iban
+from . import codice_fiscale, iban
 from .models import CategoriaSpesa, Impostazioni, Localita, TariffaChilometrica
 
 MAX_IMPORTO = 10_000_000  # 100.000 €: oltre è un errore di battitura
@@ -96,6 +96,91 @@ class EsternoForm(forms.Form):
     email = forms.EmailField(required=False)
     note = forms.CharField(
         max_length=200, required=False, help_text="Per esempio: formatore, regione Puglia."
+    )
+
+
+class PerAltriForm(TestataForm):
+    """La segreteria sceglie se compila lei o la persona, con un link."""
+
+    LINK, SEGRETERIA = "link", "segreteria"
+    compila = forms.ChoiceField(
+        label="Chi inserisce le spese",
+        choices=(
+            (LINK, "La persona, con un link che riceve via email"),
+            (SEGRETERIA, "Io, per conto suo"),
+        ),
+        initial=LINK,
+        widget=forms.RadioSelect,
+    )
+    email = forms.EmailField(
+        label="Email a cui mandare il link",
+        required=False,
+        help_text="Vuota per usare quella già registrata. Chi ha un account riceve solo un avviso.",
+    )
+    messaggio = forms.CharField(
+        label="Messaggio per la persona",
+        max_length=500,
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
+    copia = forms.BooleanField(label="Manda una copia del link alla segreteria", required=False)
+
+    def __init__(self, *args: Any, segreteria: str, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields["incarico"].help_text = "Per esempio: relatore, formatore, membro dello staff."
+        _campo_copia(self, segreteria)
+
+
+def _campo_copia(form: forms.Form, segreteria: str) -> None:
+    if segreteria:
+        form.fields["copia"].help_text = f"A {segreteria}. Il codice di conferma non viene copiato."
+    else:
+        del form.fields["copia"]
+
+
+class LinkForm(forms.Form):
+    email = forms.EmailField(label="Email a cui mandare il link")
+    messaggio = forms.CharField(
+        label="Messaggio per la persona",
+        max_length=500,
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
+    copia = forms.BooleanField(label="Manda una copia del link alla segreteria", required=False)
+
+    def __init__(self, *args: Any, segreteria: str, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        _campo_copia(self, segreteria)
+
+
+class IngressoForm(forms.Form):
+    informativa = forms.BooleanField(label="Ho letto l'informativa sulla privacy.")
+
+
+class CodiceForm(forms.Form):
+    codice = forms.CharField(
+        label="Codice di 6 cifre",
+        max_length=12,
+        widget=forms.TextInput(attrs={"inputmode": "numeric", "autocomplete": "one-time-code"}),
+    )
+
+
+class CodiceFiscaleForm(forms.Form):
+    codice_fiscale = forms.CharField(
+        label="Codice fiscale",
+        max_length=20,
+        widget=forms.TextInput(attrs={"autocomplete": "off", "autocapitalize": "characters"}),
+    )
+
+    def clean_codice_fiscale(self) -> str:
+        return codice_fiscale.normalizza(self.cleaned_data["codice_fiscale"])
+
+
+class IdentitaForm(forms.Form):
+    come = forms.CharField(
+        label="Come hai verificato",
+        max_length=300,
+        help_text="Per esempio: telefonata del 12 marzo al numero che avevamo già.",
     )
 
 

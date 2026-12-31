@@ -113,7 +113,10 @@ def test_le_pagine_della_segreteria(crea_nota, segreteria, capo, evento, entra):
     risposta = client.post(url("nuovo_esterno"), {"nome": "Persona", "cognome": "Esterna"})
     chiave = risposta.url.split("persona=")[1]
     assert "Esterna" in client.get(risposta.url).content.decode()
-    client.post(url("nuova_per_altri"), {"persona": chiave, "evento": evento.pk, "incarico": "x"})
+    client.post(
+        url("nuova_per_altri"),
+        {"persona": chiave, "evento": evento.pk, "incarico": "x", "compila": "segreteria"},
+    )
     assert NotaSpese.objects.get().esterno is not None
     filtro = {"cerca": "esterna", "stato": "BOZZA", "anno": "2027", "centro": "abc"}
     assert client.get(url("elenco"), filtro).status_code == 200

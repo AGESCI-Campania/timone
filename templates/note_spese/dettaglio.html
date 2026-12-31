@@ -7,8 +7,21 @@
       <h1>{{ nota }}</h1>
       <p class="mb-0">{% include "note_spese/_stato.html" %} {{ nota.beneficiario }}{% if nota.gruppo %} · {{ nota.gruppo }}{% endif %}</p>
     </div>
-    <a class="btn-outline theme-secondary" href="{% url 'note_spese:pdf' nota.pk %}">Scarica il PDF</a>
+    <div class="d-flex flex-wrap gap-3">
+      <a class="btn-outline theme-secondary" href="{% url 'note_spese:pdf' nota.pk %}">Scarica il PDF</a>
+      {% if ospite %}<form method="post" action="{% url 'note_spese:esci_dal_link' %}">{% csrf_token %}<button class="btn-outline theme-secondary">Chiudi la nota</button></form>{% endif %}
+    </div>
   </div>
+  {% if ospite and in_bozza %}<div class="alert theme-info mb-5"><div>Inserisci {% if manca_fiscale %}il codice fiscale, {% endif %}l'IBAN e le spese, poi invia la nota. Puoi fermarti e riprendere più tardi con lo stesso link.</div></div>{% endif %}
+  {% if da_confermare %}
+    <div class="card mb-5"><div class="card-body">
+      <h2>Conferma l'invio</h2>
+      <p>La nota è arrivata alla segreteria. Per confermare che l'hai inviata tu, scrivi il codice che ti abbiamo mandato via email.</p>
+      <form method="post" action="{% url 'note_spese:codice' nota.pk %}" class="mb-3">{% csrf_token %}{{ form_codice.as_p }}<button class="btn-solid theme-success">Conferma</button></form>
+      <form method="post" action="{% url 'note_spese:codice' nota.pk %}">{% csrf_token %}<button name="nuovo" value="1" class="btn-outline theme-secondary btn-sm">Mandami un altro codice</button></form>
+      <p class="fg-2 mt-3 mb-0">Non arriva? Guarda nella posta indesiderata. Se manca ancora, la segreteria ti contatterà per la conferma: la nota non va persa.</p>
+    </div></div>
+  {% endif %}
 
   {% if nota.stato == "DA_INTEGRARE" or nota.stato == "DA_CONFERMARE" %}
     <div class="alert theme-warning mb-5"><div>
@@ -29,12 +42,15 @@
     <dt class="col-5 md:col-3">Incarico</dt><dd class="col-7 md:col-9">{{ nota.incarico }}</dd>
     <dt class="col-5 md:col-3">Centro di costo</dt><dd class="col-7 md:col-9">{{ nota.centro|default:"Da scegliere" }}</dd>
     <dt class="col-5 md:col-3">IBAN</dt><dd class="col-7 md:col-9">{% if nota.iban_cifrato %}{{ nota.iban_mascherato }}, intestato a {{ nota.intestatario }}{% else %}Da indicare{% endif %}{% if cambia_iban %} · <a href="{% url 'note_spese:iban' nota.pk %}">{% if nota.iban_cifrato %}Cambia{% else %}Inserisci{% endif %}</a>{% endif %}</dd>
+    {% if codice_fiscale or manca_fiscale %}<dt class="col-5 md:col-3">Codice fiscale</dt><dd class="col-7 md:col-9">{% if manca_fiscale %}Da indicare{% if in_bozza %} · <a href="{% url 'note_spese:dati_fiscali' nota.pk %}">Inserisci</a>{% endif %}{% else %}{{ codice_fiscale }}{% endif %}</dd>{% endif %}
+    {% if link %}<dt class="col-5 md:col-3">Link per compilarla</dt><dd class="col-7 md:col-9">{{ link.email }}, {% if link.annullato_il %}annullato{% elif not link.valido %}scaduto{% else %}valido fino al {{ link.scade_il|date:"d/m/Y" }}{% endif %}{% if not link.aperto_il %}, mai aperto{% endif %}</dd>
+    {% if link.aperto_il and nota.numero %}<dt class="col-5 md:col-3">Identità</dt><dd class="col-7 md:col-9">{% if link.verificata_il %}Confermata il {{ link.verificata_il|date:"d/m/Y" }}: {{ link.get_verifica_display|lower }}{% else %}Da confermare{% endif %}</dd>{% endif %}{% endif %}
     {% if nota.numero %}<dt class="col-5 md:col-3">Inviata il</dt><dd class="col-7 md:col-9">{{ nota.inviata_il|date:"d/m/Y" }}</dd>{% endif %}
     {% if nota.originali_ricevuti_il %}<dt class="col-5 md:col-3">Originali di carta</dt><dd class="col-7 md:col-9">Ricevuti il {{ nota.originali_ricevuti_il|date:"d/m/Y" }}</dd>{% endif %}
     {% for f in firme %}<dt class="col-5 md:col-3">Autorizzata da</dt><dd class="col-7 md:col-9">{{ f.nome }}, {{ f.quando|date:"d/m/Y" }}</dd>{% endfor %}
     {% if nota.pagata_il %}<dt class="col-5 md:col-3">Pagata il</dt><dd class="col-7 md:col-9">{{ nota.pagata_il|date:"d/m/Y" }}{% if nota.riferimento_pagamento %}, riferimento {{ nota.riferimento_pagamento }}{% else %}, senza bonifico{% endif %}</dd>{% endif %}
   </dl>
-  {% if in_bozza %}<p><a href="{% url 'note_spese:testata' nota.pk %}">Modifica evento, incarico e centro di costo</a></p>{% endif %}
+  {% if in_bozza and not ospite %}<p><a href="{% url 'note_spese:testata' nota.pk %}">Modifica evento, incarico e centro di costo</a></p>{% endif %}
 
   <h2>Spese</h2>
   {% for riga in righe %}
@@ -86,7 +102,7 @@
   {% if in_bozza and righe %}
     <div class="card mb-5"><div class="card-body">
       <h2>Invia la nota</h2>
-      <p class="fg-2">Dopo l'invio non potrai più modificarla. Conserva gli originali di carta: vanno consegnati alla segreteria.</p>
+      <p class="fg-2">Dopo l'invio non potrai più modificarla. Conserva gli originali di carta: vanno consegnati alla segreteria.{% if ospite %} Dopo l'invio ricevi un codice via email per confermare che sei tu.{% endif %}</p>
       <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn-solid theme-success">Invia</button></form>
     </div></div>
   {% endif %}
@@ -103,6 +119,6 @@
 
   <h2>Storico</h2>
   <ul class="list-unstyled">
-    {% for voce in storico %}<li>{{ voce.quando|date:"d/m/Y H:i" }} · {{ voce.descrizione }}{% if voce.utente %} · {{ voce.utente.capo|default:"Amministratore" }}{% endif %}</li>{% endfor %}
+    {% for voce in storico %}<li>{{ voce.quando|date:"d/m/Y H:i" }} · {{ voce.descrizione }}{% if voce.utente and not ospite %} · {{ voce.utente.capo|default:"Amministratore" }}{% endif %}</li>{% endfor %}
   </ul>
 {% endblock %}

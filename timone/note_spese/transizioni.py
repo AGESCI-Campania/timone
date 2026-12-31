@@ -13,7 +13,8 @@ from timone.core.anno import anno_scout, etichetta
 from timone.core.denaro import in_euro
 from timone.core.storico import registra
 
-from . import anticipi, chilometri, passaggi
+from . import anticipi, chilometri, inviti, passaggi
+from . import link as link_note
 from .compilazione import richiedi_titolare
 from .interfacce import piattaforma
 from .models import AnnoNote, Impostazioni, NotaSpese, RigaSpesa, Stato
@@ -73,14 +74,16 @@ def invia(nota: NotaSpese, utente: Any, *, dichiarazione: bool) -> NotaSpese:
         riga_anno.ultimo_numero += 1
         nota.numero = f"{anno}/{riga_anno.ultimo_numero:04d}"
         nota.anno_spesa = anno
-        nota.inviata_il, nota.inviata_da = timezone.now(), utente
+        nota.inviata_il, nota.inviata_da = timezone.now(), link_note.account(utente)
     passa(nota, nota._invia)
     riga_anno.save(update_fields=["ultimo_numero"])
+    inviti.riconosci_accesso(nota, utente)
     registra(
         "nota.inviata",
         nota,
         utente=utente,
-        descrizione=f"Inviata con la dichiarazione «{piattaforma().ente.dichiarazione}»",
+        descrizione=f"Inviata{' con il link' if isinstance(utente, link_note.Ospite) else ''} con la "
+        f"dichiarazione «{piattaforma().ente.dichiarazione}»",
         numero=nota.numero,
         totale=nota.totale,
     )
@@ -292,6 +295,7 @@ def respingi(nota: NotaSpese, utente: Any, motivo: str) -> NotaSpese:
 @transaction.atomic
 def approva(nota: NotaSpese, utente: Any) -> NotaSpese:
     nota = _in_verifica(nota, utente)
+    inviti.richiedi_identita(nota)
     if nota.centro_id is None:
         raise ValidationError("Prima scegli il centro di costo.")
     if nota.righe_da_calcolare:

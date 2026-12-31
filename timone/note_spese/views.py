@@ -2,17 +2,18 @@
 azioni li controllano i servizi."""
 
 from collections.abc import Callable
-from functools import wraps
+from functools import partial, wraps
 from typing import Any
 
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBase
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.cache import add_never_cache_headers
 from django.utils.http import content_disposition_header
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
@@ -23,18 +24,33 @@ from timone.core.anno import anno_scout, etichetta
 from timone.core.limiti import consenti
 from timone.core.storico import registra
 
-from . import anticipi, azioni, compilazione, passaggi, pdf, ricerca, transizioni
+from . import (
+    anticipi,
+    azioni,
+    codice_fiscale,
+    compilazione,
+    inviti,
+    link,
+    passaggi,
+    pdf,
+    ricerca,
+    transizioni,
+)
 from .filtri import Filtri
 from .forms import (
     CategoriaForm,
+    CodiceFiscaleForm,
+    CodiceForm,
     EsternoForm,
     EventoForm,
     GiustificativoForm,
     IbanForm,
     ImportoForm,
     ImpostazioniForm,
+    IngressoForm,
     InvioForm,
     KmForm,
+    PerAltriForm,
     RitornoForm,
     SpesaForm,
     TariffaForm,
@@ -54,19 +70,30 @@ from .models import (
 )
 from .openrouteservice import ServizioNonDisponibile
 from .segnalazioni import segnalazioni
-from .visibilita import accede, anticipi_visibili, iban_in_chiaro, lavora, visibili
+from .visibilita import accede, anticipi_visibili, iban_in_chiaro, lavora, vede_iban, visibili
 
 PER_PAGINA = 50
 CON_DATI = ("capo", "esterno", "evento", "centro")
 
 
-def richiede(regola: Callable[[Any], bool]) -> Callable:
-    """Come `accounts.permessi.richiede`, senza dipendere da quell'app (D-03)."""
+def richiede(regola: Callable[[Any], bool], *, con_link: bool = False) -> Callable:
+    """Come `accounts.permessi.richiede`, senza dipendere da quell'app (D-03).
+
+    Con `con_link` la pagina vale anche per chi è entrato con il link di una nota: `request.user`
+    diventa un `Ospite`, e la pagina deve prendere la nota da `visibili`.
+    """
 
     def decoratore(view: Callable[..., HttpResponseBase]) -> Callable[..., HttpResponseBase]:
-        @login_required
         @wraps(view)
         def controllata(request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
+            if not request.user.is_authenticated:
+                ospite = link.ospite(request) if con_link else None
+                if ospite is None:
+                    return redirect_to_login(request.get_full_path())
+                request.user = ospite
+                risposta = view(request, *args, **kwargs)
+                add_never_cache_headers(risposta)
+                return risposta
             if not regola(request.user):
                 raise PermissionDenied
             return view(request, *args, **kwargs)
@@ -97,6 +124,10 @@ def _nota(request: HttpRequest, pk: int) -> NotaSpese:
     return get_object_or_404(visibili(request.user).select_related(*CON_DATI), pk=pk)
 
 
+def _ospite(request: HttpRequest) -> bool:
+    return isinstance(request.user, link.Ospite)
+
+
 def _nota_da_compilare(request: HttpRequest, pk: int) -> NotaSpese:
     nota = _nota(request, pk)
     compilazione.richiedi_titolare(request.user, nota)
@@ -108,7 +139,9 @@ def _percorso(*voci: tuple[str, str]) -> list[dict[str, str]]:
     return percorso + [{"label": e, "url": u} for e, u in voci]
 
 
-def _percorso_nota(nota: NotaSpese, titolo: str) -> list[dict[str, str]]:
+def _percorso_nota(nota: NotaSpese, titolo: str, *, ospite: bool = False) -> list[dict[str, str]]:
+    if ospite:  # le altre pagine non le può aprire
+        return [{"label": str(nota), "url": nota.percorso}, {"label": titolo, "url": ""}]
     return _percorso((str(nota), reverse("note_spese:dettaglio", args=[nota.pk])), (titolo, ""))
 
 
@@ -242,7 +275,10 @@ def _pagina_testata(
 ) -> HttpResponse:
     p = piattaforma()
     capo = nota.capo_id if nota else p.capo_id(request.user)
-    form = TestataForm(
+    tipo_form: Any = (
+        partial(PerAltriForm, segreteria=p.email_segreteria()) if per_altri else TestataForm
+    )
+    form = tipo_form(
         request.POST or None,
         centri=p.centri(),
         incarichi=p.incarichi(capo) if capo and not per_altri else [],
@@ -280,8 +316,20 @@ def _pagina_testata(
         elif per_altri and not persone:
             form.add_error(None, "Cerca il beneficiario e sceglilo dall'elenco.")
         else:
-            campi_nota = {"evento": evento.get(), **form.cleaned_data}
+            dati_form = form.cleaned_data
+            campi_nota = {
+                "evento": evento.get(),
+                "incarico": dati_form["incarico"],
+                "centro": dati_form["centro"],
+            }
+            con_link = per_altri and dati_form["compila"] == PerAltriForm.LINK
+            email = con_link and (dati_form["email"] or p.email_di(persone[0]))
+            if con_link and not email and not inviti.ha_account(persone[0]):
+                form.add_error("email", "Per questa persona non c'è nessuna email: scrivila qui.")
+                email = None
             try:
+                if form.errors:
+                    raise ValidationError([])
                 if nota:
                     nota = compilazione.modifica_testata(nota, request.user, **campi_nota)
                 else:
@@ -291,6 +339,8 @@ def _pagina_testata(
             except ValidationError as errore:
                 _errori(form, errore)
             else:
+                if con_link:
+                    _invita(request, nota, persone[0], email or "", dati_form)
                 return redirect("note_spese:dettaglio", nota.pk)
     return render(
         request,
@@ -305,6 +355,34 @@ def _pagina_testata(
             "percorso": _percorso_nota(nota, titolo) if nota else _percorso((titolo, "")),
         },
     )
+
+
+def _invita(
+    request: HttpRequest, nota: NotaSpese, persona: Any, email: str, dati: dict[str, Any]
+) -> None:
+    """La nota c'è già: se l'email non parte si rimanda dalla sua pagina."""
+    if inviti.ha_account(persona):
+        passaggi.avvisa_titolare(
+            nota,
+            "Compila la tua nota spese",
+            "La segreteria ha preparato una nota spese per te: inserisci le spese e inviala.\n\n"
+            + dati["messaggio"],
+            "nota_da_compilare",
+        )
+        messages.success(request, "Nota creata: la persona ha un account e riceve un avviso.")
+        return
+    try:
+        inviti.manda_link(
+            nota,
+            request.user,
+            email,
+            messaggio=dati["messaggio"],
+            copia=dati.get("copia", False),
+        )
+    except ValidationError as errore:
+        messages.error(request, f"La nota è creata. {' '.join(errore.messages)}")
+    else:
+        messages.success(request, f"Nota creata. Il link è stato mandato a {email}.")
 
 
 @richiede(_e_capo)
@@ -388,26 +466,33 @@ def _nome_campo(dati: Any) -> str:
 
 
 @require_safe
-@richiede(_compila)
+@richiede(_compila, con_link=True)
 def cerca(request: HttpRequest, tipo: str) -> HttpResponse:
     if tipo not in ricerca.CERCA:
         raise Http404
     if tipo == "beneficiari" and not _e_segreteria(request.user):
         raise PermissionDenied
+    if _ospite(request) and tipo != "localita":  # mai nomi di persone o di eventi
+        raise PermissionDenied
     contesto = ricerca.campo(tipo, _nome_campo(request.GET), "", request.GET)
     return render(request, "note_spese/_scelte.html", {"campo": contesto})
+
+
+def _chi_cerca(request: HttpRequest) -> str:
+    utente: Any = request.user
+    return f"link-{utente.link.pk}" if _ospite(request) else str(utente.pk)
 
 
 RICERCHE_ESTERE = 30  # all'ora per persona: il servizio ha una quota giornaliera per tutti
 
 
 @require_POST
-@richiede(_compila)
+@richiede(_compila, con_link=True)
 def cerca_estero(request: HttpRequest) -> HttpResponse:
     contesto = ricerca.campo("localita", _nome_campo(request.GET), "", request.POST)
     try:
         if contesto["cercato"] and not consenti(
-            "cerca_estero", request.user.pk, massimo=RICERCHE_ESTERE, secondi=3600
+            "cerca_estero", _chi_cerca(request), massimo=RICERCHE_ESTERE, secondi=3600
         ):
             raise ServizioNonDisponibile("Troppe ricerche: riprova fra un'ora.")
         contesto["trovate"] = ricerca.cerca_estero(contesto["testo"]) if contesto["cercato"] else []
@@ -420,7 +505,7 @@ def cerca_estero(request: HttpRequest) -> HttpResponse:
 # --- La nota ------------------------------------------------------------------------------
 
 
-@richiede(accede)
+@richiede(accede, con_link=True)
 def dettaglio(request: HttpRequest, pk: int) -> HttpResponse:
     """GET mostra la nota; POST la invia, con la dichiarazione."""
     nota = _nota(request, pk)
@@ -430,6 +515,8 @@ def dettaglio(request: HttpRequest, pk: int) -> HttpResponse:
     if request.method == "POST":
         if form.is_valid():
             try:
+                if _ospite(request):
+                    return _invia_dal_link(request, nota)
                 nota = transizioni.invia(nota, request.user, dichiarazione=True)
             except ValidationError as errore:
                 messages.error(request, " ".join(errore.messages))
@@ -479,9 +566,129 @@ def dettaglio(request: HttpRequest, pk: int) -> HttpResponse:
             else None,
             "anno": anno,
             "storico": storico.di(nota),
-            "percorso": _percorso((str(nota), "")),
+            **_dati_del_link(request, nota),
+            "percorso": [] if _ospite(request) else _percorso((str(nota), "")),
         },
     )
+
+
+def _dati_del_link(request: HttpRequest, nota: NotaSpese) -> dict[str, Any]:
+    attuale, ospite = link.di(nota), _ospite(request)
+    fiscale = piattaforma().codice_fiscale(nota) if ospite or _e_segreteria(request.user) else ""
+    return {
+        "ospite": ospite,
+        "codice_fiscale": codice_fiscale.mascherato(fiscale) if ospite else fiscale,
+        "manca_fiscale": ospite and inviti.manca_codice_fiscale(nota),
+        "link": attuale if _e_segreteria(request.user) else None,
+        "da_confermare": ospite
+        and nota.numero
+        and nota.stato not in link.FINITE
+        and inviti.da_verificare(nota),
+        "form_codice": CodiceForm(),
+        "email_segreteria": piattaforma().email_segreteria() if ospite else "",
+    }
+
+
+def _invia_dal_link(request: HttpRequest, nota: NotaSpese) -> HttpResponse:
+    """Prima l'invio, poi il codice: se l'email non arriva la nota è comunque in segreteria."""
+    if inviti.manca_codice_fiscale(nota):
+        raise ValidationError("Prima di inviare scrivi il tuo codice fiscale.")
+    nota = transizioni.invia(nota, request.user, dichiarazione=True)
+    messages.success(request, f"Nota inviata: è la numero {nota.numero}.")
+    if inviti.da_verificare(nota):
+        try:
+            inviti.manda_codice(nota, request.user)
+        except ValidationError:
+            messages.warning(
+                request, "Il codice di conferma non è partito: puoi fartelo mandare di nuovo."
+            )
+    return redirect("note_spese:dettaglio", nota.pk)
+
+
+@require_POST
+@richiede(accede, con_link=True)
+def codice(request: HttpRequest, pk: int) -> HttpResponse:
+    """Conferma il codice ricevuto, o ne chiede un altro. Solo con il link."""
+    nota = _nota(request, pk)
+    if not _ospite(request):
+        raise PermissionDenied
+    try:
+        if "nuovo" in request.POST:
+            inviti.manda_codice(nota, request.user)
+            messages.success(request, "Ti abbiamo mandato un altro codice: vale solo l'ultimo.")
+        else:
+            form = CodiceForm(request.POST)
+            scritto = form.cleaned_data["codice"] if form.is_valid() else ""
+            inviti.conferma_codice(nota, request.user, scritto)
+            messages.success(request, "Grazie, l'invio della nota è confermato.")
+    except ValidationError as errore:
+        messages.error(request, " ".join(errore.messages))
+    return redirect("note_spese:dettaglio", pk)
+
+
+@never_cache
+@sensitive_post_parameters("codice_fiscale")
+@richiede(accede, con_link=True)
+def dati_fiscali(request: HttpRequest, pk: int) -> HttpResponse:
+    nota = _nota(request, pk)
+    if not _ospite(request) or nota.stato != Stato.BOZZA or not inviti.manca_codice_fiscale(nota):
+        return redirect("note_spese:dettaglio", pk)
+    form = CodiceFiscaleForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            inviti.salva_codice_fiscale(nota, request.user, form.cleaned_data["codice_fiscale"])  # type: ignore[arg-type]
+        except ValidationError as errore:
+            _errori(form, errore)
+        else:
+            messages.success(request, "Codice fiscale salvato.")
+            return redirect("note_spese:dettaglio", pk)
+    return _modulo(
+        request,
+        "Il tuo codice fiscale",
+        form,
+        spiegazione="Controllalo bene: dopo averlo salvato lo può correggere solo la segreteria.",
+        percorso=_percorso_nota(nota, "Codice fiscale", ospite=True),
+    )
+
+
+# --- Ingresso con il link -------------------------------------------------------------------
+
+
+@never_cache
+@sensitive_post_parameters("chiave")
+def entra(request: HttpRequest) -> HttpResponse:
+    """Aprire il link non basta: i controlli antivirus delle caselle lo aprono da soli. Si entra con
+    il pulsante, dopo l'informativa."""
+    trovato = link.trova(request.GET.get("chiave", "")[:100])
+    if trovato is None:
+        contesto = {"email_segreteria": piattaforma().email_segreteria()}
+        return render(request, "note_spese/link_non_valido.html", contesto, status=404)
+    nota = trovato.nota
+    if request.user.is_authenticated:
+        if visibili(request.user).filter(pk=nota.pk).exists():
+            return redirect("note_spese:dettaglio", nota.pk)
+        return render(request, "note_spese/link_con_account.html", status=403)
+    form = IngressoForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        link.apri(request, trovato)
+        return redirect("note_spese:dettaglio", nota.pk)
+    return render(
+        request,
+        "note_spese/link.html",
+        {
+            "nota": nota,
+            "nome": link.nome_di(nota),
+            "form": form,
+            "bozza": nota.stato == Stato.BOZZA,
+        },
+    )
+
+
+@require_POST
+def esci_dal_link(request: HttpRequest) -> HttpResponse:
+    if not request.user.is_authenticated:
+        request.session.flush()
+    return render(request, "note_spese/link_chiuso.html")
 
 
 def esegui_azione(
@@ -519,7 +726,7 @@ def esegui_azione(
 
 
 @never_cache  # quella del pagamento mostra l'IBAN
-@richiede(accede)
+@richiede(accede, con_link=True)
 def azione(request: HttpRequest, pk: int, nome: str) -> HttpResponse:
     nota = _nota(request, pk)
     return esegui_azione(
@@ -533,14 +740,16 @@ def azione(request: HttpRequest, pk: int, nome: str) -> HttpResponse:
         iban=iban_in_chiaro(request.user, nota) if nome == "pagamento" else "",
         segnalazioni=segnalazioni(nota) if nome in ("pagamento", "approva", "autorizza") else [],
         percorso=_percorso_nota(
-            nota, azioni.AZIONI[nome].etichetta if nome in azioni.AZIONI else ""
+            nota,
+            azioni.AZIONI[nome].etichetta if nome in azioni.AZIONI else "",
+            ospite=_ospite(request),
         ),
     )
 
 
 @never_cache
 @sensitive_post_parameters("iban")
-@richiede(accede)
+@richiede(accede, con_link=True)
 def iban_nota(request: HttpRequest, pk: int) -> HttpResponse:
     nota = _nota(request, pk)
     segreteria = _e_segreteria(request.user) and nota.stato == Stato.IN_VERIFICA
@@ -550,9 +759,10 @@ def iban_nota(request: HttpRequest, pk: int) -> HttpResponse:
             return redirect("note_spese:dettaglio", pk)
     form = IbanForm(
         request.POST or None,
-        profilo=segreteria,  # la segreteria in verifica corregge solo la nota
+        # La segreteria in verifica corregge solo la nota, e così chi è entrato con il link
+        profilo=segreteria or _ospite(request),
         initial={
-            "iban": iban_in_chiaro(request.user, nota),
+            "iban": iban_in_chiaro(request.user, nota) if vede_iban(request.user, nota) else "",
             "intestatario": nota.intestatario or nota.beneficiario,
         },
     )
@@ -571,7 +781,12 @@ def iban_nota(request: HttpRequest, pk: int) -> HttpResponse:
         else:
             messages.success(request, "IBAN salvato.")
             return redirect("note_spese:dettaglio", pk)
-    return _modulo(request, "IBAN per il rimborso", form, percorso=_percorso_nota(nota, "IBAN"))
+    return _modulo(
+        request,
+        "IBAN per il rimborso",
+        form,
+        percorso=_percorso_nota(nota, "IBAN", ospite=_ospite(request)),
+    )
 
 
 @never_cache
@@ -606,10 +821,11 @@ def profilo(request: HttpRequest) -> HttpResponse:
 
 
 @require_safe
-@richiede(accede)
+@richiede(accede, con_link=True)
 def pdf_nota(request: HttpRequest, pk: int) -> HttpResponse:
     nota = _nota(request, pk)
-    risposta = HttpResponse(pdf.genera(nota), content_type="application/pdf")
+    completo = vede_iban(request.user, nota)
+    risposta = HttpResponse(pdf.genera(nota, completo=completo), content_type="application/pdf")
     risposta["Content-Disposition"] = (
         content_disposition_header(False, pdf.nome_file(nota)) or "inline"
     )
@@ -621,7 +837,7 @@ def pdf_nota(request: HttpRequest, pk: int) -> HttpResponse:
 
 
 @require_safe
-@richiede(accede)
+@richiede(accede, con_link=True)
 def scegli_categoria(request: HttpRequest, pk: int) -> HttpResponse:
     nota = _nota_da_compilare(request, pk)
     if nota.stato != Stato.BOZZA:
@@ -636,11 +852,15 @@ def scegli_categoria(request: HttpRequest, pk: int) -> HttpResponse:
     return render(
         request,
         "note_spese/categorie.html",
-        {"nota": nota, "gruppi": gruppi, "percorso": _percorso_nota(nota, "Nuova spesa")},
+        {
+            "nota": nota,
+            "gruppi": gruppi,
+            "percorso": _percorso_nota(nota, "Nuova spesa", ospite=_ospite(request)),
+        },
     )
 
 
-@richiede(accede)
+@richiede(accede, con_link=True)
 def riga(
     request: HttpRequest, pk: int, categoria: int | None = None, riga_pk: int | None = None
 ) -> HttpResponse:
@@ -672,7 +892,17 @@ def riga(
             if voce.richiede_giustificativo and not salvata.allegati.exists():
                 return redirect(f"{reverse('note_spese:carica', args=[pk])}?riga={salvata.pk}")
             return redirect("note_spese:dettaglio", pk)
-    return _modulo(request, voce.nome, form, percorso=_percorso_nota(nota, voce.nome))
+    return _modulo(
+        request, voce.nome, form, percorso=_percorso_nota(nota, voce.nome, ospite=_ospite(request))
+    )
+
+
+def _passeggeri(dati: Any, gia_scelti: list[str], *, ospite: bool) -> list[Any]:
+    """Un ospite non può aggiungere capi: scrivendone il numero ne scoprirebbe il nome."""
+    if ospite:
+        trovati = [piattaforma().persona(chiave) for chiave in gia_scelti]
+        return [p for p in trovati if p]
+    return [p for p in ricerca.persone(dati, "passeggeri") if p.chiave.startswith("capo-")]
 
 
 def _riga_auto(
@@ -680,6 +910,8 @@ def _riga_auto(
 ) -> HttpResponse:
     dati = request.POST if request.method == "POST" else None
     presenti = list(esistente.passeggeri.all()) if esistente else []
+    ospite = _ospite(request)
+    gia_scelti = [f"capo-{p.capo_id}" for p in presenti if p.capo_id]
     form = ViaggioForm(
         dati,
         initial={
@@ -697,9 +929,7 @@ def _riga_auto(
                 request.user,
                 categoria=categoria,
                 riga=esistente,
-                passeggeri=[
-                    p for p in ricerca.persone(dati, "passeggeri") if p.chiave.startswith("capo-")
-                ],
+                passeggeri=_passeggeri(dati, gia_scelti, ospite=ospite),
                 **form.cleaned_data,
             )
         except ValidationError as errore:
@@ -732,9 +962,13 @@ def _riga_auto(
             "passeggeri",
             "Passeggeri, oltre a chi guida",
             dati,
-            iniziali=[f"capo-{p.capo_id}" for p in presenti if p.capo_id],
+            iniziali=gia_scelti,
         ),
     ]
+    if ospite:
+        campi.pop()  # chi non ha un account non cerca nell'anagrafica
+        form.fields["altri"].label = "Passeggeri, oltre a chi guida"
+        form.fields["altri"].help_text = "Nome e cognome, separati da una virgola."
     for campo in campi:
         campo["errori"] = form.errors.get(campo["nome"], []) if dati is not None else []
     return render(
@@ -746,12 +980,12 @@ def _riga_auto(
             "andata_ritorno": categoria.calcolo == CategoriaSpesa.Calcolo.ANDATA_RITORNO,
             "form": form,
             "campi": campi,
-            "percorso": _percorso_nota(nota, categoria.nome),
+            "percorso": _percorso_nota(nota, categoria.nome, ospite=_ospite(request)),
         },
     )
 
 
-@richiede(accede)
+@richiede(accede, con_link=True)
 def ritorno(request: HttpRequest, pk: int, riga_pk: int) -> HttpResponse:
     nota = _nota_da_compilare(request, pk)
     andata = get_object_or_404(nota.righe, pk=riga_pk)
@@ -769,12 +1003,12 @@ def ritorno(request: HttpRequest, pk: int, riga_pk: int) -> HttpResponse:
         form,
         spiegazione=f"Da {andata.arrivo} a {andata.partenza}, con la stessa auto e gli stessi "
         "passeggeri. Se qualcosa cambia, dopo puoi modificarlo.",
-        percorso=_percorso_nota(nota, "Ritorno"),
+        percorso=_percorso_nota(nota, "Ritorno", ospite=_ospite(request)),
     )
 
 
 @require_POST
-@richiede(accede)
+@richiede(accede, con_link=True)
 def elimina_riga(request: HttpRequest, pk: int, riga_pk: int) -> HttpResponse:
     nota = _nota_da_compilare(request, pk)
     try:
@@ -821,7 +1055,7 @@ def correggi(request: HttpRequest, pk: int, riga_pk: int) -> HttpResponse:
 # --- Giustificativi -----------------------------------------------------------------------
 
 
-@richiede(accede)
+@richiede(accede, con_link=True)
 def carica(request: HttpRequest, pk: int) -> HttpResponse:
     nota = _nota_da_compilare(request, pk)
     righe = nota.righe.select_related("categoria")
@@ -853,19 +1087,19 @@ def carica(request: HttpRequest, pk: int) -> HttpResponse:
         form,
         spiegazione=f"Le fatture vanno intestate a: {piattaforma().ente.intestazione_fatture}.",
         con_file=True,
-        percorso=_percorso_nota(nota, "Giustificativo"),
+        percorso=_percorso_nota(nota, "Giustificativo", ospite=_ospite(request)),
     )
 
 
 @require_safe
-@richiede(accede)
+@richiede(accede, con_link=True)
 def allegato(request: HttpRequest, pk: int, allegato: int) -> HttpResponseBase:
     file = get_object_or_404(_nota(request, pk).allegati, pk=allegato)
     return piattaforma().servi_file(file.file, file.nome, file.tipo)
 
 
 @require_POST
-@richiede(accede)
+@richiede(accede, con_link=True)
 def elimina_allegato(request: HttpRequest, pk: int, allegato: int) -> HttpResponse:
     nota = _nota_da_compilare(request, pk)
     try:

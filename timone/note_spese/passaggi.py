@@ -15,6 +15,7 @@ from django_fsm import can_proceed
 
 from timone.core.storico import registra
 
+from . import link
 from .interfacce import Collegio, piattaforma
 from .models import Anticipo, Impostazioni, NotaSpese
 from .visibilita import e_beneficiario
@@ -59,14 +60,19 @@ def riferimento_scritto(testo: str) -> str:
 
 
 def avvisa_titolare(documento: NotaSpese | Anticipo, titolo: str, testo: str, modello: str) -> None:
-    """Un beneficiario esterno non ha un account: lo informa la segreteria."""
-    if documento.capo_id is None:
-        return
+    """Senza account l'avviso va a chi segue la nota con il link; se non c'è, lo informa la segreteria."""
     p = piattaforma()
+    titolo = f"{documento}: {titolo.lower()}" if documento.numero else titolo
+    testo = f"{testo}\n\nEvento: {documento.evento}"
+    utente = p.utente_del_capo(documento.capo_id) if documento.capo_id else None
+    if utente is None or not utente.is_active:
+        if isinstance(documento, NotaSpese):
+            link.avvisa(documento, modello, titolo, testo)
+        return
     p.avvisa(
-        [p.utente_del_capo(documento.capo_id)],
-        f"{documento}: {titolo.lower()}" if documento.numero else titolo,
-        f"{testo}\n\nEvento: {documento.evento}",
+        [utente],
+        titolo,
+        testo,
         documento.percorso,
         modello,
     )

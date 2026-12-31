@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block page_title %}Link di un'altra persona{% endblock %}
+{% block content %}
+  <h1>Questo link è di un'altra persona</h1>
+  <p>In questo momento usi Timone con il tuo account, che non può vedere questa nota. Se il link è per te, prima esci e poi aprilo di nuovo dall'email.</p>
+  <p><a class="btn-solid theme-primary" href="{% url 'account_logout' %}">Esci</a></p>
+{% endblock %}

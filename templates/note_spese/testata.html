@@ -13,6 +13,12 @@
     {% endfor %}
     <div class="mb-5">{{ form.incarico.as_field_group }}</div>
     <div class="mb-5">{{ form.centro.as_field_group }}</div>
+    {% if per_altri %}
+      <div class="mb-5">{{ form.compila.as_field_group }}</div>
+      <div class="mb-5">{{ form.email.as_field_group }}</div>
+      <div class="mb-5">{{ form.messaggio.as_field_group }}</div>
+      {% if form.copia %}<div class="mb-5">{{ form.copia.as_field_group }}</div>{% endif %}
+    {% endif %}
     <button type="submit" class="btn-solid theme-primary mt-5">{% if nota %}Salva{% else %}Crea la nota{% endif %}</button>
   </form>
 {% endblock %}

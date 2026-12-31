@@ -428,6 +428,48 @@ class NotaSpese(Documento):  # type: ignore[django-manager-missing]
     def _decadi(self) -> None: ...
 
 
+class LinkNota(models.Model):
+    """Il link con cui una persona senza account compila la propria nota. La chiave non si salva: si
+    ricava da `pk` e `versione` (`link.py`), quindi una versione nuova annulla i link di prima."""
+
+    class Verifica(models.TextChoices):
+        CODICE = "CODICE", "Codice ricevuto via email"
+        ACCESSO = "ACCESSO", "Accesso a Timone"
+        SEGRETERIA = "SEGRETERIA", "Verifica della segreteria"
+
+    nota = models.OneToOneField(NotaSpese, models.CASCADE, related_name="link")
+    email = models.EmailField()
+    versione = models.PositiveIntegerField(default=1)
+    creato_il = models.DateTimeField(auto_now_add=True)
+    scade_il = models.DateTimeField()
+    annullato_il = models.DateTimeField(null=True, blank=True)
+    # Prima apertura in bozza: da qui la nota può averla scritta chiunque avesse il link
+    aperto_il = models.DateTimeField(null=True, blank=True)
+
+    codice_impronta = models.CharField(max_length=64, blank=True)
+    codice_scade_il = models.DateTimeField(null=True, blank=True)
+    codice_tentativi = models.PositiveSmallIntegerField(default=0)
+
+    verificata_il = models.DateTimeField(null=True, blank=True)
+    verifica = models.CharField(max_length=10, choices=Verifica, blank=True)
+
+    class Meta:
+        verbose_name = "link di una nota"
+        verbose_name_plural = "link delle note"
+
+    def __str__(self) -> str:
+        return f"Link della nota {self.nota_id}"
+
+    @property
+    def valido(self) -> bool:
+        return self.annullato_il is None and self.scade_il > timezone.now()
+
+    @property
+    def da_verificare(self) -> bool:
+        """Finché è così la nota non si può approvare."""
+        return self.aperto_il is not None and self.verificata_il is None
+
+
 class RigaSpesa(models.Model):
     """Una spesa. Per l'auto l'importo lo calcola `chilometri.py`; vuoto = non ancora calcolabile."""
 
