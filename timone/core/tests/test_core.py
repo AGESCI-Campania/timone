@@ -132,9 +132,9 @@ def test_manutenzione_riga_unica(db):
 
 
 @pytest.fixture
-def gestore_email(tmp_path, settings):
+def gestore_email(tmp_path, configura):
     """Il gestore `mail_admins` costruito dalla configurazione di produzione, senza attivarla."""
-    settings.ADMINS = ["admin@example.org"]
+    configura(errori_destinatari="admin@example.org")
     configuratore = logging.config.DictConfigurator(configurazione(tmp_path))
     filtri = configuratore.config["filters"]
     for nome in list(filtri):

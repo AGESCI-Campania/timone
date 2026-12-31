@@ -172,11 +172,11 @@ def test_modello_scaricabile(segretaria, entra):
     assert [c.value for c in foglio[1]][:3] == ["Email", "Codice socio", "Nome"]
 
 
-def test_controllo_del_collegamento(segretaria, entra, google, settings):
+def test_controllo_del_collegamento(segretaria, entra, google, configura):
     client = entra(segretaria)
     risposta = client.post(url("collegamento"), follow=True)
     assert "Il collegamento con Google funziona" in html(risposta)
-    settings.GRUPPI_SERVICE_ACCOUNT_JSON = ""
+    configura(gruppi_chiave="")
     assert "non è collegato" in html(client.post(url("collegamento"), follow=True))
 
 

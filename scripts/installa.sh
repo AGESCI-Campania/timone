@@ -44,7 +44,7 @@ if [[ -z "$(leggi_var TIMONE_CHIAVE_CIFRATURA)" ]]; then
 	[[ ${#chiave} -eq 44 ]] || errore "Generazione di TIMONE_CHIAVE_CIFRATURA non riuscita."
 	imposta_var TIMONE_CHIAVE_CIFRATURA "$chiave"
 	unset chiave
-	info "Generata TIMONE_CHIAVE_CIFRATURA (cifra gli IBAN: conservarne una copia con i backup)."
+	info "Generata TIMONE_CHIAVE_CIFRATURA (cifra IBAN e chiavi dei servizi: conservarne una copia con i backup)."
 fi
 if [[ -z "$(leggi_var VAPID_PUBLIC_KEY)" && -z "$(leggi_var VAPID_PRIVATE_KEY)" ]]; then
 	genera_coppia_vapid || errore "Generazione delle chiavi VAPID non riuscita."
@@ -141,12 +141,11 @@ Passi successivi (dettagli in docs/installazione.md):
 
      più la riga del registro progetti in docs/INTEGRAZIONE.md, commit, push, poi
      /opt/agesci-campania-web-frontend/scripts/aggiorna.sh
-  3. SSO Sestante: client ID e secret del provider di Timone e token degli inviti in .env
-     (SOCIAL_SESTANTE_CLIENT_ID, SOCIAL_SESTANTE_CLIENT_SECRET, SESTANTE_INVITI_TOKEN), poi
-     docker compose up -d
-  4. Email (EMAIL_*, DEFAULT_FROM_EMAIL, SERVER_EMAIL) e ADMIN_EMAILS in .env, poi
-     docker compose up -d
-  5. https://${dominio}/accesso-emergenza/ — accesso del superutente di emergenza; al primo
+  3. SSO Sestante: client ID e secret del provider di Timone in .env
+     (SOCIAL_SESTANTE_CLIENT_ID, SOCIAL_SESTANTE_CLIENT_SECRET), poi docker compose up -d
+  4. https://${dominio}/accesso-emergenza/ — accesso del superutente di emergenza; al primo
      accesso va configurato il TOTP
+  5. Dal sito, da amministratore: Impostazioni → Email (finché non è configurato nessuna email
+     parte) e Impostazioni → Collegamenti (inviti su Sestante, avvisi degli errori e altri servizi)
   6. Facoltativo: aggiornamento dal web (docs/installazione.md § 10)
 FINE

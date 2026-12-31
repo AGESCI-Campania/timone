@@ -11,9 +11,11 @@ from django.views.decorators.http import require_http_methods, require_safe
 from timone.accounts.permessi import e_amministratore, e_segreteria, richiede
 
 from . import aggiornamenti as aggiorna
+from . import configurazione
 from . import informativa as info
 from . import testi as registro
 from .canali import push_configurate
+from .collegamenti import COLLEGAMENTI
 from .conservazione import regole
 from .forms import ImpostazioniForm, InformativaForm, TestoEmailForm
 from .impostazioni import pannelli
@@ -41,12 +43,17 @@ def impostazioni(request: HttpRequest) -> HttpResponse:
         return redirect("core:impostazioni")
     stato = [
         ("Accesso con Sestante", bool(settings.SOCIALACCOUNT_PROVIDERS)),
-        ("Inviti su Sestante", bool(settings.SESTANTE_INVITI_TOKEN)),
-        ("Invio delle email", bool(settings.DEFAULT_FROM_EMAIL)),
+        ("Invio delle email", configurazione.posta_configurata()),
+        *((c.titolo, c.attivo()) for c in COLLEGAMENTI.values()),
         ("Notifiche push", push_configurate()),
         ("Aggiornamento dal web", aggiorna.installato()),
     ]
-    contesto = {"form": form, "pannelli": pannelli(request.user), "stato": stato}
+    contesto = {
+        "form": form,
+        "pannelli": pannelli(request.user),
+        "stato": stato,
+        "amministratore": e_amministratore(request.user),
+    }
     return render(request, "core/impostazioni.html", contesto)
 
 

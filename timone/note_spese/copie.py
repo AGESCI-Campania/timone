@@ -10,12 +10,12 @@ import logging
 import time
 from typing import Any
 
-from django.conf import settings
 from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
 
 from timone.core.anno import etichetta
+from timone.core.configurazione import drive_condiviso_id
 
 from . import pdf
 from .drive import ClientDrive, ErroreDrive, configurato
@@ -159,7 +159,7 @@ def _cartella_della_nota(client: ClientDrive, copia: CopiaDrive, nota: NotaSpese
         client,
         str(nota.anno_spesa),
         _nome_pulito(etichetta(nota.anno_spesa)),
-        settings.DRIVE_CONDIVISO_ID,
+        drive_condiviso_id(),
     )
     centro = _cartella_comune(
         client,

@@ -9,7 +9,6 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Count, Q, QuerySet
@@ -17,6 +16,7 @@ from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 
 from timone.accounts.permessi import e_redazione, e_segreteria
+from timone.core import configurazione
 from timone.core.storico import registra
 from timone.pubblici.models import Destinatari
 
@@ -87,13 +87,15 @@ def prefissi(lista: MailingList) -> tuple[str, ...]:
 def completa_indirizzo(nome: str) -> str:
     """Dal nome scritto dalla segreteria, con o senza dominio."""
     nome = nome.strip().lower()
-    return nome if "@" in nome else f"{nome}@{settings.GRUPPI_DOMINIO}"
+    return nome if "@" in nome else f"{nome}@{configurazione.gruppi_dominio()}"
 
 
 def _controlla(lista: MailingList) -> None:
     nome, _, dominio = lista.indirizzo.partition("@")
-    if dominio != settings.GRUPPI_DOMINIO:
-        raise ValidationError(f"L'indirizzo deve essere del dominio {settings.GRUPPI_DOMINIO}.")
+    if dominio != configurazione.gruppi_dominio():
+        raise ValidationError(
+            f"L'indirizzo deve essere del dominio {configurazione.gruppi_dominio()}."
+        )
     if lista.indirizzo == proprietario():
         raise ValidationError("È la casella proprietaria delle mailing list: scegline un altro.")
     if not lista.adottata:
@@ -266,7 +268,7 @@ def anteprima(lista: MailingList, *, utente: Any) -> Anteprima:
         raise ValidationError(problemi)
     _non_in_distruzione(lista)
     _controlla(lista)
-    google = client.ClientGruppi(settings.GRUPPI_DOMINIO, client.ATTESE_BREVI)
+    google = client.ClientGruppi(configurazione.gruppi_dominio(), client.ATTESE_BREVI)
     gruppo, stato = _trova_gruppo(lista, google)
     membri: list[Membro] = google.membri(gruppo.id) if gruppo else []
     # Con un gruppo diverso da quello di prima i vecchi iscritti non valgono più
@@ -401,7 +403,7 @@ def controlla_collegamento(*, utente: Any) -> list[str]:
     richiedi_segreteria(utente)
     problemi = mancanze()
     if client.configurato():
-        google = client.ClientGruppi(settings.GRUPPI_DOMINIO, client.ATTESE_BREVI)
+        google = client.ClientGruppi(configurazione.gruppi_dominio(), client.ATTESE_BREVI)
         try:
             problemi += google.controlla()
         except ErroreGoogle as errore:

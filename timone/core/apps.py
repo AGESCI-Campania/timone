@@ -12,7 +12,9 @@ class CoreConfig(AppConfig):
         from . import (
             aggiornamenti,
             canali,
+            collegamenti,
             conservazione,
+            cose_da_fare,
             impostazioni,
             informativa,
             notifiche,
@@ -46,7 +48,23 @@ class CoreConfig(AppConfig):
             conservazione.Regola("Log degli accessi", "12 mesi", conservazione.togli_accessi_vecchi)
         )
 
+        cose_da_fare.registra(collegamenti.cose_da_fare)
+
         for pannello in (
+            impostazioni.Pannello(
+                "Email",
+                "Da dove partono le email, con una prova di invio.",
+                "core:email",
+                e_amministratore,
+                4,
+            ),
+            impostazioni.Pannello(
+                "Collegamenti",
+                "Mailing list, copie su Drive, distanze, newsletter, inviti e avvisi degli errori.",
+                "core:collegamenti",
+                e_amministratore,
+                5,
+            ),
             impostazioni.Pannello(
                 "Testi delle email",
                 "Cambia i messaggi che Timone manda, con anteprima e ritorno all'originale.",
@@ -84,6 +102,8 @@ class CoreConfig(AppConfig):
                 e_segreteria,
                 ordine=900,
                 voci=(
+                    Voce("Email", "core:email", e_amministratore),
+                    Voce("Collegamenti", "core:collegamenti", e_amministratore),
                     Voce("Testi delle email", "core:testi", e_segreteria),
                     Voce("Informativa", "core:informativa_modifica", e_segreteria),
                     Voce("Aggiornamenti", "core:aggiornamenti", e_amministratore),

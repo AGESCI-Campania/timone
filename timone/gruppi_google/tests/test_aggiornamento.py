@@ -131,14 +131,14 @@ def test_la_conferma_vale_solo_per_quell_elenco(lista, capi, google, segretaria,
     assert not lista.accesa and google.scritture == []
 
 
-def test_senza_configurazione_non_si_accende(lista, segretaria, settings, google):
-    settings.GRUPPI_PROPRIETARIO = ""
+def test_senza_configurazione_non_si_accende(lista, segretaria, configura, google):
+    configura(gruppi_proprietario="")
     with pytest.raises(ValidationError, match="proprietaria"):
         services.anteprima(lista, utente=segretaria)
-    settings.GRUPPI_PROPRIETARIO = "segreteria@example.com"
+    configura(gruppi_proprietario="segreteria@example.com")
     with pytest.raises(ValidationError, match="dominio"):
         services.anteprima(lista, utente=segretaria)
-    settings.GRUPPI_PROPRIETARIO, settings.GRUPPI_SERVICE_ACCOUNT_JSON = CASELLA, ""
+    configura(gruppi_proprietario=CASELLA, gruppi_chiave="")
     with pytest.raises(ValidationError, match="collegato"):
         services.anteprima(lista, utente=segretaria)
     MailingList.objects.update(accesa=True)

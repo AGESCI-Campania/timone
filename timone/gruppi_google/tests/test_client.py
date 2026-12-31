@@ -31,7 +31,7 @@ def chiave_privata():
 
 
 @pytest.fixture
-def chiave(settings, chiave_privata):
+def chiave(configura, chiave_privata):
     pem = chiave_privata.private_bytes(
         serialization.Encoding.PEM,
         serialization.PrivateFormat.PKCS8,
@@ -43,7 +43,7 @@ def chiave(settings, chiave_privata):
         "private_key": pem,
         "token_uri": "https://oauth2.googleapis.com/token",
     }
-    settings.GRUPPI_SERVICE_ACCOUNT_JSON = json.dumps(dati)
+    configura(gruppi_chiave=json.dumps(dati))
     return dati
 
 
@@ -94,16 +94,9 @@ def test_token_senza_delega(google, chiave_privata):
     assert richieste[1][1].url.raw_path.endswith(b"/groups/capi-tutti%40example.org")
 
 
-def test_chiave_da_file(settings, chiave, tmp_path, google):
-    file = tmp_path / "chiave.json"
-    file.write_text(json.dumps(chiave))
-    settings.GRUPPI_SERVICE_ACCOUNT_JSON, settings.GRUPPI_SERVICE_ACCOUNT_FILE = "", str(file)
-    assert google((200, GRUPPO))[0].cerca("g1")[0]
-
-
 @pytest.mark.parametrize("json_chiave", ["non json", "{}", "[]"])
-def test_chiave_sbagliata(settings, google, json_chiave):
-    settings.GRUPPI_SERVICE_ACCOUNT_JSON = json_chiave
+def test_chiave_sbagliata(configura, google, json_chiave):
+    configura(gruppi_chiave=json_chiave)
     with pytest.raises(ErroreGoogle, match="credenziali"):
         google()[0].gruppi()
 

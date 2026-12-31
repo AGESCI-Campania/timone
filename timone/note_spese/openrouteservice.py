@@ -10,7 +10,8 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Any
 
 import httpx
-from django.conf import settings
+
+from timone.core.configurazione import segreto
 
 log = logging.getLogger("timone.note_spese")
 
@@ -32,7 +33,7 @@ class LocalitaTrovata:
 
 
 def _chiama(metodo: str, percorso: str, **parametri: Any) -> Any:
-    chiave = settings.OPENROUTESERVICE_API_KEY
+    chiave = segreto("distanze_chiave")
     if not chiave:
         raise ServizioNonDisponibile("Il calcolo delle distanze non è ancora attivo.")
     try:

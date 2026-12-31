@@ -4,7 +4,7 @@ import logging
 from collections.abc import Mapping
 
 from django.conf import settings
-from django.core.mail import EmailMultiAlternatives
+from django.core.mail import EmailMessage, EmailMultiAlternatives
 from django.db import transaction
 from django.template.loader import render_to_string
 
@@ -64,3 +64,12 @@ def invia_dopo_il_commit(codice: str, destinatario: str, valori: Mapping[str, ob
             log.error("Email «%s» non inviata: %s", codice, type(errore).__name__)
 
     transaction.on_commit(spedisci)
+
+
+def invia_prova(destinatario: str) -> None:
+    """Solleva se non parte: `core.mail.spiega` ne dà il motivo."""
+    EmailMessage(
+        f"{PREFISSO}Email di prova",
+        "Questa è un'email di prova: l'invio da Timone funziona.\n",
+        to=[destinatario],
+    ).send()

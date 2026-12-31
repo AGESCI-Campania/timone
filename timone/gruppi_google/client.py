@@ -8,20 +8,17 @@ risposte di Google. Le eccezioni di httpx contengono l'URL, quindi l'indirizzo: 
 """
 
 import contextlib
-import json
 import logging
 import time
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
 import httpx
-from django.conf import settings
 from google.auth.exceptions import GoogleAuthError, TransportError
-from google.auth.transport import Request, Response
-from google.oauth2 import service_account
+
+from timone.core import configurazione, google
 
 # httpx scrive nel log, a livello INFO, l'URL di ogni chiamata: conterrebbe gli indirizzi
 for _nome in ("httpx", "httpcore"):
@@ -86,63 +83,12 @@ class Membro:
 
 
 def configurato() -> bool:
-    return bool(settings.GRUPPI_SERVICE_ACCOUNT_JSON or settings.GRUPPI_SERVICE_ACCOUNT_FILE)
-
-
-class _Risposta(Response):
-    """Una risposta di httpx come la vuole google-auth."""
-
-    def __init__(self, risposta: httpx.Response) -> None:
-        self._risposta = risposta
-
-    @property
-    def status(self) -> int:
-        return self._risposta.status_code
-
-    @property
-    def headers(self) -> Mapping[str, str]:
-        return self._risposta.headers
-
-    @property
-    def data(self) -> bytes:
-        return self._risposta.content
-
-
-class _Trasporto(Request):
-    """google-auth su httpx, per non aggiungere un'altra libreria HTTP."""
-
-    def __init__(self, http: httpx.Client) -> None:
-        self._http = http
-
-    def __call__(
-        self,
-        url: str,
-        method: str = "GET",
-        body: Any = None,
-        headers: Any = None,
-        timeout: Any = None,
-        **kwargs: Any,
-    ) -> _Risposta:
-        try:
-            return _Risposta(self._http.request(method, url, content=body, headers=headers))
-        except httpx.HTTPError:
-            raise TransportError("rete") from None
-
-
-def _chiave() -> dict:
-    testo = settings.GRUPPI_SERVICE_ACCOUNT_JSON or Path(
-        settings.GRUPPI_SERVICE_ACCOUNT_FILE
-    ).read_text(encoding="utf-8")
-    return json.loads(testo)
+    return bool(configurazione.segreto("gruppi_chiave"))
 
 
 def _token(http: httpx.Client) -> str:
-    """Un token nuovo, mai salvato. Senza `subject`: nessuna delega di dominio (D-58)."""
-    credenziali = service_account.Credentials.from_service_account_info(
-        _chiave(), scopes=list(AMBITI)
-    )
-    credenziali.refresh(_Trasporto(http))
-    return credenziali.token or ""
+    """Un token nuovo, mai salvato, senza delega di dominio (D-58)."""
+    return google.token(http, configurazione.segreto("gruppi_chiave"), AMBITI)
 
 
 # --- Riconoscere le risposte --------------------------------------------------

@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+from typing import Any
 
 import environ
 from django.utils.csp import CSP
@@ -212,8 +213,6 @@ SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 SOCIALACCOUNT_LOGIN_ON_GET = True  # l'indirizzo di avvio usato dal dashboard di Sestante
 SOCIALACCOUNT_STORE_TOKENS = False
-# Account di servizio svc-timone: crea gli inviti (contratto § 10). Mai nei log
-SESTANTE_INVITI_TOKEN = env.str("SESTANTE_INVITI_TOKEN", default="")
 
 # Impersonificazione per assistenza (D-07). L'avviso lo mostra base.html, non hijack
 HIJACK_PERMISSION_CHECK = "timone.accounts.permessi.controllo_hijack"
@@ -229,29 +228,17 @@ AXES_LOCKOUT_CALLABLE = "timone.core.errori.troppi_tentativi"
 DIETRO_PROXY = False
 
 # --- Email ------------------------------------------------------------------------------
-# Le variabili EMAIL_* finiscono nei MAILERS di Django 6.1, mai nelle impostazioni omonime
-MAILERS = {
-    "default": {
-        "BACKEND": "timone.core.mail.EmailBackend",
-        "OPTIONS": {
-            "host": env.str("EMAIL_HOST", default="localhost"),
-            "port": env.int("EMAIL_PORT", default=587),
-            "username": env.str("EMAIL_HOST_USER", default=""),
-            "password": env.str("EMAIL_HOST_PASSWORD", default=""),
-            "use_tls": env.bool("EMAIL_USE_TLS", default=True),
-            "local_hostname": env.str("EMAIL_EHLO", default=""),
-        },
-    }
-}
-DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="")
-SERVER_EMAIL = env.str("SERVER_EMAIL", default="")
-ADMINS = env.list("ADMIN_EMAILS", default=[])
+# Come spedire, da quale casella e a chi mandare gli avvisi degli errori si decide in Impostazioni,
+# dal sito: `timone.core.configurazione`
+MAILERS: dict[str, dict[str, Any]] = {"default": {"BACKEND": "timone.core.mail.PostaConfigurata"}}
 
 # Pagina di debug: nasconde anche le impostazioni con «chiave» nel nome
 DEFAULT_EXCEPTION_REPORTER_FILTER = "timone.core.log.FiltroSegreti"
 
 # --- Segreti generati da installa.sh -----------------------------------------------------
-TIMONE_CHIAVE_CIFRATURA = env.str("TIMONE_CHIAVE_CIFRATURA", default="")  # cifra gli IBAN
+TIMONE_CHIAVE_CIFRATURA = env.str(
+    "TIMONE_CHIAVE_CIFRATURA", default=""
+)  # IBAN e chiavi dei servizi
 VAPID_PUBLIC_KEY = env.str("VAPID_PUBLIC_KEY", default="")
 VAPID_PRIVATE_KEY = env.str("VAPID_PRIVATE_KEY", default="")
 
@@ -260,26 +247,8 @@ VAPID_PRIVATE_KEY = env.str("VAPID_PRIVATE_KEY", default="")
 AGGIORNAMENTI_DIR = Path(env.str("AGGIORNAMENTI_DIR", default=str(BASE_DIR / "aggiornamenti")))
 AGGIORNAMENTI_CONTROLLO_RELEASE = env.bool("AGGIORNAMENTI_CONTROLLO_RELEASE", default=False)
 
-# --- Mailing list su Google Gruppi (D-58) ------------------------------------------------
-# Chiave del service account dedicato: il JSON su una riga, oppure il percorso del file
-GRUPPI_SERVICE_ACCOUNT_JSON = env.str("GRUPPI_SERVICE_ACCOUNT_JSON", default="")
-GRUPPI_SERVICE_ACCOUNT_FILE = env.str("GRUPPI_SERVICE_ACCOUNT_FILE", default="")
-GRUPPI_DOMINIO = env.str("GRUPPI_DOMINIO", default="").strip().lower() or "agescicampania.net"
-GRUPPI_PROPRIETARIO = env.str("GRUPPI_PROPRIETARIO", default="")
-
-# --- Newsletter su OneSignal (D-76) ------------------------------------------------------
-# Protegge l'indirizzo che riceve le disiscrizioni; vuoto o sotto i 32 caratteri = spento. Le chiavi
-# delle app non stanno qui: le inserisce l'amministratore e sono cifrate nel database (D-47)
-ONESIGNAL_EVENTI_SEGRETO = env.str("ONESIGNAL_EVENTI_SEGRETO", default="").strip()
-
 # --- Note spese (D-03, D-20) -------------------------------------------------------------
 NOTE_SPESE_PIATTAFORMA = "timone.note_spese.piattaforma_timone.PiattaformaTimone"
-OPENROUTESERVICE_API_KEY = env.str("OPENROUTESERVICE_API_KEY", default="")
-
-# Copie delle note pagate su un Drive condiviso (D-25): account di servizio solo per questo
-DRIVE_SERVICE_ACCOUNT_JSON = env.str("DRIVE_SERVICE_ACCOUNT_JSON", default="")
-DRIVE_SERVICE_ACCOUNT_FILE = env.str("DRIVE_SERVICE_ACCOUNT_FILE", default="")
-DRIVE_CONDIVISO_ID = env.str("DRIVE_CONDIVISO_ID", default="").strip()
 
 # --- Scheduler (A-02) -------------------------------------------------------------------
 SCHEDULER_INTERVALLO = env.int("SCHEDULER_INTERVALLO", default=300)  # secondi

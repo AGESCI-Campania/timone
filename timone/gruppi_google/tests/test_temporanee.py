@@ -265,10 +265,10 @@ def test_se_google_non_risponde_non_risulta_distrutta(
 
 
 @pytest.mark.django_db
-def test_senza_collegamento_non_si_dichiara_distrutta(temporanea, google, accendi, settings):
+def test_senza_collegamento_non_si_dichiara_distrutta(temporanea, google, accendi, configura):
     accendi(temporanea)
     scade(temporanea)
-    settings.GRUPPI_SERVICE_ACCOUNT_JSON = ""
+    configura(gruppi_chiave="")
     temporanee.distruggi_scadute()
     assert MailingList.objects.exists() and google.elenco
 

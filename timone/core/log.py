@@ -3,11 +3,13 @@
 import datetime
 import logging
 import re
+import threading
 import traceback
 from pathlib import Path
 from typing import Any
 
 from django.conf import settings
+from django.utils.log import AdminEmailHandler
 from django.utils.safestring import SafeString
 from django.views.debug import ExceptionReporter, SafeExceptionReporterFilter
 
@@ -53,6 +55,58 @@ class RapportoEssenziale(ExceptionReporter):
         nome = getattr(self.exc_type, "__name__", str(self.exc_type))
         righe = "".join(traceback.format_tb(self.tb))
         return SafeString(f"{righe}{nome} (messaggio nel log del server)")  # testo, non HTML
+
+
+class AvvisoErrori(AdminEmailHandler):
+    """L'email degli errori 500 agli indirizzi scelti in Impostazioni → Collegamenti.
+
+    Un errore qui dentro non deve peggiorare quello che si sta segnalando: non solleva mai, nemmeno a
+    database spento (in quel caso resta solo il log del server), e non segnala i propri errori.
+    """
+
+    _in_corso = threading.local()
+
+    def emit(self, record: logging.LogRecord) -> None:
+        if getattr(self._in_corso, "attivo", False):
+            return
+        self._in_corso.attivo = True
+        try:
+            self._avvisa(record)
+        except Exception as errore:
+            # Verso console e file. Mai il testo: può contenere indirizzi
+            logging.getLogger("timone.errori").warning(
+                "Avviso dell'errore non inviato: %s", type(errore).__name__
+            )
+        finally:
+            self._in_corso.attivo = False
+
+    def _avvisa(self, record: logging.LogRecord) -> None:
+        # Qui e non in testa: questo file lo leggono le impostazioni, prima che esistano i modelli
+        from .configurazione import errori_destinatari
+
+        self._destinatari = errori_destinatari()
+        if self._destinatari:
+            super().emit(self._senza_percorso(record))
+
+    @staticmethod
+    def _senza_percorso(record: logging.LogRecord) -> logging.LogRecord:
+        """Al posto dell'indirizzo la sua forma generale: in alcuni c'è un codice personale."""
+        richiesta = getattr(record, "request", None)
+        trovato = getattr(richiesta, "resolver_match", None)
+        pagina = f"/{trovato.route}" if trovato else "pagina non riconosciuta"
+        copia = logging.makeLogRecord(record.__dict__)
+        copia.msg = "Errore %s: %s %s"
+        copia.args = (
+            getattr(record, "status_code", 500),
+            getattr(richiesta, "method", None) or "",
+            pagina,
+        )
+        return copia
+
+    def send_mail(self, subject: Any, message: Any, *args: Any, **kwargs: Any) -> None:
+        from django.core.mail import EmailMessage
+
+        EmailMessage(f"[Timone] {subject}", message, to=self._destinatari).send()
 
 
 def ruota_log() -> None:
@@ -119,7 +173,7 @@ def configurazione(cartella: Path) -> dict[str, Any]:
                 "formatter": "semplice",
             },
             "mail_admins": {
-                "class": "django.utils.log.AdminEmailHandler",
+                "class": "timone.core.log.AvvisoErrori",
                 "level": "ERROR",
                 "filters": ["non_manutenzione"],
                 "reporter_class": "timone.core.log.RapportoEssenziale",

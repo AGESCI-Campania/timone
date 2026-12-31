@@ -211,8 +211,8 @@ def test_avviso_quando_ci_si_ferma(
 
 
 @pytest.fixture
-def avvisa(app, client, settings):
-    settings.ONESIGNAL_EVENTI_SEGRETO = SEGRETO
+def avvisa(app, client, configura):
+    configura(onesignal_segreto=SEGRETO)
 
     def fai(corpo, *, segreto=f"Bearer {SEGRETO}", app_id=None, **extra):
         if not isinstance(corpo, bytes):
@@ -253,8 +253,8 @@ def test_senza_segreto_non_si_entra(app, aggiorna, crea_capo, avvisa, segreto):
 
 
 @pytest.mark.parametrize("configurato", ["", "corto"])
-def test_avvisi_spenti_se_il_segreto_manca_o_e_corto(avvisa, settings, configurato):
-    settings.ONESIGNAL_EVENTI_SEGRETO = configurato
+def test_avvisi_spenti_se_il_segreto_manca_o_e_corto(avvisa, configura, configurato):
+    configura(onesignal_segreto=configurato)
     assert avvisa({}, segreto=f"Bearer {configurato}") == 403
 
 

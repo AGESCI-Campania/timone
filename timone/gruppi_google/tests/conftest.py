@@ -20,10 +20,14 @@ from .google_in_memoria import GoogleInMemoria
 CASELLA = "segreteria@example.org"
 
 
+@pytest.fixture(autouse=True)
+def dominio(configura):
+    configura(gruppi_dominio="example.org")
+
+
 @pytest.fixture
-def google(settings, monkeypatch):
-    settings.GRUPPI_SERVICE_ACCOUNT_JSON = "{}"
-    settings.GRUPPI_PROPRIETARIO = CASELLA
+def google(configura, monkeypatch):
+    configura(gruppi_chiave="{}", gruppi_proprietario=CASELLA)
     finto = GoogleInMemoria()
     monkeypatch.setattr(client, "ClientGruppi", finto)
     return finto

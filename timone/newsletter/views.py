@@ -6,7 +6,6 @@ import uuid
 from collections.abc import Callable
 from typing import Any
 
-from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import RequestDataTooBig, ValidationError
 from django.core.paginator import Paginator
@@ -20,6 +19,7 @@ from django.views.decorators.http import require_POST, require_safe
 
 from timone.accounts.permessi import e_amministratore, e_segreteria, richiede
 from timone.anagrafica.models import visibili as capi_visibili
+from timone.core.configurazione import segreto_onesignal
 from timone.pubblici.services import gestisce_pubblici
 from timone.pubblici.services import visibili as pubblici_visibili
 
@@ -79,7 +79,7 @@ def elenco_app(request: HttpRequest) -> HttpResponse:
     return render(
         request,
         "newsletter/elenco_app.html",
-        {"apps": AppOneSignal.objects.all(), "avvisi_configurati": bool(_segreto())},
+        {"apps": AppOneSignal.objects.all(), "avvisi_configurati": bool(segreto_onesignal())},
     )
 
 
@@ -336,13 +336,6 @@ def persona(request: HttpRequest, pk: int) -> HttpResponse:
 
 DISISCRIZIONE = "message.email.unsubscribed"
 DIMENSIONE_AVVISO = 16 * 1024
-LUNGHEZZA_SEGRETO = 32
-
-
-def _segreto() -> str:
-    """Vuoto, quindi avvisi spenti, se manca o è troppo corto."""
-    segreto = settings.ONESIGNAL_EVENTI_SEGRETO
-    return segreto if len(segreto) >= LUNGHEZZA_SEGRETO else ""
 
 
 def _identificativo(valore: Any) -> uuid.UUID | None:
@@ -358,7 +351,7 @@ def _identificativo(valore: Any) -> uuid.UUID | None:
 def eventi(request: HttpRequest, app_id: uuid.UUID) -> HttpResponse:
     """OneSignal non firma il corpo: protegge solo il segreto nell'intestazione, controllato prima di
     leggere qualsiasi cosa. Ricevere due volte lo stesso avviso non cambia nulla."""
-    segreto = _segreto()
+    segreto = segreto_onesignal()
     ricevuto = request.headers.get("Authorization", "")
     # Il confronto si fa sempre, anche con gli avvisi spenti
     giusto = constant_time_compare(ricevuto.encode(), f"Bearer {segreto}".encode())

@@ -25,7 +25,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from timone.anagrafica.models import Capo
-from timone.core import posta
+from timone.core import configurazione, posta
 from timone.core.notifiche import Avviso, avvisa
 from timone.core.storico import registra
 
@@ -170,7 +170,7 @@ def _spedisci(pk: int) -> None:
     ):
         return
     invito = InvitoSestante.objects.select_related("utente__capo", "richiesto_da").get(pk=pk)
-    if not settings.SESTANTE_INVITI_TOKEN:
+    if not configurazione.segreto("inviti_token"):
         _concludi(invito, Stato.SENZA_TOKEN, "Gli inviti su Sestante non sono configurati.")
         return
     try:
@@ -275,7 +275,7 @@ def _client() -> httpx.Client:
     return httpx.Client(
         base_url=f"{_url_sestante()}/api/v3/",
         headers={
-            "Authorization": f"Bearer {settings.SESTANTE_INVITI_TOKEN}",
+            "Authorization": f"Bearer {configurazione.segreto('inviti_token')}",
             "Accept": "application/json",
         },
         timeout=10,
@@ -283,7 +283,7 @@ def _client() -> httpx.Client:
 
 
 def _senza_segreti(testo: str, *segreti: str) -> str:
-    for segreto in (settings.SESTANTE_INVITI_TOKEN, *segreti):
+    for segreto in (configurazione.segreto("inviti_token"), *segreti):
         if segreto:
             testo = testo.replace(segreto, "[…]")
     # Una parola per volta: con «@» nell'espressione un testo lungo richiederebbe troppo tempo
@@ -342,7 +342,7 @@ def _crea_su_sestante(invito: InvitoSestante) -> tuple[str, Any]:
 
 def _elimina_su_sestante(token: str) -> None:
     """Se non riesce resta nel log: l'invito vale solo per Timone e scade da sé."""
-    if not settings.SESTANTE_INVITI_TOKEN:
+    if not configurazione.segreto("inviti_token"):
         return
     with contextlib.suppress(ErroreSestante):
         _chiama("revoca dell'invito", "DELETE", f"stages/invitation/invitations/{token}/", token)

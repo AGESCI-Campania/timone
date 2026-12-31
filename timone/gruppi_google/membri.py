@@ -6,12 +6,11 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from django.conf import settings
 from django.db.models import Q
 from django.utils import timezone
 
 from timone.anagrafica.models import Capo
-from timone.core import cifratura
+from timone.core import cifratura, configurazione
 from timone.core.anno import anno_scout
 from timone.pubblici.models import SocioGiovane
 from timone.pubblici.services import membri as membri_del_pubblico
@@ -40,7 +39,7 @@ def impronta(indirizzo: str) -> str:
 
 
 def proprietario() -> str:
-    return settings.GRUPPI_PROPRIETARIO.strip().lower()
+    return configurazione.gruppi_proprietario()
 
 
 # --- Chi deve esserci ---------------------------------------------------------

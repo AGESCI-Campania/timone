@@ -187,8 +187,7 @@ servizi_sani() {
 # Elenca le credenziali esterne ancora vuote in .env (passi manuali residui)
 credenziali_mancanti() {
 	local v
-	for v in SOCIAL_SESTANTE_CLIENT_ID SOCIAL_SESTANTE_CLIENT_SECRET SESTANTE_INVITI_TOKEN \
-		EMAIL_HOST EMAIL_HOST_USER EMAIL_HOST_PASSWORD DEFAULT_FROM_EMAIL SERVER_EMAIL ADMIN_EMAILS; do
+	for v in SOCIAL_SESTANTE_CLIENT_ID SOCIAL_SESTANTE_CLIENT_SECRET; do
 		[[ -n "$(leggi_var "$v")" ]] || printf '%s\n' "$v"
 	done
 }
