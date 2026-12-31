@@ -7,7 +7,9 @@ import pytest
 from timone.accounts.models import Ruolo, User
 from timone.anagrafica.models import Capo, Censimento, CodiceSocio
 from timone.centri.models import CentroDiCosto
+from timone.core import configurazione
 from timone.core.anno import anno_scout
+from timone.core.models import Configurazione
 from timone.organizzazione.models import Gruppo, Zona
 
 _numeri = itertools.count(1)
@@ -65,6 +67,24 @@ def crea_utente(crea_capo):
         return utente
 
     return crea
+
+
+@pytest.fixture
+def configura(db):
+    """configura(gruppi_dominio="example.org", drive_chiave="…") -> come se l'avesse salvato un
+    amministratore, senza controlli. I nomi dei segreti si cifrano."""
+
+    def fai(**campi) -> Configurazione:
+        riga, _ = Configurazione.objects.get_or_create(pk=1)
+        for nome, valore in campi.items():
+            if nome in configurazione.SEGRETI:
+                configurazione.imposta_segreto(riga, nome, valore)
+            else:
+                setattr(riga, nome, valore)
+        riga.save()
+        return riga
+
+    return fai
 
 
 @pytest.fixture
