@@ -5,6 +5,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme, urlencode
+from django.views.decorators.http import require_safe
 
 from timone.core.models import Impostazioni
 
@@ -23,6 +24,7 @@ def collegamento_sestante(request: HttpRequest, successiva: str = "") -> str:
     return f"{indirizzo}?{urlencode({'next': successiva})}"
 
 
+@require_safe
 def accesso(request: HttpRequest) -> HttpResponse:
     """Pagina di accesso degli utenti: solo Sestante (D-05)."""
     contesto = {
@@ -32,6 +34,7 @@ def accesso(request: HttpRequest) -> HttpResponse:
     return render(request, "accounts/accesso.html", contesto)
 
 
+@require_safe
 def accesso_annullato(request: HttpRequest) -> HttpResponse:
     messages.info(request, "Accesso annullato.")
     return redirect("account_login")

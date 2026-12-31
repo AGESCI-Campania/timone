@@ -7,21 +7,21 @@
 <div class="regione"><span class="etichetta">Regione:</span><span class="nome">{{ regione }}</span></div>
 {% include "bilanci/pdf/_dati.html" %}
 <table class="stat">
-  <tr><th>Numero allievi partecipanti</th><td>{{ quadro.partecipanti }}</td></tr>
-  <tr><th>Numero staff partecipanti</th><td>{{ quadro.staff }}</td></tr>
+  <tr><th scope="row">Numero allievi partecipanti</th><td>{{ quadro.partecipanti }}</td></tr>
+  <tr><th scope="row">Numero staff partecipanti</th><td>{{ quadro.staff }}</td></tr>
   <tr class="separa"><td colspan="2"></td></tr>
-  {% for nome, importo in entrate %}<tr><th>{{ nome }}</th><td>{{ importo|euro }}</td></tr>{% endfor %}
+  {% for nome, importo in entrate %}<tr><th scope="row">{{ nome }}</th><td>{{ importo|euro }}</td></tr>{% endfor %}
   <tr class="separa"><td colspan="2"></td></tr>
-  <tr><th>Costo incontri preparatori</th><td>{{ costo_prima|euro }}</td></tr>
-  {% for nome, importo in costi_campo %}<tr><th>{{ nome }}</th><td>{{ importo|euro }}</td></tr>{% endfor %}
-  <tr><th>Costo post campo</th><td>{{ costo_dopo|euro }}</td></tr>
-  <tr><th>Differenza</th><td>{{ quadro.saldo|euro }}</td></tr>
+  <tr><th scope="row">Costo incontri preparatori</th><td>{{ costo_prima|euro }}</td></tr>
+  {% for nome, importo in costi_campo %}<tr><th scope="row">{{ nome }}</th><td>{{ importo|euro }}</td></tr>{% endfor %}
+  <tr><th scope="row">Costo post campo</th><td>{{ costo_dopo|euro }}</td></tr>
+  <tr><th scope="row">Differenza</th><td>{{ quadro.saldo|euro }}</td></tr>
   <tr class="separa"><td colspan="2"></td></tr>
-  {% for nome, campo, importo in dati_segreteria %}<tr class="segreteria"><th>{{ nome|capfirst }}</th><td>{{ importo|euro }}</td></tr>{% endfor %}
+  {% for nome, campo, importo in dati_segreteria %}<tr class="segreteria"><th scope="row">{{ nome|capfirst }}</th><td>{{ importo|euro }}</td></tr>{% endfor %}
   <tr class="separa"><td colspan="2"></td></tr>
-  <tr><th>Totale entrate campo</th><td>{{ quadro.totale_entrate|euro }}</td></tr>
-  <tr><th>Totale spese campo</th><td>{{ quadro.totale_uscite|euro }}</td></tr>
-  <tr><th>Quota da restituire da avanzo evento</th><td>{{ avanzo|euro }}</td></tr>
-  <tr><th>Quota da richiedere per disavanzo evento</th><td>{{ disavanzo|euro }}</td></tr>
+  <tr><th scope="row">Totale entrate campo</th><td>{{ quadro.totale_entrate|euro }}</td></tr>
+  <tr><th scope="row">Totale spese campo</th><td>{{ quadro.totale_uscite|euro }}</td></tr>
+  <tr><th scope="row">Quota da restituire da avanzo evento</th><td>{{ avanzo|euro }}</td></tr>
+  <tr><th scope="row">Quota da richiedere per disavanzo evento</th><td>{{ disavanzo|euro }}</td></tr>
 </table>
 {% endblock %}

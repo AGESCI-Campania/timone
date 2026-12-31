@@ -18,35 +18,33 @@ jobs:
         env:
           POSTGRES_DB: timone
           POSTGRES_USER: timone
-          POSTGRES_PASSWORD: timone
+          # Database usa e getta, raggiungibile solo dal runner: nessuna password
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U timone -d timone"
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DJANGO_SECRET_KEY: ci-non-segreta
-      DATABASE_URL: postgres://timone:timone@localhost:5432/timone
+      DATABASE_URL: postgres://timone@localhost:5432/timone
     steps:
       - uses: actions/checkout@v7
-      # setup-uv non pubblica più tag di major mobili: versione esatta
-      - uses: astral-sh/setup-uv@v10.4.2
-      - name: Librerie di WeasyPrint
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv python install 3.14
-      - run: uv sync --frozen
+      - run: uv sync --frozen --no-build
       - name: Librerie e caratteri per i PDF (come nel Dockerfile)
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-liberation fonts-dejavu-core
       - name: Lint
         run: |
-          uv run ruff check .
-          uv run ruff format --check .
-          uv run mypy .
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check .
+          uv run --no-sync mypy .
       - name: Migrazioni allineate ai modelli
-        run: uv run python manage.py makemigrations --check --dry-run
+        run: uv run --no-sync python manage.py makemigrations --check --dry-run
       - name: Test
-        run: uv run pytest
+        run: uv run --no-sync pytest
       - name: Controlli di produzione
         env:
           DJANGO_SETTINGS_MODULE: config.settings.prod
@@ -55,7 +53,7 @@ jobs:
           BASE_URL: https://timone.agescicampania.net
           LOG_DIR: /tmp/logs
         # Chiave casuale lunga solo per questo passo (security.W009)
-        run: DJANGO_SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(50))')" uv run python manage.py check --deploy --fail-level WARNING
+        run: DJANGO_SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(50))')" uv run --no-sync python manage.py check --deploy --fail-level WARNING
 
   script:
     runs-on: ubuntu-latest
@@ -67,7 +65,7 @@ jobs:
         run: test -x scripts/installa.sh && test -x scripts/aggiorna.sh && test -x scripts/backup.sh && test -x scripts/esegui-aggiornamento.sh && test -x deploy/entrypoint.sh
       - name: _comune.sh identico a quello del frontend
         run: |
-          curl -fsSL https://raw.githubusercontent.com/AGESCI-Campania/agesci-campania-web-frontend/main/scripts/_comune.sh -o /tmp/_comune.sh
+          curl --proto '=https' -fsSL https://raw.githubusercontent.com/AGESCI-Campania/agesci-campania-web-frontend/main/scripts/_comune.sh -o /tmp/_comune.sh
           diff -u /tmp/_comune.sh scripts/_comune.sh
       - name: Compose valido
         run: |

@@ -5,9 +5,9 @@ set -e
 
 if [ "${ESEGUI_MIGRAZIONI:-0}" = "1" ]; then
 	echo ">>> migrate"
-	uv run python manage.py migrate --noinput
+	uv run --no-sync python manage.py migrate --noinput
 	# Tabella della cache (limiti sui tentativi): non fa nulla se esiste già
-	uv run python manage.py createcachetable
+	uv run --no-sync python manage.py createcachetable
 fi
 
 exec "$@"

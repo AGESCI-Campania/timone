@@ -10,6 +10,6 @@
     <tbody>{% for r in righe %}
       <tr><td><a href="{% url 'bilanci:statistiche_evento' r.evento.pk %}">{{ r.evento.titolo }}</a></td><td>{{ r.evento.tipo }}</td><td class="text-end">{{ r.quadro.partecipanti }}</td><td class="text-end">{{ r.quadro.staff }}</td><td class="text-end">{{ r.quadro.totale_entrate|euro }}</td><td class="text-end">{{ r.quadro.totale_uscite|euro }}</td><td class="text-end">{{ r.quadro.saldo|euro }}</td></tr>
     {% empty %}<tr><td colspan="7">Nessun consuntivo inviato.</td></tr>{% endfor %}</tbody>
-    {% if righe %}<tfoot><tr><th scope="row" colspan="2">Totale</th><th class="text-end">{{ partecipanti }}</th><th class="text-end">{{ staff }}</th><th class="text-end">{{ entrate|euro }}</th><th class="text-end">{{ uscite|euro }}</th><th class="text-end">{{ saldo|euro }}</th></tr></tfoot>{% endif %}
+    {% if righe %}<tfoot><tr><th scope="row" colspan="2">Totale</th><td class="text-end fw-semibold">{{ partecipanti }}</td><td class="text-end fw-semibold">{{ staff }}</td><td class="text-end fw-semibold">{{ entrate|euro }}</td><td class="text-end fw-semibold">{{ uscite|euro }}</td><td class="text-end fw-semibold">{{ saldo|euro }}</td></tr></tfoot>{% endif %}
   </table></div>
 {% endblock %}

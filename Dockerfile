@@ -27,14 +27,14 @@ WORKDIR /app
 
 # Dipendenze (layer in cache finché pyproject/uv.lock non cambiano)
 COPY pyproject.toml uv.lock ./
-RUN uv sync --no-dev --frozen
+RUN uv sync --no-dev --frozen --no-build
 
 COPY . .
 
 # Statici serviti da WhiteNoise: file e manifest restano nell'immagine, sempre allineati al codice.
 # collectstatic non legge il database; la SECRET_KEY fittizia serve solo a caricare le impostazioni.
 RUN DJANGO_SECRET_KEY=build DATABASE_URL=postgres://build@localhost/build LOG_DIR=/tmp/logs-build \
-    uv run python manage.py collectstatic --noinput
+    uv run --no-sync python manage.py collectstatic --noinput
 
 COPY deploy/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh \

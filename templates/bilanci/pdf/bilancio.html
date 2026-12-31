@@ -8,8 +8,8 @@
   <table class="prima-nota">
     <colgroup><col><col class="c-costo"><col class="c-quantita">{% if not preventivo %}<col class="c-conto">{% endif %}<col class="c-importo">{% if not preventivo %}<col class="c-importo">{% endif %}<col class="c-causale"></colgroup>
     <thead>
-      <tr><th rowspan="2">DESCRIZIONE</th><th rowspan="2">Costo Unitario</th><th rowspan="2">Quantità</th>{% if not preventivo %}<th rowspan="2">B/C</th>{% endif %}<th{% if not preventivo %} colspan="2"{% endif %}>importo</th><th rowspan="2">CAUSALE</th></tr>
-      <tr><th>cassa</th>{% if not preventivo %}<th>Banca</th>{% endif %}</tr>
+      <tr><th scope="col" rowspan="2">DESCRIZIONE</th><th scope="col" rowspan="2">Costo Unitario</th><th scope="col" rowspan="2">Quantità</th>{% if not preventivo %}<th scope="col" rowspan="2">B/C</th>{% endif %}<th scope="col"{% if not preventivo %} colspan="2"{% endif %}>importo</th><th scope="col" rowspan="2">CAUSALE</th></tr>
+      <tr><th scope="col">cassa</th>{% if not preventivo %}<th scope="col">Banca</th>{% endif %}</tr>
     </thead>
     <tbody>
       {% for r in righe %}<tr><td class="descrizione">{{ r.descrizione }}</td><td class="importo">{{ r.costo_unitario_cent|euro }}</td><td class="centro">{{ r.quantita.normalize|floatformat }}</td>{% if not preventivo %}<td class="centro">{{ r.conto }}</td>{% endif %}<td class="importo">{% if r.conto == "C" %}{{ r.importo_cent|euro }}{% endif %}</td>{% if not preventivo %}<td class="importo">{% if r.conto == "B" %}{{ r.importo_cent|euro }}{% endif %}</td>{% endif %}<td class="centro">{{ r.causale }}</td></tr>
@@ -24,7 +24,7 @@
   <table>
     <tr><td class="lato entrate" rowspan="{{ entrate|length|add:1 }}"><div>ENTRATE</div></td>
       <td class="grigio" colspan="2"></td><td class="centro">{% if preventivo %}numero{% else %}Numero Partecipanti Allievi e Capi{% endif %}</td><td class="grigio"></td><td class="centro">{% if preventivo %}Quota{% else %}Quote Campo{% endif %}</td>
-      <td class="centro importo">PREVENTIVO</td>{% if not preventivo %}<td class="centro importo">CONSUNTIVO<br>Cassa</td><td class="centro importo">CONSUNTIVO<br>Banca</td>{% endif %}</tr>
+      <th scope="col" class="centro importo">PREVENTIVO</th>{% if not preventivo %}<th scope="col" class="centro importo">CONSUNTIVO<br>Cassa</th><th scope="col" class="centro importo">CONSUNTIVO<br>Banca</th>{% endif %}</tr>
     {% for e in entrate %}<tr>
       {% if e.gruppo %}{% ifchanged e.gruppo %}<td class="gruppo grigio" rowspan="2">{{ e.gruppo }}</td>{% endifchanged %}<td class="grigio">{{ e.etichetta }}</td>
       {% elif e.altra %}<td class="gruppo grigio">{{ e.etichetta }}</td><td colspan="4">{{ e.riga.descrizione }}</td>
@@ -50,8 +50,8 @@
     <tr class="separa"><td colspan="9"></td></tr>
   </table>
   <table class="note">
-    {% if metodo and not preventivo %}<tr><th>NOTE 1)<br>Fatture o acquisti pagati dalla Segreteria</th><td class="basso">{{ bilancio.note_fatture|linebreaksbr }}</td></tr><tr><th>NOTE 2)<br>Altro</th><td>{{ bilancio.note|linebreaksbr }}</td></tr>
-    {% else %}<tr><th>NOTE:</th><td>{{ bilancio.note|linebreaksbr }}</td></tr>{% endif %}
+    {% if metodo and not preventivo %}<tr><th scope="row">NOTE 1)<br>Fatture o acquisti pagati dalla Segreteria</th><td class="basso">{{ bilancio.note_fatture|linebreaksbr }}</td></tr><tr><th scope="row">NOTE 2)<br>Altro</th><td>{{ bilancio.note|linebreaksbr }}</td></tr>
+    {% else %}<tr><th scope="row">NOTE:</th><td>{{ bilancio.note|linebreaksbr }}</td></tr>{% endif %}
   </table>
 </section>
 {% endblock %}

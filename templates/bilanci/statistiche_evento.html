@@ -10,12 +10,12 @@
     <tr><td>Partecipanti</td><td class="text-end">{{ quadro.partecipanti }}</td></tr>
     <tr><td>Staff</td><td class="text-end">{{ quadro.staff }}</td></tr>
     {% for nome, importo in entrate %}<tr><td>{{ nome }}</td><td class="text-end">{{ importo|euro }}</td></tr>{% endfor %}
-    <tr><th scope="row">Totale entrate</th><th class="text-end">{{ quadro.totale_entrate|euro }}</th></tr>
+    <tr><th scope="row">Totale entrate</th><td class="text-end fw-semibold">{{ quadro.totale_entrate|euro }}</td></tr>
     <tr><td>Costo incontri preparatori</td><td class="text-end">{{ costo_prima|euro }}</td></tr>
     {% for nome, importo in costi_campo %}<tr><td>{{ nome }}</td><td class="text-end">{{ importo|euro }}</td></tr>{% endfor %}
     <tr><td>Costo dopo il campo</td><td class="text-end">{{ costo_dopo|euro }}</td></tr>
-    <tr><th scope="row">Totale uscite</th><th class="text-end">{{ quadro.totale_uscite|euro }}</th></tr>
-    <tr><th scope="row">Saldo</th><th class="text-end">{{ quadro.saldo|euro }}</th></tr>
+    <tr><th scope="row">Totale uscite</th><td class="text-end fw-semibold">{{ quadro.totale_uscite|euro }}</td></tr>
+    <tr><th scope="row">Saldo</th><td class="text-end fw-semibold">{{ quadro.saldo|euro }}</td></tr>
   </tbody></table></div>
   <h2 class="fs-xl">Dati della segreteria</h2>
   <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn-solid theme-primary">Salva</button></form>

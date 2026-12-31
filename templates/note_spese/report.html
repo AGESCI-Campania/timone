@@ -10,15 +10,15 @@
 
   <h2>Note con spese di quest'anno</h2>
   <div class="table-responsive mb-7"><table class="table">
-    <thead><tr><th>Stato</th><th class="text-end">Note</th><th class="text-end">Spese</th></tr></thead>
+    <thead><tr><th scope="col">Stato</th><th scope="col" class="text-end">Note</th><th scope="col" class="text-end">Spese</th></tr></thead>
     <tbody>{% for nome, numero, totale in stati %}<tr><td>{{ nome }}</td><td class="text-end">{{ numero }}</td><td class="text-end">{{ totale|euro }}</td></tr>{% empty %}<tr><td colspan="3">Nessuna nota.</td></tr>{% endfor %}</tbody>
   </table></div>
 
   <h2>Pagato quest'anno: {{ pagato|euro }}</h2>
   <p class="fg-2">Spese delle note pagate fra il 1° ottobre e il 30 settembre, comprese quelle coperte da un anticipo.</p>
   <div class="row g-5 mb-7">
-    <div class="col-12 md:col-6"><table class="table"><thead><tr><th>Categoria</th><th class="text-end">Spese</th></tr></thead><tbody>{% for nome, totale in categorie %}<tr><td>{{ nome }}</td><td class="text-end">{{ totale|euro }}</td></tr>{% empty %}<tr><td colspan="2">Nessuna spesa.</td></tr>{% endfor %}</tbody></table></div>
-    <div class="col-12 md:col-6"><table class="table"><thead><tr><th>Centro di costo</th><th class="text-end">Spese</th></tr></thead><tbody>{% for nome, totale in centri %}<tr><td>{{ nome }}</td><td class="text-end">{{ totale|euro }}</td></tr>{% empty %}<tr><td colspan="2">Nessuna spesa.</td></tr>{% endfor %}</tbody></table></div>
+    <div class="col-12 md:col-6"><table class="table"><thead><tr><th scope="col">Categoria</th><th scope="col" class="text-end">Spese</th></tr></thead><tbody>{% for nome, totale in categorie %}<tr><td>{{ nome }}</td><td class="text-end">{{ totale|euro }}</td></tr>{% empty %}<tr><td colspan="2">Nessuna spesa.</td></tr>{% endfor %}</tbody></table></div>
+    <div class="col-12 md:col-6"><table class="table"><thead><tr><th scope="col">Centro di costo</th><th scope="col" class="text-end">Spese</th></tr></thead><tbody>{% for nome, totale in centri %}<tr><td>{{ nome }}</td><td class="text-end">{{ totale|euro }}</td></tr>{% empty %}<tr><td colspan="2">Nessuna spesa.</td></tr>{% endfor %}</tbody></table></div>
   </div>
 
   <h2>Anticipi versati quest'anno</h2>

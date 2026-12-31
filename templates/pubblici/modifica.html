@@ -11,12 +11,12 @@
     {{ blocchi.non_form_errors }}
     <p>I criteri dello stesso riquadro valgono tutti insieme. Fra un riquadro e l'altro ne basta uno. Senza criteri il pubblico comprende tutti.</p>
     {% for blocco in blocchi %}
-      <fieldset class="card mb-5">
-        <div class="card-body">
+      <div class="card mb-5">
+        <fieldset class="card-body">
           <legend class="fs-lg">{% if forloop.first %}Criteri{% else %}Oppure{% endif %}</legend>
           {{ blocco.as_p }}
-        </div>
-      </fieldset>
+        </fieldset>
+      </div>
     {% endfor %}
     <p class="d-flex flex-wrap gap-3">
       <button type="submit" class="btn-solid theme-primary">Salva</button>

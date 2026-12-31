@@ -44,6 +44,8 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 ### Correzioni
 
+- Tabelle e riquadri più chiari per chi usa un lettore di schermo.
+
 ### Variabili nuove in `.env.template`
 
 Tutte: è la prima versione del file. Per le mailing list: `GRUPPI_SERVICE_ACCOUNT_JSON` o

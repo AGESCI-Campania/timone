@@ -86,10 +86,10 @@
       <thead><tr><th scope="col">Voce</th>{% if consuntivo %}<th scope="col" class="text-end">Preventivo</th>{% endif %}<th scope="col" class="text-end">{{ bilancio.get_fase_display }}</th></tr></thead>
       <tbody>
         {% for r in confronto.entrate %}<tr><td>{{ r.etichetta }}</td>{% if consuntivo %}<td class="text-end">{{ r.prima|euro }}</td>{% endif %}<td class="text-end">{{ r.importo|euro }}</td></tr>{% endfor %}
-        <tr><th scope="row">Totale entrate</th>{% if consuntivo %}<th class="text-end">{{ prima.totale_entrate|euro }}</th>{% endif %}<th class="text-end">{{ quadro.totale_entrate|euro }}</th></tr>
+        <tr><th scope="row">Totale entrate</th>{% if consuntivo %}<td class="text-end fw-semibold">{{ prima.totale_entrate|euro }}</td>{% endif %}<td class="text-end fw-semibold">{{ quadro.totale_entrate|euro }}</td></tr>
         {% for r in confronto.uscite %}<tr><td>{{ r.etichetta }}</td>{% if consuntivo %}<td class="text-end">{{ r.prima|euro }}</td>{% endif %}<td class="text-end">{{ r.importo|euro }}</td></tr>{% endfor %}
-        <tr><th scope="row">Totale uscite</th>{% if consuntivo %}<th class="text-end">{{ prima.totale_uscite|euro }}</th>{% endif %}<th class="text-end">{{ quadro.totale_uscite|euro }}</th></tr>
-        <tr><th scope="row">Saldo</th>{% if consuntivo %}<th class="text-end">{{ prima.saldo|euro }}</th>{% endif %}<th class="text-end">{{ quadro.saldo|euro }}</th></tr>
+        <tr><th scope="row">Totale uscite</th>{% if consuntivo %}<td class="text-end fw-semibold">{{ prima.totale_uscite|euro }}</td>{% endif %}<td class="text-end fw-semibold">{{ quadro.totale_uscite|euro }}</td></tr>
+        <tr><th scope="row">Saldo</th>{% if consuntivo %}<td class="text-end fw-semibold">{{ prima.saldo|euro }}</td>{% endif %}<td class="text-end fw-semibold">{{ quadro.saldo|euro }}</td></tr>
       </tbody>
     </table></div>
     {% if consuntivo %}<p>{% if quadro.saldo > 0 %}Avanzo: somma da restituire alla Regione.{% elif quadro.saldo < 0 %}Perdita: somma che la Regione invia ai capi evento.{% else %}Nulla da dare né da ricevere.{% endif %}</p>{% endif %}
