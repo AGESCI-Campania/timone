@@ -192,11 +192,15 @@ class SmtpForm(ModuloEmail):
 
     @sensitive_variables()
     def clean(self) -> dict[str, Any]:
+        dati = super().clean()
+        if not self.errors:
+            self._controlla_password(dati)
+        return dati
+
+    @sensitive_variables()
+    def _controlla_password(self, dati: dict[str, Any]) -> None:
         """La password di prima vale solo per lo stesso server e lo stesso utente: altrimenti si
         potrebbe farla arrivare a un altro server."""
-        dati = super().clean()
-        if self.errors:
-            return dati
         utente, password = dati["smtp_utente"], dati["smtp_password"]
         cambiato = (dati["smtp_server"], utente) != (
             self.instance.smtp_server,
@@ -211,7 +215,6 @@ class SmtpForm(ModuloEmail):
                 self.add_error(
                     "smtp_password", "Hai cambiato server o utente: inserisci di nuovo la password."
                 )
-        return dati
 
     def salva(self, utente: Any) -> None:
         if not self.cleaned_data["smtp_utente"] and inserito(self.instance, "smtp_password"):
