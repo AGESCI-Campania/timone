@@ -88,3 +88,10 @@ entries:
 
 Finché la modifica non c'è, conviene chiedere a segreteria e amministratori di entrare con la
 password o con una passkey, non con Google o Apple.
+
+## Token degli inviti fuori da `.env`
+
+Timone conserva il token cifrato nel proprio database (deroga approvata da Andrea Bruno il 31/12/2026). Il
+contratto `docs/INTEGRAZIONE-SSO.md` dice ancora «token solo in `.env`»: se si vuole ammetterlo per tutte le
+piattaforme, nel § 10 e nella checklist si può scrivere «in `.env`, oppure cifrato nel database della
+piattaforma e mai mostrato di nuovo». Su Sestante non cambia nulla.

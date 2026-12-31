@@ -25,6 +25,7 @@ rilascio (versione sempre aggiornata):
 | DOMINIO § 3 | anno scout dal 1° ottobre al 30 settembre | è la regola della nota spese e di `segreteria-hirpinia` | D-08 | Andrea Bruno, 30/12/2026 |
 | DOMINIO § 1, § 9 | negli incarichi in diarchia un posto maschile e uno femminile; uno può restare vacante | scelta di chi ha in carico il progetto | D-12 | Andrea Bruno, 30/12/2026 |
 | § 8 | import dalle pagine web con anteprima e conferma esplicita; da terminale resta `--apply` | gli import li fa la segreteria dal browser | D-10 | Andrea Bruno, 30/12/2026 |
+| § 14 e contratto SSO § 10 | il token degli inviti di Sestante si inserisce dal sito ed è cifrato nel database, non in `.env` | si configura come gli altri servizi, senza entrare nel server | D-78 | Andrea Bruno, 31/12/2026 |
 
 Nessun'altra deroga è ammessa. Non sono deroghe ma decisioni esplicite: nessun login locale per gli
 utenti (D-05) e niente Celery (A-02).

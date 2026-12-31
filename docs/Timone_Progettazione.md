@@ -25,7 +25,8 @@ accessi e ruoli.
 - Le versioni di software citate sono **da verificare** sulla fonte al momento dell'uso.
 - «Segreteria» indica la segreteria regionale; «capo» un socio adulto; «R/S» Rover e Scolte.
 
-**Documenti vincolanti**, che prevalgono su questo e non si derogano:
+**Documenti vincolanti**, che prevalgono su questo e non si derogano, salvo l'unica
+eccezione approvata nel § 2 (token degli inviti):
 
 - Frontend: <https://raw.githubusercontent.com/AGESCI-Campania/agesci-campania-web-frontend/main/docs/INTEGRAZIONE.md>
 - SSO: <https://raw.githubusercontent.com/AGESCI-Campania/sestante/main/docs/INTEGRAZIONE-SSO.md>
@@ -84,13 +85,14 @@ Nessuno di questi repo va modificato: si leggono e si preparano consegne (A-07).
 
 ## 2. Deroghe alle linee guida
 
-Approvate da Andrea Bruno il 30/12/2026. Vanno riportate nel `CLAUDE.md`. Nessun'altra è ammessa.
+Approvate da Andrea Bruno il 30/12/2026, l'ultima il 31/12/2026. Vanno riportate nel `CLAUDE.md`. Nessun'altra è ammessa.
 
 | Regola | Cosa si fa invece | Perché | Decisione |
 |---|---|---|---|
 | DOMINIO § 3: anno scout da settembre ad agosto | anno scout dal **1° ottobre al 30 settembre** | è la regola usata dal modulo nota spese e da `segreteria-hirpinia` | D-08 |
 | DOMINIO § 1 e § 9: nessun vincolo rigido sul genere | negli incarichi in diarchia **un posto maschile e uno femminile**; uno può restare vacante | scelta di chi ha in carico il progetto | D-12 |
 | § 8: import solo con flag `--apply` | nelle pagine web valgono **anteprima e conferma esplicita**; i comandi da terminale tengono `--apply` | gli import li fa la segreteria dal browser | D-10 |
+| § 14 e contratto SSO § 10: token degli inviti solo in `.env` | si inserisce **dal sito** ed è cifrato nel database | si configura come gli altri servizi, senza entrare nel server | D-78 |
 
 Non sono deroghe ma decisioni esplicite richieste dalle regole:
 
