@@ -1,7 +1,7 @@
 # Mailing list su Google Gruppi
 
 Timone crea e tiene aggiornati i gruppi Google usati come mailing list. Questa guida è per chi
-amministra il server e il dominio Google Workspace. Per usare le liste c'è il
+amministra Timone e il dominio Google Workspace. Per usare le liste c'è il
 [manuale per la segreteria](../manuale/mailing-list.md).
 
 Finché questi passaggi non sono fatti la pagina **Mailing list** si apre, ma nessuna lista si accende.
@@ -21,7 +21,7 @@ I nomi dei menù sono quelli della console in inglese: in italiano possono cambi
 
 **Un account di servizio solo per questo.** È un utente tecnico, senza casella né password, che si
 identifica con una chiave. Questo può gestire tutti i gruppi del dominio: non si riusa quello di Drive,
-così una chiave rubata non apre anche il resto e si può revocare da sola.
+né quello delle email, così una chiave rubata non apre anche il resto e si può revocare da sola.
 
 ## 1. Google Cloud: account di servizio e chiave
 
@@ -66,39 +66,22 @@ Di solito vale quasi subito, ma può impiegare fino a 24 ore.
 **Non serve la delega a livello di dominio** e non va data: l'account agisce con il proprio ruolo, non a
 nome di una persona.
 
-## 3. Configurazione sul server
+## 3. Configurazione in Timone
 
-In `/opt/timone/.env`, come utente `agesci`:
+Da amministratore: **Impostazioni → Collegamenti → Mailing list su Google Gruppi**.
 
-| Variabile | Valore |
+| Campo | Valore |
 | --- | --- |
-| `GRUPPI_SERVICE_ACCOUNT_JSON` | la chiave su **una sola riga**, senza apici |
-| `GRUPPI_SERVICE_ACCOUNT_FILE` | in alternativa, il percorso assoluto del file sul server |
-| `GRUPPI_DOMINIO` | `agescicampania.net` |
-| `GRUPPI_PROPRIETARIO` | la casella della segreteria, sullo stesso dominio |
+| Dominio delle mailing list | `agescicampania.net` |
+| Casella proprietaria | la casella della segreteria, sullo stesso dominio |
+| Chiave dell'account di servizio | il file `.json` del § 1.3 |
 
-Basta una delle prime due; se ci sono entrambe vale la prima.
+La chiave si conserva cifrata e non si può rileggere: la pagina mostra solo l'indirizzo dell'account. Per
+cambiarla si carica quella nuova. Timone rifiuta un account già usato per le email o per Drive. Dopo averla
+caricata, cancellare il file dal computer.
 
-**Con il file** (il modo più semplice): copiarlo sul server in una cartella fuori da `/opt/timone`,
-leggibile solo da `agesci` (`chmod 600`), e scriverne il percorso. Docker lo mostra ai container in sola
-lettura. Se il percorso è sbagliato Docker crea al suo posto una cartella vuota e Timone dice che le
-credenziali non sono valide. Il file non entra nel backup notturno.
-
-**Su una riga**: il file scaricato ne ha molte. Per averne una sola:
-
-```bash
-python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin),separators=(",",":")))' < NOME-DEL-FILE.json
-```
-
-Così la chiave entra anche negli archivi di backup, che contengono `.env`.
-
-Poi:
-
-```bash
-cd /opt/timone && docker compose up -d
-```
-
-**Mai la chiave di produzione in sviluppo**: agirebbe sui gruppi veri.
+La modifica vale subito, senza riavvii. **Mai la chiave di produzione in sviluppo**: agirebbe sui gruppi
+veri.
 
 ## 4. Verifica
 
@@ -147,10 +130,10 @@ Google.
 | Messaggio | Che cosa fare |
 | --- | --- |
 | Timone non è collegato a Google | Manca la chiave (§ 3). |
-| Manca la casella proprietaria, o non è del dominio | `GRUPPI_PROPRIETARIO` (§ 3). |
+| Manca la casella proprietaria, o non è del dominio | Correggerla in Collegamenti (§ 3). |
 | Nel progetto Google Cloud va attivata «…» | Attivare quell'API (§ 1.1). Può servire qualche minuto. |
 | Serve il ruolo «Groups Admin» | § 2, poi aspettare fino a 24 ore. |
-| Google non accetta le credenziali | Chiave sbagliata, revocata o copiata a metà, o percorso del file errato (§ 1.3 e § 3). |
+| Google non accetta le credenziali | Chiave sbagliata, revocata, o da inserire di nuovo perché è cambiata `TIMONE_CHIAVE_CIFRATURA` (§ 1.3 e § 3). |
 | Google non accetta la casella proprietaria | Controllare che esista e sia scritta bene. |
 | Google non risponde | Nessuna azione: Timone riprova da solo. |
 | Il gruppo non c'è più su Google | Se serve ancora, dalla pagina della lista premere **Spegni** e poi **Controlla e accendi**: ne nasce uno nuovo. |

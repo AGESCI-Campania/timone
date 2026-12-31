@@ -43,9 +43,9 @@ Finché la segreteria non conferma l'allineamento iniziale, su OneSignal non cam
 
 Senza, le disiscrizioni si leggono comunque ogni notte. Con gli avvisi arrivano subito.
 
-1. Generare il segreto: `openssl rand -hex 32`.
-2. In `/opt/timone/.env`: `ONESIGNAL_EVENTI_SEGRETO=` seguito dal valore, poi
-   `cd /opt/timone && docker compose up -d`. Sotto i 32 caratteri gli avvisi restano spenti.
+1. In Timone: **Impostazioni → Collegamenti → Avvisi di disiscrizione dalla newsletter**.
+2. Premere **Genera un segreto nuovo** e copiarlo: si vede **una volta sola** e vale da subito. Chi ne ha già
+   uno può scriverlo a mano: servono almeno 32 caratteri.
 3. Su OneSignal, in ogni app: **Data → Event Streams → New Event Stream**.
    - Evento: solo `message.email.unsubscribed`.
    - Metodo `POST`; indirizzo: quello mostrato in **Impostazioni → Newsletter** sotto l'app.

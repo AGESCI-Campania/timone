@@ -14,9 +14,11 @@ Contenuti da portare nel repository `sestante`: Timone non lo modifica. Contratt
    | Variabile | Dove si trova su Sestante |
    | --- | --- |
    | `SOCIAL_SESTANTE_CLIENT_ID`, `SOCIAL_SESTANTE_CLIENT_SECRET` | <https://auth.agescicampania.net/if/admin/#/core/providers> → Timone AGESCI Campania → modifica |
-   | `SESTANTE_INVITI_TOKEN` | <https://auth.agescicampania.net/if/admin/#/core/tokens> → `svc-timone-inviti` → copia |
 
    Poi `docker compose up -d` in `/opt/timone`.
+5. Il token degli inviti si copia da <https://auth.agescicampania.net/if/admin/#/core/tokens> →
+   `svc-timone-inviti` e si inserisce in Timone, da amministratore: **Impostazioni → Collegamenti → Inviti
+   su Sestante**.
 
 Il blueprint è scritto sul modello di quello di Tana e **non è ancora stato applicato** a un
 Authentik.
