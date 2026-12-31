@@ -51,6 +51,9 @@ versioni. Le modifiche alla specifica le approva l'utente.
   riferisci: niente scorciatoie autonome, niente dati finti o risultati scritti a mano.
 - Non modificare altri repo dell'organizzazione (frontend, Sestante, tema, linee guida): prepara
   i contenuti e consegnali all'utente.
+- Le issue si aprono con `gh issue create --project "Segnalazioni AGESCI Campania"` e un'etichetta tra `bug`,
+  `richiesta` e `sicurezza`. I repo sono pubblici: mai dati personali nelle issue; le vulnerabilità si segnalano
+  solo in privato dalla scheda Security.
 - Le proposte P-xx non si implementano e le verifiche V-xx non si chiudono senza conferma di Andrea.
 - Testi per l'utente, nomi di dominio, commenti e docstring in italiano (§ 4); nell'interfaccia
   niente sigle interne né codici di decisione.
