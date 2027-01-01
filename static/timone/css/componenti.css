@@ -2,7 +2,7 @@
 .timone-intestazione { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-bottom: 1.75rem; }
 .timone-intestazione h1,
 .timone-intestazione p { margin: 0; }
-.timone-intestazione__testi { flex: 1 1 16rem; min-width: 0; }
+.timone-intestazione__testi { flex: 1 1 24rem; min-width: 0; }
 .timone-intestazione__icona { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: .75rem; background: var(--ag-primary-subtle); color: var(--ag-on-primary-subtle); }
 .timone-intestazione__icona svg { width: 1.5rem; height: 1.5rem; }
 .timone-intestazione__azioni { display: flex; flex-wrap: wrap; gap: .75rem; }
@@ -73,3 +73,16 @@ a.timone-numero:focus-visible { outline: 3px solid var(--ag-primary); outline-of
     .timone-da-fare__conteggio { display: none; }
   }
 }
+
+/* I numeri in cima ai moduli: in fila sul computer, due per riga e senza icona sul telefono */
+@media (min-width: 1200px) {
+  .timone-griglia:has(> .timone-numero:nth-child(4):last-child) { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 767.98px) {
+  .timone-griglia:has(> .timone-numero):not(.timone-da-fare *) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin-bottom: 1.5rem; }
+  .timone-griglia:not(.timone-da-fare *) > .timone-numero { padding: .6rem .7rem; gap: .5rem; font-size: .9rem; overflow-wrap: anywhere; }
+  .timone-griglia:not(.timone-da-fare *) > .timone-numero > .timone-numero__icona { display: none; }
+}
+
+/* Il nome resta anche sul telefono e senza accesso, dove il tema lascia solo il logo */
+.ag-header-brand__testi > span:first-child { display: inline !important; }

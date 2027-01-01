@@ -32,8 +32,8 @@ obbligatorio.
 
 ## Email
 
-Apri «Impostazioni» → «Email». Finché non è configurata **nessuna email parte**: lo vedi anche fra le «Cose
-da fare».
+Apri «Impostazioni» → «Email». Finché non è configurata **nessuna email parte**: lo vedi anche in «Da
+fare», nella pagina iniziale.
 
 1. Scegli un modo e compila i suoi campi:
    - «Google Workspace (consigliato)»: «Casella mittente», «Nome del mittente» e il file della chiave.

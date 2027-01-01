@@ -5,6 +5,35 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 ## Non rilasciato
 
+## v1.2.0 — 2027-01-01
+
+Nessuna variabile nuova in `.env`. Nel compose c'è un servizio in più, `mailpit`: lo scarica e lo avvia
+`scripts/aggiorna.sh`.
+
+### Novità
+
+- Impostazioni → Email: nuovo modo «Mailpit (prova)». Tutte le email si fermano sul server e le leggono solo
+  gli amministratori. Un avviso nella pagina iniziale lo ricorda ad amministratori e segreteria; per tornare
+  all'invio vero serve una conferma.
+- Pagina iniziale: «Da fare» con numeri e urgenze e «Tutte le funzioni», divise per argomento. Sul telefono
+  «Da fare» parte chiuso.
+- Le pagine principali dei moduli aprono con i numeri che contano, pulsanti con icona e messaggi più chiari
+  quando un elenco è vuoto.
+- Account e piattaforme: un riquadro per ogni piattaforma, con icona, accesso e ruoli.
+
+### Cambiato
+
+- Impostazioni: una pagina sola a sezioni, con lo stato accanto al titolo. Ogni sezione si salva da sola.
+- Testata con la ruota di Timone; emblema, manuale, privacy e contatti nel piè di pagina, che ora sta sempre in
+  fondo. L'email della segreteria compare se è scritta in Impostazioni.
+- Il manuale si apre anche dal proprio account, in fondo al menù.
+- Chi ha un ruolo ma non è collegato a un capo non vede più un avviso.
+- Tema regionale 3.0.0a11.
+
+### Corretto
+
+- Cognome ripetuto nel nome di chi entra con Sestante; i nomi già salvati si correggono con l'aggiornamento.
+
 ## v1.1.1 — 2027-01-01
 
 ### Corretto

@@ -117,3 +117,9 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Quelle in sosp
 | Aspetto | Nome della sezione del riepilogo in «Impostazioni» | «Note spese»: accanto al titolo i giorni e l'ora, senza aprirla | `note_spese/apps.py`, `note_spese/riepilogo.py` |
 | Aspetto | La segreteria apriva da «Impostazioni» l'elenco dei servizi configurati | Lo vede ancora, nella sezione «Collegamenti», senza «Apri»: la configurazione resta agli amministratori | `core/sezioni.py` |
 | D-79 | Piattaforma senza icona in Timone | Le iniziali del nome in un tondo; l'icona si aggiunge in `static/timone/img/piattaforme/<codice>.png` | `gestione_account/icone.py` |
+| Aspetto | Numeri dei moduli sul telefono | Due per riga e senza icona, per non allungare la pagina | `static/timone/css/componenti.css` |
+| Aspetto | Numeri della newsletter | Capi separati da Rover e Scolte, e mai il singolare accanto a «meno di 5»: un totale unico o un'etichetta al singolare farebbero ricavare quanti sono i minorenni | `_numeri` in `newsletter/views.py` |
+| D-78 | Funzioni di Mailpit chiuse | Inoltro a destinatari veri, invio, «Link Check» e recupero di stili da altri siti: farebbero uscire email o richieste dal server | `_ROTTE` in `core/views_mailpit.py` |
+| D-78 | Quando si leggono le email di Mailpit | Solo finché è il modo in uso; per vedere quelle nuove si ricarica la pagina | `core/views_mailpit.py` |
+| D-78 | Mittente con Mailpit attivo | La casella già configurata; se manca, un indirizzo di prova che non può esistere | `MITTENTE_DI_PROVA` in `core/configurazione.py` |
+| D-78 | Mailpit guasto durante un aggiornamento | Non annulla l'aggiornamento: è solo uno strumento di prova | `SERVIZI_SALUTE` in `scripts/_timone.sh` |
