@@ -565,14 +565,14 @@ wheels = [
 
 [[package]]
 name = "django-agesci-campania-theme"
-version = "3.0.0a9"
+version = "3.0.0a10"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7d/5a/a666da156208eda8689d1972c495566e2f057d62ab54f194469cdf95296c/django_agesci_campania_theme-3.0.0a9.tar.gz", hash = "sha256:01f67ef3845e5fee26d6b10a915e24f15e56254428e3b11c4433884a0f81889a", size = 1518048, upload-time = "2026-12-30T07:14:39.676Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f9/dc/3667b48b8354cefbb8017f7b038f40cd22d759e7b7dbef842f9a88021e4e/django_agesci_campania_theme-3.0.0a10.tar.gz", hash = "sha256:ef5ace9a0e7db33b6f34d57ce89892e8aed0531c911aca72b34694925c2dbb91", size = 1833915, upload-time = "2027-01-01T16:43:53.302Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/09/6a/df35f56e924c00a44a1bbab600987d63d087ebd2db9e3b4be0dd48636f55/django_agesci_campania_theme-3.0.0a9-py3-none-any.whl", hash = "sha256:67f94cb84282a352d6edfefa4611a0a16ea4f93a7c8f157082b69c2866632d0a", size = 1550315, upload-time = "2026-12-30T07:14:38.677Z" },
+    { url = "https://files.pythonhosted.org/packages/17/c7/ecd098bf4a28532bf52481fe7c80376b557b03f9e4ac4b23a458f003c466/django_agesci_campania_theme-3.0.0a10-py3-none-any.whl", hash = "sha256:39a60d53624cd00192bdd8f5f056caed932c7c4924d856978b8bf2c7b0391f63", size = 1866077, upload-time = "2027-01-01T16:43:51.666Z" },
 ]
 
 [[package]]
@@ -1754,7 +1754,7 @@ dev = [
 requires-dist = [
     { name = "cryptography", specifier = ">=45" },
     { name = "django", specifier = ">=6.1.4,<6.2" },
-    { name = "django-agesci-campania-theme", specifier = "==3.0.0a9" },
+    { name = "django-agesci-campania-theme", specifier = "==3.0.0a10" },
     { name = "django-allauth", extras = ["mfa", "socialaccount"], specifier = ">=65.23.4" },
     { name = "django-axes", specifier = ">=9.1.1" },
     { name = "django-environ", specifier = ">=0.14" },

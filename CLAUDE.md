@@ -141,8 +141,8 @@ shellcheck -x scripts/*.sh
 - L'unico accesso con password è `/accesso-emergenza/`, non collegato da nessuna parte, con TOTP
   obbligatorio. Mai includere `allauth.urls` per intero: aprirebbe registrazione e recupero password.
 - CSP senza `eval`, `blob:` né codice inline (`<script>`, `<style>`, `style=`, `onclick=`), uguale in tutti
-  gli ambienti; solo le pagine d'errore statiche hanno il CSS inline, con una CSP propria. Se il tema
-  cambia versione di Bootstrap va aggiornato `BOOTSTRAP_CDN` (un test lo segnala).
+  gli ambienti; solo le pagine d'errore statiche hanno il CSS inline, con una CSP propria. Nessuna
+  pagina carica risorse da altri siti (un test lo controlla).
 - I file caricati non hanno URL: storage privato e `X-Accel-Redirect` dopo il controllo dei permessi.
 - Dati iniziali di un modulo: funzione ripetibile in `CARICAMENTI`; lavori periodici: in `LAVORI`.
 - Dati reali mai nel repo, nei test o nelle fixture. IBAN, email e chiavi mai nei log.

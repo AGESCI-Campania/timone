@@ -62,19 +62,19 @@ def test_csp_ammette_i_moduli_verso_sestante(client, db):
 
 
 @pytest.mark.parametrize("pagina", ["/", "/accounts/login/", "/accesso-emergenza/"])
-def test_csp_ammette_tutto_cio_che_la_pagina_carica(client, db, pagina):
-    """Se il tema cambia versione di Bootstrap o aggiunge codice inline, qui si vede."""
+def test_la_pagina_non_carica_nulla_da_altri_siti(client, db, pagina):
+    """Script, stili, font e immagini arrivano da qui: la CSP non ammette altro."""
     html = client.get(pagina).content.decode()
-    regole = {"script": settings.SECURE_CSP["script-src"], "link": settings.SECURE_CSP["style-src"]}
-    risorse = re.findall(r'<(script)[^>]*\ssrc="(https:[^"]+)"', html)
+    risorse = re.findall(r'<(?:script|img)[^>]*\ssrc="([^"]+)"', html)
     risorse += [
-        ("link", re.search(r'href="([^"]+)"', tag)[1])
-        for tag in re.findall(r"<link[^>]+stylesheet[^>]*>", html)
-        if 'href="https:' in tag
+        re.search(r'href="([^"]+)"', tag)[1]
+        for tag in re.findall(r"<link[^>]+>", html)
+        if "canonical" not in tag
     ]
-    assert risorse
-    for tipo, url in risorse:
-        assert any(url.startswith(origine) for origine in regole[tipo]), url
+    assert any("bootstrap" in url for url in risorse)
+    assert [url for url in risorse if not url.startswith("/") or url.startswith("//")] == []
+    for regola in ("script-src", "style-src", "font-src"):
+        assert settings.SECURE_CSP[regola] == ["'self'"]
     assert not re.search(r"<script(?![^>]*\ssrc=)|<style|\sstyle=|\son[a-z]+=", html)
 
 

@@ -14,6 +14,8 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 - Menù a sinistra, con un gruppo aperto alla volta; sul computer si può comprimere alle sole icone.
 - In fondo al menù c'è il proprio account: profilo, avvisi, IBAN, deleghe e uscita.
+- Caratteri e librerie arrivano da Timone: le pagine non contattano più Google Fonts né jsDelivr, e
+  l'informativa di partenza non li cita più. Chi ne ha già pubblicata una la aggiorna dal sito.
 
 ## v1.0.0 — 2027-01-01
 

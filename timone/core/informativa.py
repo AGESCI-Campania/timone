@@ -64,7 +64,6 @@ Per assistenza la segreteria o un amministratore possono usare Timone al posto d
 - Google Gruppi, per le mailing list: email di capi, Rover, Scolte e, per le liste temporanee, ragazzi E/G.
 - Google Drive della Regione: copie delle note spese e dei giustificativi.
 - OpenRouteService, per calcolare i chilometri: coordinate delle tratte e, per l'estero, il nome della località. Mai targhe o persone.
-- Google Fonts e jsDelivr: ricevono l'indirizzo IP di chi apre le pagine, perché forniscono caratteri e fogli di stile.
 - Banca, consulenti e autorità, quando serve per pagare o lo chiede la legge.
 
 Google, Apple, Microsoft, Mozilla e OneSignal possono trattare dati negli Stati Uniti. Il trasferimento avviene con le garanzie previste dalle regole europee: la decisione di adeguatezza per le aziende aderenti al Data Privacy Framework oppure le clausole contrattuali standard. Puoi chiederne copia alla segreteria.
@@ -74,7 +73,6 @@ Fornitori e garanzie:
 - Google Workspace for Nonprofits: Gmail per le email, Gruppi per le mailing list, Drive per le copie di note spese e giustificativi. Google è responsabile del trattamento in base al proprio accordo sui dati. Garanzie per i trasferimenti fuori dall'Unione europea: decisione di adeguatezza o clausole contrattuali standard.
 - OneSignal, Inc. (Stati Uniti): newsletter. I dati sono conservati nei Paesi Bassi e possono essere trattati anche negli Stati Uniti. È responsabile del trattamento in base al proprio accordo sui dati. Garanzie: Data Privacy Framework e clausole contrattuali standard.
 - HeiGIT gGmbH (Germania): OpenRouteService, per il calcolo dei chilometri. Riceve solo le coordinate delle tratte e, per l'estero, il nome della località. Non riceve nomi né targhe.
-- Google (Google Fonts) e Volentio JSD Limited (Regno Unito, jsDelivr): caratteri e fogli di stile. Ricevono l'indirizzo IP di chi apre le pagine.
 - Google, Apple, Mozilla e Microsoft: notifiche del browser, solo per chi le attiva. Il messaggio viaggia cifrato.
 
 ## Newsletter: aperture e clic

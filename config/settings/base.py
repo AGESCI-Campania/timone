@@ -74,15 +74,13 @@ MIDDLEWARE = [
 ]
 
 # CSP uguale in sviluppo, test e produzione (A-09): niente eval, blob: né codice inline.
-# Bootstrap 6 e i font li carica il base.html del tema; di jsDelivr è ammessa solo la cartella
-# della versione usata dal tema (un test lo controlla quando il tema si aggiorna).
-BOOTSTRAP_CDN = "https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/"
+# Bootstrap, font e script sono file statici del tema o di Timone: nessun sito esterno.
 SECURE_CSP: dict[str, list[str]] = {
     "default-src": [CSP.NONE],
-    "script-src": [CSP.SELF, BOOTSTRAP_CDN],
-    "style-src": [CSP.SELF, BOOTSTRAP_CDN, "https://fonts.googleapis.com"],
+    "script-src": [CSP.SELF],
+    "style-src": [CSP.SELF],
     "img-src": [CSP.SELF, "data:"],
-    "font-src": [CSP.SELF, "https://fonts.gstatic.com"],
+    "font-src": [CSP.SELF],
     "connect-src": [CSP.SELF],
     "manifest-src": [CSP.SELF],
     "worker-src": [CSP.SELF],
