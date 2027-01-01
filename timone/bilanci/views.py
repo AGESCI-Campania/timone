@@ -88,9 +88,10 @@ def _numeri(utente: Any, filtri: dict[str, Q]) -> list[dict[str, Any]]:
             "clipboard-check",
         ),
     ]
+    eventi_visibili = visibili(utente)
     numeri = []
     for stato, uno, tanti, icona in voci:
-        n = visibili(utente).filter(filtri[stato]).count()
+        n = eventi_visibili.filter(filtri[stato]).count()
         numeri.append(
             {
                 "valore": n,
@@ -101,7 +102,7 @@ def _numeri(utente: Any, filtri: dict[str, Q]) -> list[dict[str, Any]]:
             }
         )
     if e_segreteria(utente):
-        n = visibili(utente).filter(convalidato=False).count()
+        n = eventi_visibili.filter(convalidato=False).count()
         numeri.insert(
             0,
             {
