@@ -147,10 +147,9 @@ Si possono configurare anche dopo: senza, Timone parte lo stesso.
 
 ### In `.env`
 
-- **SSO**: contenuti già pronti in [`docs/consegne/sestante.md`](consegne/sestante.md). Dopo aver
-  applicato il blueprint su Sestante, copiare in `.env` `SOCIAL_SESTANTE_CLIENT_ID` e
-  `SOCIAL_SESTANTE_CLIENT_SECRET`; finché sono vuoti il pulsante «Accedi con SSO AGESCI Campania» è
-  nascosto.
+- **SSO**: Sestante ha già il provider di Timone. Copiare in `.env` `SOCIAL_SESTANTE_CLIENT_ID` e
+  `SOCIAL_SESTANTE_CLIENT_SECRET` come spiegato in [`consegne/sestante.md`](consegne/sestante.md);
+  finché sono vuoti il pulsante «Accedi con SSO AGESCI Campania» è nascosto.
 - **Notifiche push**: le chiavi VAPID le genera `installa.sh`, non c'è altro da fare. Il server deve
   poter chiamare in uscita i servizi push di Google, Mozilla, Apple e Microsoft.
 
