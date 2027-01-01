@@ -230,6 +230,26 @@ class IscrizionePush(models.Model):
         return self.dispositivo or "Dispositivo"
 
 
+class MessaggioLetto(models.Model):
+    """«Ho capito» su un messaggio di `da_sapere`: vale per la persona, su tutti i dispositivi."""
+
+    utente = models.ForeignKey(
+        settings.AUTH_USER_MODEL, models.CASCADE, related_name="messaggi_letti"
+    )
+    codice = models.CharField(max_length=60)
+    letto_il = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "messaggio letto"
+        verbose_name_plural = "messaggi letti"
+        constraints = (
+            models.UniqueConstraint(fields=("utente", "codice"), name="messaggio_letto_una_volta"),
+        )
+
+    def __str__(self) -> str:
+        return self.codice
+
+
 class VersioneInformativa(models.Model):
     """Informativa sulla privacy (D-75). Una versione pubblicata non si modifica più."""
 

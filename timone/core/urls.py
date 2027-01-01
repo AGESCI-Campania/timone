@@ -6,6 +6,8 @@ from .views_mailpit import mailpit
 
 app_name = "core"
 urlpatterns = [
+    path("versione/", views.versione, name="versione"),
+    path("da-sapere/<slug:codice>/", views.ho_capito, name="ho_capito"),
     path("informativa/", views.informativa, name="informativa"),
     path("impostazioni/", views.impostazioni, name="impostazioni"),
     path("impostazioni/email/", configurazione.email, name="email"),

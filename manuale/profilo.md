@@ -14,6 +14,9 @@ sospeso».
 Sotto, in «Tutte le funzioni», ci sono le stesse pagine del menù, divise per argomento. Dal
 telefono è aperto solo il primo: tocca un altro argomento per vederne le voci, e quello di prima si chiude.
 
+Ogni tanto in cima compare un riquadro «Da sapere», con una novità che ti riguarda. Dopo «Ho capito» non torna
+più, su nessun dispositivo.
+
 In fondo a ogni pagina trovi questo manuale, l'informativa sulla privacy e i contatti della segreteria.
 
 ## Il menù
@@ -24,6 +27,11 @@ Sta a sinistra e mostra solo le parti che puoi usare. Dal telefono si apre con i
 - Sul computer, «Menù» in cima lo comprime: restano le icone. Tocca un'icona per riaprirlo.
 - In fondo c'è il tuo account, con la foto o le iniziali: da lì apri il profilo, gli avvisi, il tuo IBAN, le
   deleghe e questo manuale, oppure esci.
+
+## Quando esce una versione nuova
+
+Non devi fare niente: se avevi lasciato aperta una pagina, quando ci torni si ricarica da sola. Se stavi
+scrivendo qualcosa compare invece un avviso: prima salva, poi premi «Aggiorna».
 
 ## Installare Timone come app
 

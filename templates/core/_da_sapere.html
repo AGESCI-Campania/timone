@@ -1,0 +1,11 @@
+{% for messaggio in da_sapere %}
+  <section class="alert theme-info timone-da-sapere" aria-labelledby="da-sapere-{{ messaggio.codice }}">
+    <div>
+      <h2 id="da-sapere-{{ messaggio.codice }}">Da sapere: {{ messaggio.titolo }}</h2>
+      <p>{{ messaggio.testo }}{% if messaggio.url_name %} <a href="{% url messaggio.url_name %}">{{ messaggio.collegamento }}</a>{% endif %}</p>
+    </div>
+    {% if not utente_reale %}
+      <form method="post" action="{% url 'core:ho_capito' messaggio.codice %}">{% csrf_token %}<button type="submit" class="btn-solid theme-primary btn-sm">Ho capito</button></form>
+    {% endif %}
+  </section>
+{% endfor %}

@@ -10,6 +10,11 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 - La pagina iniziale suggerisce di installare Timone come app: i passaggi su iPhone e iPad, un pulsante su Android
   e computer. Chi lo chiude non lo vede più; resta nel profilo, sotto «Notifiche push».
 
+- Dopo un aggiornamento le pagine rimaste aperte si ricaricano da sole. Se c'è un modulo scritto a metà compare
+  solo un avviso con «Aggiorna». Le pagine aperte prima di questa versione vanno ricaricate a mano, l'ultima volta.
+- «Da sapere»: le novità che chiedono di fare qualcosa compaiono una volta nella pagina iniziale, a chi riguardano,
+  con «Ho capito». La prima ricorda ad amministratori e segreteria di controllare l'email della segreteria.
+
 ### Corretto
 
 - Pagina iniziale: spazio fra i messaggi, per esempio quello dopo l'accesso, e «Da fare».

@@ -52,6 +52,17 @@
   {{ block.super }}
 {% endblock %}
 
+{% block extra_js %}
+  {{ block.super }}
+  {% if request.user.is_authenticated %}
+    <div class="alert theme-info timone-versione" id="versione-nuova" role="status" data-versione="{{ versione_in_uso }}" data-url="{% url 'core:versione' %}"{% if request.method != "GET" %} data-da-invio{% endif %} hidden>
+      <p>C'è una versione nuova di Timone. Se stai scrivendo qualcosa, prima salvalo.</p>
+      <button type="button" class="btn-solid theme-primary btn-sm">Aggiorna</button>
+    </div>
+    <script src="{% static 'timone/js/versione.js' %}" defer></script>
+  {% endif %}
+{% endblock %}
+
 {# I blocchi interni del footer del tema stanno in un include e non si possono sovrascrivere #}
 {% block footer %}
 <footer class="ag-footer py-7">

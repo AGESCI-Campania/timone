@@ -107,6 +107,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "agesci_theme.context_processors.agesci_theme",
                 "timone.core.impostazioni.contatti",
+                "timone.core.impostazioni.versione",
                 "timone.core.menu.menu",
                 "timone.core.impostazioni.contesto",
             ],

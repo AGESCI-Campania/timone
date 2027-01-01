@@ -49,6 +49,12 @@ ESITI = {"completato": Stato.COMPLETATO, "fallito": Stato.FALLITO}
 
 
 @cache
+@cache
+def versione_in_uso() -> str:
+    """Come `versione_installata`, letta una volta sola: serve in ogni pagina."""
+    return versione_installata()
+
+
 def versione_installata() -> str:
     """X.Y.Z di pyproject.toml: cambia solo con una nuova immagine."""
     try:

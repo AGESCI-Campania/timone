@@ -10,7 +10,9 @@
     {% if avviso_mailpit %}
       <div class="alert theme-warning mb-5" role="status"><p><strong>Le email non escono: vanno a Mailpit.</strong> Nessun destinatario le riceve.{% if puo_leggere_mailpit %} <a href="{% url 'core:mailpit' %}">Leggi le email</a>{% endif %}</p></div>
     {% endif %}
-    {% if suggerisci_app %}{% include "core/_installa_app.html" with chiudibile=True %}{% endif %}
+    {% include "core/_da_sapere.html" %}
+    {# Un riquadro alla volta: sul telefono la pagina resta corta #}
+    {% if suggerisci_app and not da_sapere %}{% include "core/_installa_app.html" with chiudibile=True %}{% endif %}
     {% if not cose_da_fare %}<h1>Da fare</h1>{% endif %}
     {% if invito_codice_socio %}
       <p>Per note spese e anticipi serve il tuo codice socio. <a href="{% url 'accounts:collegamento' %}">Collega il codice socio</a></p>

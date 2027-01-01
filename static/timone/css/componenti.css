@@ -53,6 +53,13 @@ main > .alert:not([class*="mb-"]) { margin-bottom: 1.5rem; }
 .timone-installa p { margin: 0; }
 .timone-installa [data-installa="pulsante"] { margin-top: .75rem; }
 
+.timone-da-sapere { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; }
+.timone-da-sapere > div { flex: 1 1 18rem; min-width: 0; }
+.timone-da-sapere h2 { margin: 0 0 .25rem; font-size: 1rem; }
+.timone-da-sapere p { margin: 0; }
+.timone-versione { position: fixed; z-index: 1080; inset-inline: 1rem; inset-block-end: calc(1rem + env(safe-area-inset-bottom)); flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; max-width: 40rem; margin: 0 auto; box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .25); }
+.timone-versione p { flex: 1 1 14rem; margin: 0; }
+
 .timone-emblema { display: block; width: auto; height: 4.5rem; }
 .timone-footer__titolo { margin-bottom: .75rem; color: #fff; font-size: .85rem; letter-spacing: .05em; text-transform: uppercase; }
 

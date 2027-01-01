@@ -157,7 +157,8 @@ shellcheck -x scripts/*.sh
 
 ## Release
 
-Versione in `pyproject.toml`, sezione in `CHANGELOG.md`, commit su `main`, CI verde, poi tag e
+Versione in `pyproject.toml`, sezione in `CHANGELOG.md`, eventuali messaggi «Da sapere» in
+`timone/core/da_sapere.py` (testo approvato da Andrea, `dal` = giorno della release), commit su `main`, CI verde, poi tag e
 GitHub Release insieme (`gh release create vX.Y.Z`, mai `--prerelease`). Sul server solo
 `scripts/aggiorna.sh`.
 

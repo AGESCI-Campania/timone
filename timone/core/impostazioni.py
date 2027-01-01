@@ -13,6 +13,7 @@ from django.http import HttpRequest
 from django.utils.functional import SimpleLazyObject
 from django.utils.text import slugify
 
+from .aggiornamenti import versione_in_uso
 from .models import Impostazioni
 
 
@@ -59,6 +60,11 @@ def pannelli(utente: Any) -> list[Pannello]:
 def contatti(request: HttpRequest) -> dict[str, Any]:
     """Context processor: l'indirizzo della segreteria nel piè di pagina, letto solo se serve."""
     return {"email_segreteria": SimpleLazyObject(lambda: Impostazioni.corrente().email_segreteria)}
+
+
+def versione(request: HttpRequest) -> dict[str, Any]:
+    """Context processor: la versione con cui è stata creata la pagina (D-80)."""
+    return {"versione_in_uso": versione_in_uso}
 
 
 def contesto(request: HttpRequest) -> dict[str, Any]:

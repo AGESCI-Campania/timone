@@ -1,16 +1,20 @@
 """Impostazioni della piattaforma, testi delle email, informativa e aggiornamenti."""
 
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.http import Http404, HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_http_methods, require_safe
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
+from timone.accounts.middleware import non_per_altri
 from timone.accounts.permessi import e_amministratore, e_segreteria, richiede
 
 from . import aggiornamenti as aggiorna
+from . import da_sapere
 from . import informativa as info
 from . import testi as registro
 from .conservazione import regole
@@ -200,3 +204,23 @@ def aggiornamenti(request: HttpRequest) -> HttpResponse:
         "richieste": RichiestaAggiornamento.objects.select_related("richiesta_da")[:10],
     }
     return render(request, "core/aggiornamenti.html", contesto)
+
+
+# --- Versione nuova e «Da sapere» (D-80) --------------------------------------------------
+
+
+@require_safe
+@never_cache
+def versione(request: HttpRequest) -> JsonResponse:
+    """Chiamata da versione.js. La versione si dice solo a chi ha fatto l'accesso."""
+    if not request.user.is_authenticated:
+        return JsonResponse({}, status=403)
+    return JsonResponse({"versione": aggiorna.versione_in_uso()})
+
+
+@require_POST
+@login_required
+@non_per_altri
+def ho_capito(request: HttpRequest, codice: str) -> HttpResponse:
+    da_sapere.segna_letto(request.user, codice)
+    return redirect("home")

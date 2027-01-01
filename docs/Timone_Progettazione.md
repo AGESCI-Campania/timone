@@ -335,6 +335,15 @@ versione 1, di cui Timone è l'unico client.
   `non_trovata`: «nessun ruolo comunicato».
 - Senza configurazione la pagina non compare. Le modifiche agli account richiedono una decisione a parte.
 
+### D-80 — Pagine aperte dopo un aggiornamento e «Da sapere»
+Approvata da Andrea il 01/01/2027. Timone ricarica da solo le pagine rimaste aperte dopo un aggiornamento,
+tranne quelle con un modulo scritto a metà: lì compare un avviso con «Aggiorna». Il controllo si fa quando si
+torna sulla pagina e ogni 15 minuti mentre è in vista; senza rete o in manutenzione non fa nulla.
+
+Le novità che chiedono di fare qualcosa si mostrano una volta per persona nella pagina iniziale, a chi
+riguardano, finché non preme «Ho capito». Testo e destinatari si decidono a ogni release. Chi entra per la prima
+volta dopo non vede quelle vecchie, e nessuno può premere «Ho capito» al posto di un altro.
+
 ---
 
 ## 4. Decisioni: bilancio eventi
