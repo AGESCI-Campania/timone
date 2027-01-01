@@ -40,6 +40,8 @@ ACCOUNT = {
     "drive_chiave": "drive_account",
 }
 LUNGHEZZA_SEGRETO = 32
+# Con Mailpit attivo e nessuna casella configurata: un dominio che non può esistere (RFC 2606)
+MITTENTE_DI_PROVA = "timone@prova.invalid"
 
 
 class PostaNonConfigurata(Exception):
@@ -135,11 +137,19 @@ def posta() -> Posta:
             password=password,
             ehlo=riga.smtp_ehlo,
         )
+    if riga.email_modo == Modo.MAILPIT:
+        indirizzo = riga.gmail_casella or riga.smtp_mittente or MITTENTE_DI_PROVA
+        return Posta(riga.email_modo, indirizzo, _mittente(riga, indirizzo))
     raise PostaNonConfigurata("L'invio delle email non è configurato.")
 
 
 def _mittente(riga: Configurazione, indirizzo: str) -> str:
     return str(Address(display_name=riga.mittente_nome, addr_spec=indirizzo))
+
+
+def mailpit_attivo() -> bool:
+    """Le email non escono: vanno tutte a Mailpit."""
+    return leggi().email_modo == Modo.MAILPIT
 
 
 def posta_configurata() -> bool:
@@ -199,6 +209,15 @@ def spegni_posta(*, utente: Any) -> None:
     riga = bloccata()
     if riga.email_modo:
         riga.email_modo = Modo.SPENTO
+        salva(riga, ["email_modo"], utente=utente)
+
+
+@transaction.atomic
+def usa_mailpit(*, utente: Any) -> None:
+    """I dati di Google e del server SMTP restano: cambia solo il modo."""
+    riga = bloccata()
+    if riga.email_modo != Modo.MAILPIT:
+        riga.email_modo = Modo.MAILPIT
         salva(riga, ["email_modo"], utente=utente)
 
 

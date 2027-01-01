@@ -5,6 +5,8 @@
   <h1>Invio delle email</h1>
   {% if problema %}
     <div class="alert theme-danger mb-5" role="alert"><p><strong>Le email non partono.</strong> {{ problema }}</p></div>
+  {% elif mailpit %}
+    <div class="alert theme-warning mb-5" role="status"><p><strong>Le email non escono: vanno a Mailpit.</strong> Nessun destinatario le riceve.</p></div>
   {% else %}
     <div class="alert theme-success mb-5" role="status"><p>Le email partono con {{ riga.get_email_modo_display }}.</p></div>
   {% endif %}
@@ -14,9 +16,9 @@
       {% if not problema %}<form method="post">{% csrf_token %}<button type="submit" name="azione" value="prova" class="btn-solid theme-primary">Invia un'email di prova</button></form>{% endif %}
       <form method="post">{% csrf_token %}<button type="submit" name="azione" value="spegni" class="btn-outline theme-danger">Spegni l'invio</button></form>
     </div>
-    {% if not problema %}<p class="fg-2">La prova arriva a {{ request.user.indirizzo_avvisi }}.</p>{% endif %}
+    {% if not problema and not mailpit %}<p class="fg-2">La prova arriva a {{ request.user.indirizzo_avvisi }}.</p>{% endif %}
   {% endif %}
-  <p>Scegli uno dei due modi: vale l'ultimo salvato. I passaggi sono nella <a href="https://github.com/AGESCI-Campania/timone/blob/main/docs/email.md">guida</a>.</p>
+  <p>Scegli uno dei tre modi: vale l'ultimo salvato. I passaggi sono nella <a href="https://github.com/AGESCI-Campania/timone/blob/main/docs/email.md">guida</a>.</p>
 
   <section class="card mb-5"><div class="card-body">
     <h2 class="fs-lg">Google Workspace (consigliato){% if riga.email_modo == "GOOGLE" %} <span class="badge theme-success">in uso</span>{% endif %}</h2>
@@ -38,5 +40,17 @@
       <button type="submit" name="azione" value="smtp" class="btn-solid theme-primary">Salva e usa il server SMTP</button>
     </form>
     {% if password_inserita %}<form method="post" class="mt-5">{% csrf_token %}<input type="hidden" name="segreto" value="smtp_password"><button type="submit" name="azione" value="togli" class="btn-outline theme-danger">Togli la password</button></form>{% endif %}
+  </div></section>
+
+  <section class="card mb-5"><div class="card-body">
+    <h2 class="fs-lg">Mailpit (prova){% if mailpit %} <span class="badge theme-warning">in uso</span>{% endif %}</h2>
+    <p>Per provare Timone senza disturbare nessuno: tutte le email si fermano in Mailpit, sul server, e le leggono solo gli amministratori. Restano 7 giorni, al massimo 500. I dati di Google Workspace e del server SMTP non si toccano.</p>
+    <p>Riguarda solo le email: notifiche, newsletter, mailing list e inviti di Sestante restano veri.</p>
+    {% if mailpit %}
+      {% if puo_leggere_mailpit %}<p><a href="{% url 'core:mailpit' %}" class="btn-solid theme-primary">Leggi le email</a></p>{% endif %}
+      <p>Per tornare all'invio vero salva uno degli altri due modi e spunta la conferma. Le email finite qui non ripartono: gli inviti vanno rimandati.</p>
+    {% else %}
+      <form method="post">{% csrf_token %}<button type="submit" name="azione" value="mailpit" class="btn-solid theme-primary">Usa Mailpit</button></form>
+    {% endif %}
   </div></section>
 {% endblock %}

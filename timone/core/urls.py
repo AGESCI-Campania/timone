@@ -2,12 +2,15 @@ from django.urls import path
 
 from . import views_configurazione as configurazione
 from . import views_gestione as views
+from .views_mailpit import mailpit
 
 app_name = "core"
 urlpatterns = [
     path("informativa/", views.informativa, name="informativa"),
     path("impostazioni/", views.impostazioni, name="impostazioni"),
     path("impostazioni/email/", configurazione.email, name="email"),
+    path("impostazioni/email/mailpit/", mailpit, name="mailpit"),
+    path("impostazioni/email/mailpit/<path:percorso>", mailpit),
     path("impostazioni/collegamenti/", configurazione.collegamenti, name="collegamenti"),
     path(
         "impostazioni/collegamenti/<slug:codice>/",

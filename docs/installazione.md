@@ -17,7 +17,7 @@ e [`INTEGRAZIONE-SSO.md` di Sestante](https://raw.githubusercontent.com/AGESCI-C
 | Repo sul server | `/opt/timone`, proprietario `agesci` (gruppo `docker`, senza sudo) |
 | Indirizzo | `https://segreteria.agescicampania.net` |
 | Ingresso | servizio `nginx` sulla rete `agesci-proxy`, alias `timone-nginx:80`; nessuna porta pubblicata |
-| Servizi | `web` (Django + gunicorn), `scheduler` (lavori in background), `nginx`, `db` (PostgreSQL 18) |
+| Servizi | `web` (Django + gunicorn), `scheduler` (lavori in background), `nginx`, `db` (PostgreSQL 18), `mailpit` (email di prova, mai pubblicato) |
 | Variabili | `/opt/timone/.env` (da `.env.template`, `chmod 600`) |
 | Avvio al boot | unit `timone.service` dopo `agesci-campania-web-frontend.service` |
 | Backup | ogni notte alle 04:00 (`timone-backup.timer`) in `/opt/timone/backups` |
@@ -171,7 +171,7 @@ possono rileggere.
 
 | Pagina | Che cosa | Finché manca |
 | --- | --- | --- |
-| Impostazioni → Email | invio con Google Workspace o con un server SMTP: [`email.md`](email.md) | **nessuna email parte**, inviti e avvisi compresi |
+| Impostazioni → Email | invio con Google Workspace o con un server SMTP, oppure Mailpit per le prove: [`email.md`](email.md) | **nessuna email parte**, inviti e avvisi compresi |
 | Collegamenti → Inviti su Sestante | il token `svc-timone-inviti` ([`consegne/sestante.md`](consegne/sestante.md)) | gli account si preparano, ma l'invito non parte e la segreteria viene avvisata |
 | Collegamenti → Mailing list su Google Gruppi | chiave, dominio e casella proprietaria: [`google-gruppi.md`](google-gruppi.md) | nessuna lista si accende |
 | Collegamenti → Copie delle note spese su Google Drive | chiave e Drive condiviso: [`google-drive.md`](google-drive.md) | le note pagate restano in coda |
@@ -181,6 +181,9 @@ possono rileggere.
 
 - L'email degli errori dice in quale punto del programma si è fermata la pagina, mai i dati inviati. Con il
   **database spento non può partire**, perché destinatari e server stanno lì: resta il log.
+- **Mailpit** è sempre acceso, senza variabili né porte pubblicate, e riceve email solo se lo si sceglie in
+  *Impostazioni → Email*. Conserva al massimo 500 email per 7 giorni, senza volume: non entrano nel backup.
+  Se non parte, un aggiornamento prosegue lo stesso.
 - A OpenRouteService arrivano solo coordinate di comuni e nomi di località estere.
 - I container `web` e `scheduler` devono poter uscire verso `oauth2.googleapis.com`,
   `gmail.googleapis.com`, `admin.googleapis.com`, `www.googleapis.com`, `api.openrouteservice.org`,
@@ -206,7 +209,8 @@ In **Informativa** il testo approvato è già caricato come bozza: rileggerlo e 
 - [ ] accesso di emergenza con TOTP
 - [ ] `https://segreteria.agescicampania.net/informativa/` non mostra più la scritta «Bozza»
 - [ ] accesso con Sestante di una persona della segreteria, che vede il menù **Accessi**
-- [ ] **Impostazioni → Email → Invia un'email di prova**: il messaggio arriva
+- [ ] **Impostazioni → Email → Invia un'email di prova**: il messaggio arriva, e nella pagina iniziale non c'è
+      l'avviso «Le email non escono: vanno a Mailpit»
 - [ ] un invito di prova arriva e il link apre la pagina di Sestante
 - [ ] la segreteria ha inserito IBAN e intestatario della Regione in *Eventi e bilanci → Impostazioni*
       (senza, non si creano le dichiarazioni degli eventi in avanzo)

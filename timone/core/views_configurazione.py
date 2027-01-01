@@ -56,11 +56,14 @@ def _prova(request: HttpRequest) -> None:
             log.warning("Email di prova non inviata: %s", type(errore).__name__)
             messages.error(request, f"L'email di prova non è partita. {mail.spiega(errore)}")
         else:
-            messages.success(
-                request,
-                f"Email di prova mandata a {utente.indirizzo_avvisi}. Se non arriva guarda nella "
-                "posta indesiderata.",
-            )
+            if configurazione.mailpit_attivo():
+                esito = "Email di prova mandata a Mailpit: aprilo per leggerla."
+            else:
+                esito = (
+                    f"Email di prova mandata a {utente.indirizzo_avvisi}. Se non arriva guarda nella "
+                    "posta indesiderata."
+                )
+            messages.success(request, esito)
 
 
 @_riservata
@@ -72,6 +75,10 @@ def email(request: HttpRequest) -> HttpResponse:
     if azione == "spegni":
         configurazione.spegni_posta(utente=request.user)
         messages.success(request, "Invio spento: da adesso Timone non manda email.")
+        return redirect("core:email")
+    if azione == "mailpit":
+        configurazione.usa_mailpit(utente=request.user)
+        messages.success(request, "Da adesso le email non escono: vanno tutte a Mailpit.")
         return redirect("core:email")
     if azione == "togli":
         _togli(request, ["gmail_chiave", "smtp_password"])
@@ -102,6 +109,8 @@ def email(request: HttpRequest) -> HttpResponse:
         },
         "riga": riga,
         "problema": problema,
+        "mailpit": riga.email_modo == configurazione.Modo.MAILPIT,
+        "puo_leggere_mailpit": not getattr(request.user, "utente_reale", None),
         "in_chiaro": riga.email_modo == configurazione.Modo.SMTP
         and riga.smtp_sicurezza == configurazione.Sicurezza.NESSUNA,
         "chiave_inserita": configurazione.inserito(riga, "gmail_chiave"),

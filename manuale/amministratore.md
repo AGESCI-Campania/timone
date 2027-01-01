@@ -47,6 +47,19 @@ da fare».
 - «Spegni l'invio» ferma tutte le email. I dati restano salvati.
 - Puoi fare al massimo 5 prove all'ora.
 
+### Provare senza mandare email vere
+
+Premi «Usa Mailpit». Da quel momento nessuna email arriva ai destinatari: si fermano tutte in Mailpit, una
+casella di prova sul server. Tu e la segreteria vedete l'avviso nella pagina iniziale.
+
+- Per leggerle premi «Leggi le email». Le vedono solo gli amministratori, e non mentre usi Timone al posto di
+  un'altra persona. Per vedere quelle nuove ricarica la pagina.
+- Restano 7 giorni, al massimo 500.
+- Notifiche, newsletter, mailing list e inviti di Sestante restano veri.
+- Per tornare all'invio vero salva «Google Workspace» o «Server SMTP», con i dati già inseriti, e spunta
+  «Confermo: da adesso le email arrivano davvero ai destinatari». Le email finite in Mailpit non ripartono:
+  prima di cambiare guarda quali inviti vanno rimandati.
+
 ## Collegamenti
 
 Apri «Impostazioni» → «Collegamenti». Per ogni servizio vedi se è «configurato».

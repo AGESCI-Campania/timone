@@ -2,7 +2,8 @@
 # direttamente. Modello: Tana.
 # shellcheck shell=bash
 
-# Servizi che devono risultare healthy dopo l'avvio (tutti hanno un healthcheck)
+# Servizi che devono risultare healthy dopo l'avvio (tutti hanno un healthcheck).
+# Manca apposta mailpit: un guasto dello strumento di prova non deve annullare un aggiornamento
 # shellcheck disable=SC2034  # usata dagli script che includono questo file
 SERVIZI_SALUTE=(db web scheduler nginx)
 

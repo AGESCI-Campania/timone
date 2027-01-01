@@ -256,6 +256,10 @@ DIETRO_PROXY = False
 # Come spedire, da quale casella e a chi mandare gli avvisi degli errori si decide in Impostazioni,
 # dal sito: `timone.core.configurazione`
 MAILERS: dict[str, dict[str, Any]] = {"default": {"BACKEND": "timone.core.mail.PostaConfigurata"}}
+# Mailpit, per le prove: il servizio del compose, mai pubblicato. Indirizzi fissi, non da .env:
+# un valore sbagliato manderebbe altrove le email o le richieste della sua pagina
+MAILPIT_SMTP = ("mailpit", 1025)
+MAILPIT_WEB = "http://mailpit:8025"
 
 # Pagina di debug: nasconde anche le impostazioni con «chiave» nel nome
 DEFAULT_EXCEPTION_REPORTER_FILTER = "timone.core.log.FiltroSegreti"

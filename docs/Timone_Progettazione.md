@@ -498,6 +498,17 @@ titolo. Si compilano lì le sezioni brevi (Generale, riepilogo delle note spese)
 aggiornamenti; le altre hanno «Apri». Ogni sezione si salva da sola. I permessi non cambiano: ognuno vede solo le
 sezioni che può usare. Le impostazioni di un modulo restano nel modulo (Andrea, 01/01/2027).
 
+**Mailpit per le prove** (decisa da Andrea il 01/01/2027). È il terzo modo di invio e lo sceglie solo un
+amministratore:
+- finché è attivo **tutte** le email di Timone vanno a Mailpit e nessuna ai destinatari veri. Se non risponde
+  si vede l'errore: mai ripiegare sull'invio vero;
+- amministratori e segreteria vedono l'avviso nella pagina iniziale. Le email le leggono solo gli
+  amministratori, mai durante un'impersonificazione, con l'interfaccia completa di Mailpit dentro Timone;
+- deroga alla CSP (A-09) limitata a quella pagina;
+- servizio sempre avviato, senza porte pubblicate né variabili da impostare; email conservate 7 giorni, al
+  massimo 500;
+- le configurazioni di Google e SMTP restano salvate; tornare all'invio vero richiede una conferma esplicita.
+
 ### D-18 — Stati
 ```
 BOZZA → INVIATA → IN_VERIFICA → APPROVATA → AUTORIZZATA → LIQUIDATA
@@ -859,7 +870,8 @@ scadenza. Le cancellazioni valgono anche su OneSignal e Google.
 - Storico su transizioni, importi, ruoli, collegamenti, IBAN e decisioni della segreteria, con chi le
   ha prese.
 - I dati degli R/S e degli E/G li vedono solo segreteria e amministratore.
-- CSP senza `eval` né `blob:`, uguale in sviluppo, test e produzione (V-32).
+- CSP senza `eval` né `blob:`, uguale in sviluppo, test e produzione (V-32). Unica deroga: la pagina di
+  Mailpit (D-78).
 
 ### A-10 — Interfaccia e documentazione
 Colori e loghi solo dal tema e dai materiali ufficiali. Pagine d'errore e manutenzione statiche.

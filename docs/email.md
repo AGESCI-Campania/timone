@@ -3,9 +3,10 @@
 Timone manda inviti, avvisi e promemoria. Da dove partono lo decide un amministratore in **Impostazioni →
 Email**. Finché non è configurato **nessuna email parte**.
 
-Ci sono due modi: **Google Workspace**, consigliato, oppure un **server SMTP** qualsiasi.
+Ci sono due modi per spedire: **Google Workspace**, consigliato, oppure un **server SMTP** qualsiasi. Un
+terzo, **Mailpit**, serve solo per le prove: le email non escono (§ 3).
 
-> Stato: i due modi sono provati solo con servizi simulati. **Vanno provati dal vero** con il pulsante
+> Stato: i due modi per spedire sono provati solo con servizi simulati. **Vanno provati dal vero** con il pulsante
 > «Invia un'email di prova» prima della produzione.
 
 ## 1. Google Workspace
@@ -92,7 +93,34 @@ un'altra.
 Perché i messaggi non finiscano nella posta indesiderata, il dominio del mittente deve autorizzare quel
 server (SPF e DKIM): lo configura chi gestisce il DNS, seguendo le istruzioni del fornitore.
 
-## 3. Come funziona
+## 3. Mailpit, per le prove
+
+**Impostazioni → Email → Usa Mailpit**. Da quel momento **tutte** le email di Timone si fermano in Mailpit,
+sul server, e nessun destinatario le riceve: avvisi, promemoria, inviti, conferme, email di prova e avvisi
+degli errori. Il servizio è sempre acceso con Timone: sul server non c'è niente da impostare.
+
+- **Chi lo vede**: amministratori e segreteria leggono nella pagina iniziale «Le email non escono: vanno a
+  Mailpit». Le email le leggono solo gli amministratori, mai mentre usano Timone al posto di un'altra persona:
+  contengono inviti e link di conferma.
+- **Quanto restano**: 7 giorni, al massimo 500. Si perdono quando il container viene ricreato, per esempio con
+  un aggiornamento che cambia la versione di Mailpit.
+- **Resta vero tutto il resto**: notifiche push, newsletter, mailing list di Google e inviti creati su
+  Sestante.
+- **Se Mailpit non risponde** l'email non parte e si vede l'errore. Timone non ripiega mai sull'invio vero.
+- **Tornare all'invio vero**: salvare Google Workspace o il server SMTP, i cui dati sono rimasti, spuntando la
+  conferma. Le email finite in Mailpit **non ripartono**: gli inviti vanno rimandati. La pagina di Mailpit si
+  apre solo finché è il modo in uso: annotare prima che cosa va rimandato.
+
+Nella pagina di Mailpit, in inglese:
+
+- le email nuove non compaiono da sole: **ricaricare la pagina**. L'aggiornamento in diretta (WebSocket) non
+  passa da Timone;
+- **Link Check** dà un errore apposta: farebbe aprire dal server gli indirizzi scritti nelle email. Sono
+  chiusi anche l'inoltro a un destinatario vero e l'invio;
+- immagini e caratteri presi da altri siti non si vedono, e gli allegati che non sono immagini si scaricano;
+- per tornare a Timone si usa il tasto «Indietro» del browser.
+
+## 4. Come funziona
 
 - La configurazione si rilegge a ogni invio: una modifica vale subito, anche per i lavori in background.
 - Chiave e password sono cifrate nel database con `TIMONE_CHIAVE_CIFRATURA` e non si possono rileggere. Se
@@ -100,7 +128,8 @@ server (SPF e DKIM): lo configura chi gestisce il DNS, seguendo le istruzioni de
 - Il mittente è sempre quello configurato.
 - Un'email che non parte non blocca l'operazione e non si ripete da sola: nel log resta il tipo di errore,
   mai l'indirizzo o il testo. Un invito non partito si vede nella pagina dell'utente e si può rimandare.
-- In sviluppo le email vanno sempre in console o a Mailpit, qualunque cosa sia configurata.
+- In sviluppo le email vanno sempre in console o al Mailpit di `docker-compose.dev.yml`, qualunque cosa sia
+  configurata; la pagina di Mailpit dentro Timone lì non risponde.
 
 Dal server si può provare anche così:
 
@@ -108,7 +137,7 @@ Dal server si può provare anche così:
 docker compose exec web uv run python manage.py sendtestemail <indirizzo>
 ```
 
-## 4. Se qualcosa non va
+## 5. Se qualcosa non va
 
 | Messaggio | Che cosa fare |
 | --- | --- |
@@ -121,6 +150,7 @@ docker compose exec web uv run python manage.py sendtestemail <indirizzo>
 | Il server non accetta utente e password | Alcuni servizi vogliono una password creata apposta per le applicazioni. |
 | Il collegamento sicuro non riesce, o il server chiude il collegamento | Porta e sicurezza non corrispondono: 587 con STARTTLS, 465 con SSL/TLS. |
 | Il certificato del server non è valido | Usare il nome del server indicato dal fornitore, non un altro nome o l'indirizzo IP. |
+| Mailpit non risponde | Sul server: `docker compose ps mailpit` e `docker compose logs mailpit`; `docker compose up -d` lo riaccende. |
 | Il server non risponde o non si trova | Nome sbagliato, o il server di Timone non può uscire su quella porta. |
 
 ## Riferimenti

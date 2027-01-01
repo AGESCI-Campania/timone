@@ -14,6 +14,7 @@ from .models import Configurazione
 
 DIMENSIONE_CHIAVE = 16 * 1024
 DESTINATARI_MASSIMI = 10
+CONFERMA = "conferma_invio_vero"  # non è un campo della configurazione: non va nello storico
 _NOME_HOST = re.compile(
     r"(?=.{1,253}\Z)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*",
     re.IGNORECASE,
@@ -123,7 +124,7 @@ class ModuloConfigurazione(forms.ModelForm):
 
     @sensitive_variables()
     def salva(self, utente: Any) -> None:
-        riga, campi = self.instance, set(self.changed_data)
+        riga, campi = self.instance, set(self.changed_data) - {CONFERMA}
         if self.modo and riga.email_modo != self.modo:
             riga.email_modo = self.modo
             campi.add("email_modo")
@@ -143,6 +144,20 @@ class ModuloConfigurazione(forms.ModelForm):
 
 
 class ModuloEmail(ModuloConfigurazione):
+    """Salvare vuol dire usare questo modo: se adesso c'è Mailpit, le email tornano a uscire davvero
+    e serve una conferma. Si guarda la riga bloccata, non ciò che mostrava la pagina."""
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        if self.instance.email_modo == Modo.MAILPIT:
+            self.fields[CONFERMA] = forms.BooleanField(
+                label="Confermo: da adesso le email arrivano davvero ai destinatari",
+                error_messages={
+                    "required": "Adesso le email vanno a Mailpit: per tornare all'invio vero serve "
+                    "la conferma."
+                },
+            )
+
     def clean_mittente_nome(self) -> str:
         nome = self.cleaned_data["mittente_nome"]
         if not nome.isprintable() or set(nome) & set('<>"\\@'):

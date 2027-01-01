@@ -1,4 +1,4 @@
-"""Invio delle email come configurato dalla piattaforma: Gmail API oppure server SMTP.
+"""Invio delle email come configurato dalla piattaforma: Gmail API, server SMTP o Mailpit.
 
 `PostaConfigurata` è il backend dei MAILERS: legge la configurazione a ogni invio e mette sempre il
 mittente configurato. In sviluppo e nei test i MAILERS usano altri backend.
@@ -12,6 +12,7 @@ import ssl
 from collections.abc import Sequence
 from typing import Any
 
+from django.conf import settings
 from django.core.mail import EmailMessage
 from django.core.mail.backends import smtp
 from django.core.mail.backends.base import BaseEmailBackend
@@ -55,6 +56,24 @@ def _con_mittente(messaggio: EmailMessage, mittente: str) -> EmailMessage:
     return copia
 
 
+class MailpitNonRisponde(Exception):
+    """Il messaggio è per l'amministratore."""
+
+
+def _a_mailpit(messaggi: Sequence[EmailMessage]) -> int:
+    """Se non risponde l'errore sale: mai ripiegare sull'invio vero."""
+    host, porta = settings.MAILPIT_SMTP
+    server = EmailBackend(
+        alias="default", host=host, port=porta, use_tls=False, timeout=TEMPO_MASSIMO
+    )
+    try:
+        return server.send_messages(messaggi)
+    except OSError, smtplib.SMTPException:
+        raise MailpitNonRisponde(
+            "Mailpit non risponde: controlla che il servizio sia acceso sul server."
+        ) from None
+
+
 class PostaConfigurata(BaseEmailBackend):
     @sensitive_variables()
     def send_messages(self, email_messages: Sequence[EmailMessage]) -> int:
@@ -65,6 +84,8 @@ class PostaConfigurata(BaseEmailBackend):
         messaggi = [_con_mittente(m, posta.mittente) for m in email_messages]
         if posta.modo == configurazione.Modo.GOOGLE:
             return gmail.invia(messaggi, chiave=posta.chiave, casella=posta.indirizzo)
+        if posta.modo == configurazione.Modo.MAILPIT:
+            return _a_mailpit(messaggi)
         server = EmailBackend(
             alias="default",
             host=posta.server,
@@ -105,7 +126,9 @@ _SPIEGAZIONI: tuple[tuple[type[Exception], str], ...] = (
 
 def spiega(errore: Exception) -> str:
     """Per l'amministratore: mai il testo dell'errore, in cui il server ripete indirizzi e altro."""
-    if isinstance(errore, (gmail.ErroreGmail, configurazione.PostaNonConfigurata)):
+    if isinstance(
+        errore, (gmail.ErroreGmail, configurazione.PostaNonConfigurata, MailpitNonRisponde)
+    ):
         return str(errore)
     for tipo, testo in _SPIEGAZIONI:
         if isinstance(errore, tipo):

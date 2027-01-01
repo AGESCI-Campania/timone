@@ -105,6 +105,7 @@ class Configurazione(models.Model):
         SPENTO = "", "Spento"
         GOOGLE = "GOOGLE", "Google Workspace"
         SMTP = "SMTP", "Server SMTP"
+        MAILPIT = "MAILPIT", "Mailpit (prova)"
 
     class Sicurezza(models.TextChoices):
         STARTTLS = "STARTTLS", "STARTTLS (di solito porta 587)"

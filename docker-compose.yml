@@ -114,6 +114,24 @@ services:
     restart: unless-stopped
     logging: *log
 
+  mailpit:
+    # Raccoglie le email quando in Impostazioni → Email è scelto «Mailpit (prova)». Sempre acceso e mai
+    # pubblicato: si legge solo da Timone. Senza volume: ricreando il container le email spariscono.
+    image: axllent/mailpit:v1.35.1
+    environment:
+      MP_MAX_MESSAGES: "500"
+      MP_MAX_AGE: 7d
+      MP_WEBROOT: /impostazioni/email/mailpit/   # lo stesso indirizzo della pagina di Timone
+      MP_DISABLE_VERSION_CHECK: "true"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    logging: *log
+
   db:
     image: postgres:18.7-trixie
     environment:
