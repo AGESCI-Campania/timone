@@ -42,6 +42,8 @@ entries:
       meta_launch_url: "https://segreteria.agescicampania.net/accounts/oidc/sestante/login/?next=/"
       # Icona nel dashboard: pubblicata da Timone (INTEGRAZIONE-SSO.md § 4)
       meta_icon: "https://segreteria.agescicampania.net/static/timone/img/pwa/icona-sestante.png"
+      # Testo della scheda nell'elenco delle piattaforme (resources/piattaforme.html)
+      meta_description: "Bilanci degli eventi, note spese, anticipi e comunicazioni di AGESCI Campania, per capi, capicampo e segreteria."
 
   # Utenti invitati da un'altra piattaforma: niente accesso (inviti-piattaforme.yaml)
   - model: authentik_policies.policybinding
