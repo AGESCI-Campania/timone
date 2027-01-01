@@ -5,6 +5,8 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 ## Non rilasciato
 
+## v1.1.0 — 2027-01-01
+
 ### Novità
 
 - Account e piattaforme: chi gestisce gli account di Sestante vede chi può entrare dove e con quali ruoli, in
