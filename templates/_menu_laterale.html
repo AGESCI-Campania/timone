@@ -12,12 +12,12 @@
       {% for sezione, voci in menu_sezioni %}
         {% with "icone/"|add:sezione.icona|add:".svg" as icona %}
           {% if voci %}
-            <li>
-              {# Lo stesso `name` per tutti: il browser ne tiene aperto uno solo #}
-              <details class="timone-menu__gruppo" name="timone-menu"{% if sezione.url_name == menu_aperta %} open{% endif %}>
-                <summary class="ag-sidebar__nav-link{% if sezione.url_name == menu_aperta %} timone-menu__attuale{% endif %}" title="{{ sezione.etichetta }}">{% include icona %}<span class="ag-sidebar__label">{{ sezione.etichetta }}</span><span class="timone-menu__freccia">{% include "icone/chevron-down.svg" %}</span></summary>
+            <li class="timone-menu__modulo">
+              <a class="ag-sidebar__nav-link{% if menu_pagina == sezione.url_name %} active{% endif %}{% if sezione.url_name == menu_aperta %} timone-menu__attuale{% endif %}" href="{% url sezione.url_name %}" title="{{ sezione.etichetta }}"{% if menu_pagina == sezione.url_name %} aria-current="page"{% endif %}>{% include icona %}<span class="ag-sidebar__label">{{ sezione.etichetta }}</span></a>
+              {# Il nome apre la pagina del modulo, la freccetta le sottovoci. Lo stesso `name`: il browser ne tiene aperto uno solo #}
+              <details name="timone-menu"{% if sezione.url_name == menu_aperta %} open{% endif %}>
+                <summary aria-label="Sottovoci di {{ sezione.etichetta }}" title="Apri o chiudi le sottovoci">{% include "icone/chevron-down.svg" %}</summary>
                 <ul>
-                  <li><a class="ag-sidebar__nav-link{% if menu_pagina == sezione.url_name %} active{% endif %}" href="{% url sezione.url_name %}"{% if menu_pagina == sezione.url_name %} aria-current="page"{% endif %}>Panoramica</a></li>
                   {% for voce in voci %}<li><a class="ag-sidebar__nav-link{% if menu_pagina == voce.url_name %} active{% endif %}" href="{% url voce.url_name %}"{% if menu_pagina == voce.url_name %} aria-current="page"{% endif %}>{{ voce.etichetta }}</a></li>{% endfor %}
                 </ul>
               </details>
@@ -49,4 +49,3 @@
 </dialog>
 {# Senza defer: legge la scelta «compresso» prima che la pagina si disegni #}
 <script src="{% static 'agesci_theme/js/sidebar.js' %}"></script>
-<script src="{% static 'timone/js/menu.js' %}" defer></script>

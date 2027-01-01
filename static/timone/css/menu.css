@@ -2,12 +2,15 @@
 .timone-menu,
 .timone-menu ul { list-style: none; margin: 0; padding: 0; }
 
-.timone-menu summary { cursor: pointer; list-style: none; user-select: none; }
+/* La freccetta sta in fondo alla riga del modulo, accanto al link; le sottovoci scendono sotto */
+.timone-menu__modulo { position: relative; }
+.timone-menu__modulo > .ag-sidebar__nav-link { padding-inline-end: 3.25rem; }
+.timone-menu summary { position: absolute; inset-block-start: 0; inset-inline-end: 0; display: grid; place-items: center; width: 3rem; height: 2.5rem; cursor: pointer; list-style: none; user-select: none; }
+.timone-menu summary:hover { background-color: rgb(0 0 0 / .08); }
 .timone-menu summary::-webkit-details-marker { display: none; }
 .timone-menu__attuale { font-weight: 600; }
-.timone-menu__freccia { display: flex; margin-inline-start: auto; }
-.timone-menu__freccia svg { width: .75rem; height: .75rem; }
-.timone-menu details[open] .timone-menu__freccia { rotate: 180deg; }
+.timone-menu summary svg { width: .75rem; height: .75rem; }
+.timone-menu details[open] summary svg { rotate: 180deg; }
 
 /* Le voci stanno sotto l'etichetta del gruppo, non sotto l'icona; quelle lunghe vanno a capo */
 .timone-menu details .ag-sidebar__nav-link { white-space: normal; }
@@ -25,8 +28,8 @@
   .ag-sidebar--collapsed .ag-sidebar__toggle { justify-content: center; }
   .ag-sidebar--collapsed .timone-account { justify-content: center; gap: 0; }
   .ag-sidebar--collapsed .timone-menu__attuale { background-color: var(--ag-primary-subtle); color: var(--ag-on-primary-subtle); }
-  .ag-sidebar--collapsed .timone-menu__freccia,
-  .ag-sidebar--collapsed .timone-menu details > ul { display: none; }
+  .ag-sidebar--collapsed .timone-menu details { display: none; }
+  .ag-sidebar--collapsed .timone-menu__modulo > .ag-sidebar__nav-link { padding-inline-end: 1rem; }
 }
 
 /* Sotto 1024px il menù è un pannello intero: la scelta «compresso» vale solo sul computer */
@@ -35,5 +38,5 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .timone-menu__freccia { transition: rotate .15s; }
+  .timone-menu summary svg { transition: rotate .15s; }
 }

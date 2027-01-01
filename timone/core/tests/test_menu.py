@@ -14,8 +14,8 @@ def gruppi(html):
     return [
         (bool(aperto), etichetta)
         for aperto, etichetta in re.findall(
-            r'<details class="timone-menu__gruppo" name="timone-menu"( open)?>\s*'
-            r'<summary[^>]*title="([^"]+)"',
+            r'<details name="timone-menu"( open)?>\s*'
+            r'<summary aria-label="Sottovoci di ([^"]+)"',
             html,
         )
     ]
@@ -45,6 +45,15 @@ def test_e_aperto_solo_il_gruppo_della_pagina(crea_utente, entra, pagina, atteso
     trovati = gruppi(html)
     assert len(trovati) > 5
     assert [etichetta for aperto, etichetta in trovati if aperto] == ([atteso] if atteso else [])
+
+
+def test_il_nome_del_modulo_apre_la_sua_pagina_e_non_e_ripetuto(crea_utente, entra):
+    url = reverse("anagrafica:panoramica")
+    html = entra(crea_utente("ADMIN")).get(url).content.decode()
+    barra = html.split('id="agSidebar"')[1].split("</dialog>")[0]
+    assert "Panoramica" not in barra
+    link = re.findall(rf'<a [^>]*href="{url}"[^>]*>', barra)
+    assert len(link) == 1 and 'aria-current="page"' in link[0] and " active" in link[0]
 
 
 def test_la_voce_della_pagina_e_segnata(crea_utente, entra):
