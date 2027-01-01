@@ -41,7 +41,7 @@ Senza mise i comandi equivalenti sono in [`mise.toml`](mise.toml).
 
 ## Documentazione
 
-- [Manuale d'uso](manuale/index.md)
+- [Manuale d'uso](https://segreteriacampania.readthedocs.io/it/latest/)
 - [Specifica](docs/Timone_Progettazione.md)
 - [Installazione e aggiornamento sul server](docs/installazione.md)
 - [Guida per gli agenti](CLAUDE.md)

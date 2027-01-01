@@ -123,7 +123,7 @@ templates/     base.html (estende agesci_theme/base.html)
 deploy/        entrypoint.sh, nginx/ (nginx interno, solo HTTP)
 scripts/       installa.sh, aggiorna.sh, backup.sh, _comune.sh (copia identica dal frontend), _timone.sh
 docs/          Timone_Progettazione.md, installazione.md
-manuale/       manuale d'uso per ruolo, pubblicato con Sphinx su Read the Docs (conf.py, .readthedocs.yaml)
+manuale/       manuale d'uso per ruolo, su <https://segreteriacampania.readthedocs.io/it/latest/>
 note/          appunti privati, esclusi da git
 ```
 
