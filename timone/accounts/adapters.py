@@ -85,6 +85,9 @@ class TimoneSocialAccountAdapter(DefaultSocialAccountAdapter):
         """Primo momento utile per togliere il data-URI della foto: subito dopo allauth salva
         `extra_data` degli account già collegati."""
         sociallogin.foto_ricevuta = foto.estrai(sociallogin.account.extra_data)
+        # Sestante manda nome e cognome insieme in `given_name`, senza `family_name`
+        if not data.get("last_name") and data.get("name"):
+            data = {**data, "first_name": ""}
         return super().populate_user(request, sociallogin, data)
 
     @transaction.atomic
