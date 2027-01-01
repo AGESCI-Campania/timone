@@ -1,13 +1,15 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Deleghe da sistemare{% endblock %}
 {% block content %}
-  <h1>Deleghe da sistemare</h1>
-  <p>L'email di BuonaStrada manca o è già dell'account di un'altra persona. Chiedi un'altra email e scrivila qui: l'invito parte subito.</p>
+  {% intestazione "Deleghe da sistemare" icona="calendar-event" testo="L'email di BuonaStrada manca o è già dell'account di un'altra persona. Chiedi un'altra email e scrivila qui: l'invito parte subito." %}{% endintestazione %}
   {% for d in deleghe %}
     <form method="post" class="card mb-5"><div class="card-body">{% csrf_token %}<input type="hidden" name="delega" value="{{ d.pk }}">
       <p><strong>{{ d.delegato.nome_completo }}</strong>, delegato da {{ d.capocampo.capo.nome_completo }} per «{{ d.capocampo.evento.titolo }}»</p>
       <label for="email-{{ d.pk }}">Email per l'invito</label>
       <input class="form-control mb-3" type="email" id="email-{{ d.pk }}" name="email" required>
       <button class="btn-solid theme-primary">Invita</button></div></form>
-  {% empty %}<p>Nessuna delega da sistemare.</p>{% endfor %}
+  {% empty %}
+    {% vuoto "Nessuna delega da sistemare." icona="check-circle" %}{% endvuoto %}
+  {% endfor %}
 {% endblock %}
