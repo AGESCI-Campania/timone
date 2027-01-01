@@ -10,7 +10,7 @@ prima di avviare il lavoro e ogni volta che si toccano struttura, stack, autenti
 rilascio (versione sempre aggiornata):
 <https://raw.githubusercontent.com/AGESCI-Campania/agesci-campania-linee-guida/main/docs/LINEE-GUIDA.md>
 
-- **Linee guida: v2.1** — se la versione pubblicata è più recente, leggere le «Azioni per i
+- **Linee guida: v2.2** — se la versione pubblicata è più recente, leggere le «Azioni per i
   progetti» nel suo `CHANGELOG.md` e segnalarle all'utente; non applicarle senza conferma.
 - **Archetipo**: **A**, Django con interfaccia server-rendered e tema AGESCI (§ 5.3).
 - Contratti vincolanti (leggerli prima di toccare compose, nginx, impostazioni HTTP, script, login):
@@ -25,7 +25,6 @@ rilascio (versione sempre aggiornata):
 | DOMINIO § 3 | anno scout dal 1° ottobre al 30 settembre | è la regola della nota spese e di `segreteria-hirpinia` | D-08 | Andrea Bruno, 30/12/2026 |
 | DOMINIO § 1, § 9 | negli incarichi in diarchia un posto maschile e uno femminile; uno può restare vacante | scelta di chi ha in carico il progetto | D-12 | Andrea Bruno, 30/12/2026 |
 | § 8 | import dalle pagine web con anteprima e conferma esplicita; da terminale resta `--apply` | gli import li fa la segreteria dal browser | D-10 | Andrea Bruno, 30/12/2026 |
-| § 14 | il token degli inviti di Sestante si inserisce dal sito ed è cifrato nel database, non in `.env` | si configura come gli altri servizi, senza entrare nel server | D-78 | Andrea Bruno, 31/12/2026 |
 
 Nessun'altra deroga è ammessa. Non sono deroghe ma decisioni esplicite: nessun login locale per gli
 utenti (D-05) e niente Celery (A-02).
@@ -174,7 +173,8 @@ sempre.
 - Le issue sono pubbliche: mai dati personali. Vulnerabilità solo in privato, dalla scheda Security.
 - Nei commit `Refs #n`, mai `Fixes #n` o `Closes #n`.
 - Si chiude dopo il rilascio e la verifica di chi l'ha chiesta, con un commento: cosa è cambiato e
-  in quale versione.
+  in quale versione. La chiudi tu, se la modifica è in questo repo, dopo la conferma di chi l'ha
+  chiesta; se cambia solo la documentazione, appena pubblicata.
 - Quando l'utente chiede di leggere le issue: `gh issue list`, poi `gh issue view <n> --comments`;
   riassumile con una proposta di priorità e lavora a quelle che sceglie.
 - Per chiedere una modifica a un altro progetto apri una issue nel suo repo
