@@ -20,6 +20,7 @@ from timone.accounts.permessi import GRUPPO_GESTIONE_ACCOUNT, gestisce_account, 
 
 from . import sessione
 from .configurazione import piattaforma, piattaforme
+from .icone import icona, iniziali
 from .ruoli import Esito, NonDisponibile, RuoloLocale, ruoli_di
 from .sestante import (
     AccessoScaduto,
@@ -201,7 +202,13 @@ def scheda(request: HttpRequest, pk: int) -> HttpResponse:
         "entra_in_timone": chi.puo_entrare(TIMONE),
         "esito": esito,
         "piattaforme": [
-            {"piattaforma": p, "entra": chi.puo_entrare(p.codice)} for p in piattaforme()
+            {
+                "piattaforma": p,
+                "entra": chi.puo_entrare(p.codice),
+                "icona": icona(p.codice),
+                "iniziali": iniziali(p.nome),
+            }
+            for p in piattaforme()
         ],
     }
     return render(request, "gestione_account/scheda.html", contesto)

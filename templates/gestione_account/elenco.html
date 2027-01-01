@@ -1,7 +1,12 @@
 {% extends "base.html" %}
+{% load static timone %}
 {% block page_title %}Account e piattaforme{% endblock %}
+{% block extra_head %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'timone/css/account.css' %}">
+{% endblock %}
 {% block content %}
-  <h1>Account e piattaforme</h1>
+  {% intestazione "Account e piattaforme" icona="key" %}{% endintestazione %}
   <form method="post" class="row g-5 mb-5">
     {% csrf_token %}
     <div class="col-12 md:col-8"><div class="form-field">
@@ -30,7 +35,7 @@
                 <td><a href="{% url 'gestione_account:scheda' p.pk %}">{{ p.nome }}</a></td>
                 <td data-cell="Email">{{ p.email|default:"–" }}</td>
                 <td data-cell="Stato">{% if p.attiva %}Attivo{% else %}<span class="badge theme-danger">Disattivato</span>{% endif %}</td>
-                <td data-cell="Può entrare in">{% if not p.attiva %}Nessuna piattaforma{% elif p.consentite is None %}Tutte le piattaforme{% else %}{% for codice in p.consentite %}{{ codice|capfirst }}{% if not forloop.last %}, {% endif %}{% empty %}Nessuna piattaforma{% endfor %}{% endif %}</td>
+                <td data-cell="Può entrare in">{% if not p.attiva %}Nessuna piattaforma{% elif p.consentite is None %}<span class="badge theme-success">Tutte le piattaforme</span>{% elif p.consentite %}<span class="account-etichette">{% for codice in p.consentite %}<span class="badge theme-secondary">{{ codice|capfirst }}</span>{% endfor %}</span>{% else %}Nessuna piattaforma{% endif %}</td>
               </tr>
             {% endfor %}
           </tbody>
@@ -45,6 +50,6 @@
           {% if pagina.numero < pagina.pagine %}<button type="submit" name="pagina" value="{{ pagina.numero|add:'1' }}" class="btn-outline theme-secondary">Successiva</button>{% endif %}
         </form>
       {% endif %}
-    {% else %}<p>Nessun account trovato.</p>{% endif %}
+    {% else %}{% vuoto "Nessun account trovato." %}{% endvuoto %}{% endif %}
   {% endif %}
 {% endblock %}

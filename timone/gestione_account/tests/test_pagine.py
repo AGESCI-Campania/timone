@@ -197,7 +197,7 @@ def test_scheda_di_un_disattivato_e_di_un_limitato(finti, collegato):
     assert html(collegato.get("/account/2/")).count("Non può entrare") == 3
     finti.account[2]["is_active"] = True
     pagina = html(collegato.get("/account/2/"))
-    assert pagina.count("Non può entrare") == 2 and pagina.count("<p>Può entrare") == 1
+    assert pagina.count("Non può entrare") == 2 and pagina.count(">Può entrare<") == 1
 
 
 def test_account_inesistenti_o_di_servizio(finti, collegato):
@@ -224,7 +224,7 @@ def test_in_timone_trovata_per_email_ambigua_o_superutente(finti, collegato, cre
 
 def test_ruoli_di_una_piattaforma(finti, collegato):
     pagina = html(collegato.get("/account/1/ruoli/tana/"))
-    assert "Responsabile della base, fino al 30/09/2027" in pagina
+    assert "Responsabile della base</span>" in pagina and "Fino al 30/09/2027" in pagina
     (richiesta,) = finti.verso("tana.example.org")
     assert (richiesta.method, richiesta.url.path) == ("POST", "/api/integrazioni/v1/ruoli")
     assert richiesta.headers["Authorization"] == "Bearer " + "t" * 40

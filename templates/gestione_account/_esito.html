@@ -4,5 +4,16 @@
   {% if esito.per_email %}<p class="fg-2">Trovata per email: non è mai entrata con Sestante.</p>{% endif %}
   {% if not esito.attiva %}<p>L'account su questa piattaforma è disattivato.</p>
   {% elif not esito.ruoli %}<p>Ha un account, senza ruoli.</p>
-  {% else %}<ul>{% for r in esito.ruoli %}<li>{{ r.etichetta }}{% if r.ambito %}: {{ r.ambito }}{% endif %}{% if r.dal %}, dal {{ r.dal|date:"d/m/Y" }}{% endif %}{% if r.al %}{% if not r.dal %},{% endif %} fino al {{ r.al|date:"d/m/Y" }}{% endif %}{% if r.da_sestante %} <span class="fg-2">(da Sestante)</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+  {% else %}
+    <ul class="account-ruoli">
+      {% for r in esito.ruoli %}
+        <li>
+          <span class="badge theme-primary">{{ r.etichetta }}</span>
+          {% if r.ambito %}<span>Ambito: {{ r.ambito }}</span>{% endif %}
+          {% if r.dal %}<span>Dal {{ r.dal|date:"d/m/Y" }}{% if r.al %} al {{ r.al|date:"d/m/Y" }}{% endif %}</span>{% elif r.al %}<span>Fino al {{ r.al|date:"d/m/Y" }}</span>{% endif %}
+          {% if r.da_sestante %}<span class="fg-2">Assegnato da Sestante</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
 {% endif %}
