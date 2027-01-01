@@ -17,7 +17,9 @@ Scrivi nome o email e premi «Cerca». Senza nome vedi tutti, dieci alla volta: 
 
 ## Leggere la scheda
 
-Per ogni piattaforma vedi se la persona **può entrare** e, separati, i **ruoli** che ha lì.
+In alto ci sono i dati della persona, con i ruoli globali. Sotto c'è un riquadro per ogni piattaforma, con
+la sua icona (o le iniziali del nome): dice se la persona **può entrare** e, separati, i **ruoli** che ha lì,
+con ambito, date e, quando è così, la scritta «Assegnato da Sestante».
 
 | Che cosa c'è scritto | Che cosa vuol dire |
 | --- | --- |

@@ -1,0 +1,8 @@
+<div class="account-piattaforma__testata">
+  {% if immagine %}<img class="account-piattaforma__icona" src="{{ immagine }}" alt="" width="48" height="48">
+  {% else %}<span class="account-piattaforma__icona account-piattaforma__iniziali" aria-hidden="true">{{ iniziali }}</span>{% endif %}
+  <div>
+    <h3 id="{{ id }}">{{ nome }}</h3>
+    {% if entra %}<span class="badge theme-success">Può entrare</span>{% else %}<span class="badge theme-secondary">Non può entrare</span>{% endif %}
+  </div>
+</div>

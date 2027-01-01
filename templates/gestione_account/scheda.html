@@ -1,29 +1,44 @@
 {% extends "base.html" %}
+{% load static timone %}
 {% block page_title %}{{ persona.nome|default:"Account" }}{% endblock %}
+{% block extra_head %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'timone/css/account.css' %}">
+{% endblock %}
 {% block content %}
   <p><a href="{% url 'gestione_account:elenco' %}">Account e piattaforme</a></p>
   {% if errore %}
-    <h1>Account</h1>
+    {% intestazione "Account" icona="key" %}{% endintestazione %}
     <div class="alert theme-warning" role="status"><p>Sestante non risponde. <a href="{% url 'gestione_account:scheda' pk %}">Riprova</a></p></div>
   {% else %}
-    <h1>{{ persona.nome }}</h1>
+    {% intestazione persona.nome icona="key" %}{% endintestazione %}
     {% if not persona.attiva %}<div class="alert theme-danger"><p>Account disattivato: non può entrare in nessuna piattaforma.</p></div>{% endif %}
-    <p>Email: {{ persona.email|default:"–" }}<br>
-      Ultimo accesso a Sestante: {% if persona.ultimo_accesso %}{{ persona.ultimo_accesso|date:"d/m/Y H:i" }}{% else %}mai{% endif %}<br>
-      Ruoli globali: {{ persona.ruoli_globali|join:", "|default:"nessuno" }} <span class="fg-2">(si cambiano su Sestante)</span><br>
-      Capo collegato in Timone: {{ capo.nome_completo|default:"nessuno" }}</p>
+    <dl class="account-dati">
+      <div><dt>Email</dt><dd>{{ persona.email|default:"–" }}</dd></div>
+      <div><dt>Ultimo accesso a Sestante</dt><dd>{% if persona.ultimo_accesso %}{{ persona.ultimo_accesso|date:"d/m/Y H:i" }}{% else %}mai{% endif %}</dd></div>
+      <div><dt>Capo collegato in Timone</dt><dd>{{ capo.nome_completo|default:"nessuno" }}</dd></div>
+      <div><dt>Ruoli globali</dt><dd>
+        {% if persona.ruoli_globali %}<ul class="account-etichette">{% for ruolo in persona.ruoli_globali %}<li><span class="badge theme-primary">{{ ruolo }}</span></li>{% endfor %}</ul>{% else %}nessuno{% endif %}
+        <span class="fg-2">(si cambiano su Sestante)</span>
+      </dd></div>
+    </dl>
 
     <h2 class="mt-7">Piattaforme</h2>
-    <h3 class="mt-5">Timone</h3>
-    <p>{% if entra_in_timone %}Può entrare{% else %}Non può entrare{% endif %}</p>
-    {% include "gestione_account/_esito.html" %}
-    {% for p in piattaforme %}
-      <h3 class="mt-5">{{ p.piattaforma.nome }}</h3>
-      <p>{% if p.entra %}Può entrare{% else %}Non può entrare{% endif %}</p>
-      <div data-ruoli aria-live="polite" hx-get="{% url 'gestione_account:ruoli' persona.pk p.piattaforma.codice %}" hx-trigger="load">
-        <p class="fg-2">Lettura dei ruoli…</p>
-      </div>
-    {% endfor %}
-    <p class="fg-2 mt-7">I ruoli si leggono ora dalle piattaforme e non si conservano. Le piattaforme che non compaiono non li comunicano.</p>
+    <div class="timone-griglia">
+      <section class="account-piattaforma" aria-labelledby="piattaforma-timone">
+        {% static "timone/img/pwa/icona-96.png" as icona_timone %}
+        {% include "gestione_account/_testata.html" with id="piattaforma-timone" nome="Timone" immagine=icona_timone entra=entra_in_timone %}
+        {% include "gestione_account/_esito.html" %}
+      </section>
+      {% for p in piattaforme %}
+        <section class="account-piattaforma" aria-labelledby="piattaforma-{{ p.piattaforma.codice }}">
+          {% include "gestione_account/_testata.html" with id="piattaforma-"|add:p.piattaforma.codice nome=p.piattaforma.nome immagine=p.icona iniziali=p.iniziali entra=p.entra %}
+          <div data-ruoli aria-live="polite" hx-get="{% url 'gestione_account:ruoli' persona.pk p.piattaforma.codice %}" hx-trigger="load">
+            <p class="fg-2">Lettura dei ruoli…</p>
+          </div>
+        </section>
+      {% endfor %}
+    </div>
+    <p class="fg-2">I ruoli si leggono ora dalle piattaforme e non si conservano. Le piattaforme che non compaiono non li comunicano.</p>
   {% endif %}
 {% endblock %}

@@ -1,0 +1,18 @@
+/* Account e piattaforme. Colori solo dal tema. */
+.account-dati { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; margin: 0 0 1.5rem; padding: 1rem 1.1rem; border: 1px solid var(--bs-border-color, #ced4da); border-radius: .75rem; }
+.account-dati dd { margin: 0; overflow-wrap: anywhere; }
+
+.account-etichette { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+
+.account-piattaforma { min-width: 0; padding: 1rem 1.1rem; border: 1px solid var(--bs-border-color, #ced4da); border-radius: .75rem; overflow-wrap: anywhere; }
+.account-piattaforma p:last-child { margin-bottom: 0; }
+.account-piattaforma__testata { display: flex; align-items: center; gap: .9rem; margin-bottom: 1rem; }
+.account-piattaforma__testata h3 { margin: 0 0 .25rem; font-size: 1.15rem; }
+.account-piattaforma__icona { flex: none; width: 3rem; height: 3rem; }
+.account-piattaforma__iniziali { display: grid; place-items: center; border-radius: 50%; background: var(--ag-primary-subtle); color: var(--ag-on-primary-subtle); font-weight: 700; }
+
+.account-ruoli { margin: 0; padding: 0; list-style: none; }
+.account-ruoli li { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; }
+.account-ruoli li + li { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--bs-border-color, #ced4da); }
+/* I nomi lunghi dei ruoli vanno a capo anche su uno schermo stretto */
+.account-ruoli .badge { white-space: normal; text-align: start; }
