@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load timone %}
 {% block page_title %}Indirizzi di più persone{% endblock %}
+{% block percorso %}{% url 'newsletter:app' app.pk as url_1 %}{% percorso "Indirizzi di più persone" app.nome url_1 %}{% endblock %}
 {% block content %}
   {% intestazione "Indirizzi usati da più persone" icona="envelope-paper" %}{% endintestazione %}
   <p>Per la newsletter un indirizzo è un solo iscritto. Se le persone che lo usano hanno dati diversi, scegli di chi usarli. Finché non scegli, un indirizzo nuovo non viene aggiunto e uno già presente resta com'è.</p>
@@ -26,5 +27,4 @@
   {% empty %}
     {% vuoto "Non c'è niente da scegliere." icona="check-circle" %}{% endvuoto %}
   {% endfor %}
-  <p><a href="{% url 'newsletter:app' app.pk %}">Torna a «{{ app.nome }}»</a></p>
 {% endblock %}

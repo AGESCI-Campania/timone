@@ -1,7 +1,9 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Impostazioni degli eventi{% endblock %}
 {% block content %}
   <h1>Impostazioni degli eventi</h1>
+  <p>{% guida "manuale:eventi-segreteria#prima-di-cominciare" %}</p>
   {% if iban_presente %}<div class="alert theme-success">L'IBAN della Regione è inserito.</div>
   {% else %}<div class="alert theme-warning">Manca l'IBAN della Regione: per gli eventi in avanzo la dichiarazione sul saldo non si genera.</div>{% endif %}
   <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn-solid theme-primary">Salva</button></form>

@@ -1,5 +1,5 @@
 {% extends "agesci_theme/base.html" %}
-{% load static agesci_components %}
+{% load static timone %}
 {# Base di tutte le pagine di Timone, comprese quelle di allauth #}
 {% block title %}{% block page_title %}{% endblock %} – {{ agesci_theme_nome }}{% endblock %}
 
@@ -48,7 +48,7 @@
     </div>
   {% endif %}
   {# Non `breadcrumb_items`: il tema lo mette al posto di «Profilo» ed «Esci» #}
-  {% if percorso %}<div class="mb-5">{% ag_breadcrumb items=percorso %}</div>{% endif %}
+  {% block percorso %}{% percorso %}{% endblock %}
   {{ block.super }}
 {% endblock %}
 
@@ -72,18 +72,18 @@
         <img src="{% static 'agesci_theme/img/EMBLEMA_CAMPANIA_WHITE.svg' %}" alt="" class="timone-emblema mb-3">
         <p class="mb-0">© AGESCI Regione Campania</p>
       </div>
-      <div class="col-6 md:col-3">
+      <div class="col-5 md:col-3">
         <h2 class="timone-footer__titolo">Informazioni</h2>
         <ul class="ag-footer__nav">
-          <li><a href="{{ manuale_url }}" target="_blank" rel="noopener">Manuale d'uso</a></li>
-          <li><a href="{% url 'core:informativa' %}">Privacy</a></li>
+          <li><a href="{{ manuale_url }}" target="_blank" rel="noopener">{% icona "question-circle" %}<span>Manuale d'uso</span></a></li>
+          <li><a href="{% url 'core:informativa' %}">{% icona "shield-lock" %}<span>Privacy</span></a></li>
         </ul>
       </div>
-      <div class="col-6 md:col-5">
+      <div class="col-7 md:col-5">
         <h2 class="timone-footer__titolo">Contatti</h2>
         <ul class="ag-footer__nav">
-          {% if email_segreteria %}<li><a href="mailto:{{ email_segreteria }}">{{ email_segreteria }}</a></li>{% endif %}
-          <li><a href="https://campania.agesci.it" target="_blank" rel="noopener">campania.agesci.it</a></li>
+          {% if email_segreteria %}<li><a href="mailto:{{ email_segreteria }}">{% icona "envelope" %}<span>{{ email_segreteria|a_capo }}</span></a></li>{% endif %}
+          <li><a href="https://campania.agesci.it" target="_blank" rel="noopener">{% icona "globe" %}<span>campania.agesci.it</span></a></li>
         </ul>
       </div>
     </div>

@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% load timone %}
 {% block page_title %}Invio delle email{% endblock %}
+{% block percorso %}{% percorso "Invio delle email" apri="email" %}{% endblock %}
 {% block content %}
-  <p><a href="{% url 'core:impostazioni' %}?apri=email#email">Impostazioni</a></p>
   {% intestazione "Invio delle email" icona="envelope" %}{% endintestazione %}
   {% if problema %}
     <div class="alert theme-danger mb-5" role="alert"><p><strong>Le email non partono.</strong> {{ problema }}</p></div>
@@ -19,11 +19,15 @@
     </div>
     {% if not problema and not mailpit %}<p class="fg-2">La prova arriva a {{ request.user.indirizzo_avvisi }}.</p>{% endif %}
   {% endif %}
-  <p>Scegli uno dei tre modi: vale l'ultimo salvato. I passaggi sono nella <a href="https://github.com/AGESCI-Campania/timone/blob/main/docs/email.md">guida</a>.</p>
+  <p>Scegli uno dei tre modi: vale l'ultimo salvato.</p>
 
   <section class="card mb-5"><div class="card-body">
     <h2 class="fs-lg">Google Workspace (consigliato){% if riga.email_modo == "GOOGLE" %} <span class="badge theme-success">in uso</span>{% endif %}</h2>
-    <p>Un account di servizio, usato solo per questo, spedisce a nome di una casella del dominio.</p>
+    <p>Un account di servizio, usato solo per questo, spedisce a nome di una casella del dominio. Prima di compilare segui la guida:</p>
+    <ol>
+      <li>{% guida "email.md#11-google-cloud-api-account-e-chiave" "Crea l'account di servizio e la chiave" %} in Google Cloud.</li>
+      <li>{% guida "email.md#12-google-workspace-la-delega" "Dai all'account il permesso di spedire" %} in Google Workspace: serve un superamministratore.</li>
+    </ol>
     <form method="post" enctype="multipart/form-data" autocomplete="off">
       {% csrf_token %}
       {{ moduli.google.as_p }}
@@ -34,7 +38,7 @@
 
   <section class="card mb-5"><div class="card-body">
     <h2 class="fs-lg">Server SMTP{% if riga.email_modo == "SMTP" %} <span class="badge theme-success">in uso</span>{% endif %}</h2>
-    <p>Per qualsiasi altro servizio di posta.</p>
+    <p>Per qualsiasi altro servizio di posta. {% guida "email.md#2-server-smtp" "Guida ai campi" %}.</p>
     <form method="post" autocomplete="off">
       {% csrf_token %}
       {{ moduli.smtp.as_p }}

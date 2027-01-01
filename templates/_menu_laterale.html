@@ -8,7 +8,7 @@
 
   <nav class="ag-sidebar__nav" aria-label="Menù principale">
     <ul class="timone-menu">
-      <li><a class="ag-sidebar__nav-link{% if menu_pagina == 'home' %} active{% endif %}" href="{% url 'home' %}" title="Pagina iniziale"{% if menu_pagina == 'home' %} aria-current="page"{% endif %}>{% include "icone/house.svg" %}<span class="ag-sidebar__label">Pagina iniziale</span></a></li>
+      <li><a class="ag-sidebar__nav-link{% if menu_pagina == 'home' %} active{% endif %}" href="{% url 'home' %}" title="Pagina iniziale"{% if menu_pagina == 'home' %} aria-current="page"{% endif %}>{% include "icone/sailing.svg" %}<span class="ag-sidebar__label">Pagina iniziale</span></a></li>
       {% for sezione, voci in menu_sezioni %}
         {% with "icone/"|add:sezione.icona|add:".svg" as icona %}
           {% if voci %}

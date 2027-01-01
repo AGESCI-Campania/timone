@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load timone %}
 {% block page_title %}Import di Rover e Scolte{% endblock %}
+{% block percorso %}{% percorso "Import" da="pubblici:giovani" %}{% endblock %}
 {% block content %}
   <h1>Import di Rover e Scolte</h1>
   {% if not da_confermare %}<p>Questo import è concluso: {{ voce.get_stato_display|lower }}.</p>{% endif %}
@@ -41,5 +42,4 @@
     </div>
     {% include "pubblici/_pagine.html" with pagina=persone %}
   {% endif %}
-  <p><a href="{% url 'pubblici:giovani' %}">Torna a Rover e Scolte</a></p>
 {% endblock %}

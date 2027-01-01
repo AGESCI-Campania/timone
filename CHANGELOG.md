@@ -14,6 +14,10 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
   solo un avviso con «Aggiorna». Le pagine aperte prima di questa versione vanno ricaricate a mano, l'ultima volta.
 - «Da sapere»: le novità che chiedono di fare qualcosa compaiono una volta nella pagina iniziale, a chi riguardano,
   con «Ho capito». La prima ricorda ad amministratori e segreteria di controllare l'email della segreteria.
+- Impostazioni: ogni sezione e ogni collegamento ha il link al punto giusto della guida.
+- In cima a tutte le pagine interne il percorso, per esempio «Pagina iniziale › Anagrafica › Capi», al posto dei
+  link «Torna a…».
+- Una barchetta al posto della casetta per la pagina iniziale, e icone nel piè di pagina.
 
 ### Corretto
 

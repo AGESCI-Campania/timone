@@ -53,6 +53,18 @@ main > .alert:not([class*="mb-"]) { margin-bottom: 1.5rem; }
 .timone-installa p { margin: 0; }
 .timone-installa [data-installa="pulsante"] { margin-top: .75rem; }
 
+/* Breadcrumb del tema, senza il suo contenitore: la pagina ne ha già uno */
+.timone-percorso { margin-bottom: 1.5rem; }
+.timone-percorso .breadcrumb-agesci { border-radius: .75rem; }
+.timone-percorso .container { max-width: none; }
+.timone-percorso .breadcrumb { flex-wrap: wrap; row-gap: .25rem; }
+.timone-percorso .breadcrumb-link { gap: .4rem; overflow-wrap: anywhere; }
+.timone-percorso svg { flex: none; width: 1.15em; height: 1.15em; }
+.timone-guida svg { width: 1em; height: 1em; vertical-align: -.125em; }
+.ag-footer__nav a { display: inline-flex; gap: .4rem; }
+.ag-footer__nav svg { flex: none; width: 1em; height: 1em; margin-block-start: .25em; }
+.ag-footer__nav span { min-width: 0; overflow-wrap: anywhere; }
+
 .timone-da-sapere { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; }
 .timone-da-sapere > div { flex: 1 1 18rem; min-width: 0; }
 .timone-da-sapere h2 { margin: 0 0 .25rem; font-size: 1rem; }
@@ -112,4 +124,12 @@ main > .alert:not([class*="mb-"]) { margin-bottom: 1.5rem; }
 
 @media (max-width: 767.98px) {
   .timone-griglia:has(> .timone-modulo) { gap: .6rem; }
+}
+
+/* Sul telefono, nel breadcrumb, la pagina iniziale è solo la barchetta: il nome resta per chi ascolta */
+@media (max-width: 767.98px) {
+  .timone-percorso { margin-bottom: 1rem; font-size: .9rem; }
+  .timone-percorso .container { padding-inline: .25rem; }
+  .timone-percorso .breadcrumb { row-gap: 0; padding-block: .35rem !important; }
+  .timone-percorso__casa { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }

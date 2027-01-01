@@ -126,3 +126,5 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Quelle in sosp
 | D-15 | Suggerimento di installare l'app chiuso | Lo ricorda l'account e non il browser, perché sul dispositivo non si salva niente: chi lo chiude non lo vede più su nessun dispositivo, ma lo ritrova nel profilo | `suggerimento_app_nascosto` in `accounts/models.py` |
 | D-80 | Pagina aperta che è la risposta a un invio | Non si ricarica da sola, perché ripeterebbe l'invio: compare l'avviso, e «Aggiorna» riapre la pagina da capo | `static/timone/js/versione.js` |
 | D-80 | «Da sapere» e suggerimento di installare l'app insieme | Prima «Da sapere»: il suggerimento compare dopo «Ho capito», così sul telefono la pagina resta corta | `templates/core/home.html` |
+| Aspetto | Pagine principali dei moduli | Senza breadcrumb: sopra c'è solo la pagina iniziale, e il menù basta | `percorso` in `core/templatetags/timone.py` |
+| Aspetto | Breadcrumb sul telefono | La pagina iniziale è solo la barchetta, per tenerlo su una riga quando si può | `static/timone/css/componenti.css` |

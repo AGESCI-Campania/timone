@@ -78,6 +78,7 @@ class NoteSpeseConfig(AppConfig):
                 riepilogo.stato,
                 riepilogo.modulo,
                 riepilogo.salva,
+                guida="manuale:amministratore#note-spese",
             )
         )
 

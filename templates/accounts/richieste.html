@@ -2,7 +2,6 @@
 {% load timone %}
 {% block page_title %}Richieste di accesso{% endblock %}
 {% block content %}
-  <p><a href="{% url 'accounts:utenti' %}">Utenti e ruoli</a></p>
   {% intestazione "Richieste di accesso" icona="inbox" %}{% endintestazione %}
   {% for r, controllo in aperte %}
     <div class="card mb-5"><div class="card-body">

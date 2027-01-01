@@ -1,5 +1,7 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Controlla {{ lista.nome }}{% endblock %}
+{% block percorso %}{% url 'gruppi_google:lista' lista.pk as url_1 %}{% percorso "Controlla" lista.nome url_1 %}{% endblock %}
 {% block content %}
   <h1>Controlla «{{ lista.nome }}»</h1>
   <p>Indirizzo: <strong>{{ lista.indirizzo }}</strong>. Per ora su Google non è cambiato nulla.</p>
@@ -47,6 +49,5 @@
       </p>
     </form>
   {% else %}
-    <p><a href="{% url 'gruppi_google:lista' lista.pk %}">Torna alla lista</a></p>
   {% endif %}
 {% endblock %}

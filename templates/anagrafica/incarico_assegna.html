@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% load timone %}
 {% block page_title %}Assegna un incarico{% endblock %}
+{% block percorso %}{% percorso tipo da="anagrafica:incarichi" %}{% endblock %}
 {% block content %}
-  <p><a href="{% url 'anagrafica:incarichi' %}">Torna agli incarichi</a></p>
   <h1>{{ tipo }}</h1>
   {% if capo %}
     <p class="fs-lg">{{ capo.nome_completo }} ({{ capo.codice_socio }}) – <a href="?q={{ q|urlencode }}{% if sesso %}&amp;sesso={{ sesso }}{% endif %}">Cambia persona</a></p>

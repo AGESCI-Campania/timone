@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load timone %}
 {% block page_title %}Membri di {{ lista.nome }}{% endblock %}
+{% block percorso %}{% url 'gruppi_google:lista' lista.pk as url_1 %}{% percorso "Membri" lista.nome url_1 %}{% endblock %}
 {% block content %}
   {% with inizio="Membri di «"|add:lista.nome %}{% with titolo=inizio|add:"»" %}{% intestazione titolo icona="people" %}{% endintestazione %}{% endwith %}{% endwith %}
   <p>Persone: {{ righe|length }}. Chi è stato aggiunto a mano su Google non compare qui e Timone non lo tocca.</p>
@@ -42,5 +43,4 @@
     <h2>Senza email</h2>
     <ul>{% for persona in senza_email %}<li>{{ persona.nome_completo }}, codice socio {{ persona.codice_socio }}</li>{% endfor %}</ul>
   {% endif %}
-  <p><a href="{% url 'gruppi_google:lista' lista.pk %}">Torna alla lista</a></p>
 {% endblock %}

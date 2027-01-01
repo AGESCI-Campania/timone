@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}{{ voce.titolo }}{% endblock %}
+{% block percorso %}{% url 'core:collegamenti' as url_1 %}{% percorso voce.titolo "Collegamenti" url_1 apri="collegamenti" %}{% endblock %}
 {% block content %}
-  <p><a href="{% url 'core:collegamenti' %}">Collegamenti</a></p>
   <h1>{{ voce.titolo }}</h1>
   <p>{% if attivo %}<span class="badge theme-success">configurato</span>{% else %}<span class="badge theme-warning">non configurato</span>{% endif %} {{ voce.descrizione }}</p>
-  {% if voce.indirizzo_guida %}<p>I passaggi sono nella <a href="{{ voce.indirizzo_guida }}">guida</a>.</p>{% endif %}
+  <p>{% guida voce.guida "Guida: i passaggi" %}</p>
   {% if generato %}
     <div class="alert theme-warning mb-5" role="alert"><div class="w-100">
       <p><strong>Copia adesso il segreto: non si vedrà più.</strong> È già in uso: finché non lo scrivi su OneSignal, in ogni app, gli avvisi vengono rifiutati.</p>

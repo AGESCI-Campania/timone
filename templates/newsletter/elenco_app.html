@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load timone %}
 {% block page_title %}App di OneSignal{% endblock %}
+{% block percorso %}{% percorso "App di OneSignal" %}{% endblock %}
 {% block content %}
   {% intestazione "App di OneSignal" icona="envelope-paper" testo="Una per i capi, una per gli eventi di Rover e Scolte e, se servono, altre. La chiave si inserisce una volta e poi non si vede più." %}
     <a href="{% url 'newsletter:nuova' %}" class="btn-solid theme-primary">{% icona "plus-lg" %} Aggiungi un'app</a>

@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% load timone %}
 {% block page_title %}{{ persona.nome_visibile }}{% endblock %}
+{% block percorso %}{% percorso persona.nome_visibile %}{% endblock %}
 {% block content %}
-  <p><a href="{% url 'accounts:utenti' %}">Utenti e ruoli</a></p>
   {% intestazione persona.nome_visibile icona="person-circle" %}{% endintestazione %}
   {% if not persona.is_active %}<div class="alert theme-danger"><p>Account disattivato.</p></div>{% endif %}
   <p>Email di accesso: {{ persona.email }}<br>

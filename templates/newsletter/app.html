@@ -1,5 +1,7 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}{{ app.nome }}{% endblock %}
+{% block percorso %}{% percorso app.nome %}{% endblock %}
 {% block content %}
   <h1>{{ app.nome }}</h1>
   <p>{% include "newsletter/_stato_app.html" %} Per: {{ app.get_destinatari_display }}.</p>
@@ -29,5 +31,4 @@
       <form method="post" action="{% url 'newsletter:allineamento' app.pk %}">{% csrf_token %}<button type="submit" class="{% if app.allineata_il %}btn-outline{% else %}btn-solid{% endif %} theme-primary">{% if app.allineata_il %}Ripeti l'allineamento{% else %}Leggi gli iscritti di OneSignal{% endif %}</button></form>
     {% endif %}
   </div>
-  <p><a href="{% url 'newsletter:panoramica' %}">Torna alla newsletter</a></p>
 {% endblock %}

@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% load timone %}
 {% block page_title %}Modifica informativa{% endblock %}
+{% block percorso %}{% percorso "Informativa sulla privacy" apri="informativa-sulla-privacy" %}{% endblock %}
 {% block content %}
-  <p><a href="{% url 'core:impostazioni' %}?apri=informativa-sulla-privacy#informativa-sulla-privacy">Impostazioni</a></p>
-  {% intestazione "Informativa sulla privacy" icona="shield-lock" %}{% endintestazione %}
+  {% intestazione "Informativa sulla privacy" icona="shield-lock" %}{% guida "manuale:impostazioni#informativa-sulla-privacy" %}{% endintestazione %}
   <p>{% if bozza %}C'è una bozza non pubblicata.{% else %}Nessuna bozza in corso: salvando ne crei una.{% endif %}
     {% if pubblicata %}Versione in vigore dal {{ pubblicata.pubblicata_il|date:"d/m/Y" }}.{% else %}Nessuna versione è ancora in vigore.{% endif %}
     <a href="{% url 'core:informativa' %}">Apri la pagina pubblica</a>.</p>

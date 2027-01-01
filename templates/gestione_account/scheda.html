@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% load static timone %}
 {% block page_title %}{{ persona.nome|default:"Account" }}{% endblock %}
+{% block percorso %}{% if persona.nome %}{% percorso persona.nome %}{% else %}{% percorso "Account" %}{% endif %}{% endblock %}
 {% block extra_head %}
   {{ block.super }}
   <link rel="stylesheet" href="{% static 'timone/css/account.css' %}">
 {% endblock %}
 {% block content %}
-  <p><a href="{% url 'gestione_account:elenco' %}">Account e piattaforme</a></p>
   {% if errore %}
     {% intestazione "Account" icona="key" %}{% endintestazione %}
     <div class="alert theme-warning" role="status"><p>Sestante non risponde. <a href="{% url 'gestione_account:scheda' pk %}">Riprova</a></p></div>

@@ -103,6 +103,7 @@ PANNELLI = (
         _stato_generale,
         _modulo_generale,
         _salva_generale,
+        guida="manuale:impostazioni#generale",
     ),
     Pannello(
         "Email",
@@ -111,6 +112,7 @@ PANNELLI = (
         e_amministratore,
         4,
         _stato_email,
+        guida="email.md",
     ),
     Pannello(
         "Collegamenti",
@@ -122,6 +124,7 @@ PANNELLI = (
         template="core/_servizi.html",
         contesto=_servizi,
         apribile=e_amministratore,
+        guida="manuale:amministratore#collegamenti",
     ),
     Pannello(
         "Testi delle email",
@@ -130,6 +133,7 @@ PANNELLI = (
         e_segreteria,
         10,
         _stato_testi,
+        guida="manuale:impostazioni#testi-delle-email",
     ),
     Pannello(
         "Informativa sulla privacy",
@@ -138,6 +142,7 @@ PANNELLI = (
         e_segreteria,
         20,
         _stato_informativa,
+        guida="manuale:impostazioni#informativa-sulla-privacy",
     ),
     Pannello(
         "Conservazione dei dati",
@@ -146,6 +151,7 @@ PANNELLI = (
         e_segreteria,
         30,
         lambda: Stato("Automatica"),
+        guida="manuale:impostazioni#conservazione-dei-dati",
     ),
     Pannello(
         "Aggiornamenti",
@@ -156,5 +162,6 @@ PANNELLI = (
         _stato_aggiornamenti,
         template="core/_versioni.html",
         contesto=_versioni,
+        guida="manuale:amministratore#aggiornare-timone-dal-sito",
     ),
 )

@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% load timone %}
 {% block page_title %}Confronto fra due codici{% endblock %}
+{% block percorso %}{% percorso "Confronto" da="anagrafica:doppioni" %}{% endblock %}
 {% block content %}
-  <p><a href="{% url 'anagrafica:doppioni' %}">Torna ai possibili doppioni</a></p>
   <h1>Codici {{ doppione.codice_a }} e {{ doppione.codice_b }}</h1>
   {% if collegati %}
     <p>Sono collegati alla stessa persona: <a href="{% url 'anagrafica:capo' doppione.codice_a.capo_id %}">{{ doppione.codice_a.capo }}</a>.</p>

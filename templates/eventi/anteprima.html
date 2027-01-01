@@ -1,5 +1,7 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Controlla gli eventi{% endblock %}
+{% block percorso %}{% percorso "Controlla" da="eventi:carica" %}{% endblock %}
 {% block content %}
   <h1>Controlla prima di confermare</h1>
   <p>Eventi nuovi: <strong>{{ nuovi }}</strong>. Da aggiornare: <strong>{{ aggiornati }}</strong>.</p>

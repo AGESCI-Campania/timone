@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% load timone %}
 {% block page_title %}Import{% endblock %}
+{% block percorso %}{% percorso "Import" da="anagrafica:import_elenco" %}{% endblock %}
 {% block content %}
-  <p><a href="{% url 'anagrafica:import_elenco' %}">Torna agli import</a></p>
   <h1>Import dell'anno scout {{ importazione.anno_scout|anno_scout }}</h1>
   <p>{{ importazione.get_stato_display }} il {{ importazione.concluso_il|date:"d/m/Y" }} alle {{ importazione.concluso_il|date:"H:i" }}. Caricato da {{ importazione.caricato_da|default:"un utente non più presente" }}.</p>
   {% if numeri %}

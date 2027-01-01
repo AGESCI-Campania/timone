@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% load timone %}
 {% block page_title %}Testi delle email{% endblock %}
+{% block percorso %}{% percorso "Testi delle email" apri="testi-delle-email" %}{% endblock %}
 {% block content %}
-  <p><a href="{% url 'core:impostazioni' %}?apri=testi-delle-email#testi-delle-email">Impostazioni</a></p>
-  {% intestazione "Testi delle email" icona="pencil-square" %}{% endintestazione %}
+  {% intestazione "Testi delle email" icona="pencil-square" %}{% guida "manuale:impostazioni#testi-delle-email" %}{% endintestazione %}
   <ul>
     {% for modello, cambiato in testi %}<li><a href="{% url 'core:testo' modello.codice %}">{{ modello.nome }}</a>{% if cambiato %} <span class="badge theme-primary">modificato</span>{% endif %}</li>{% endfor %}
   </ul>

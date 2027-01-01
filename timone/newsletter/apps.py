@@ -59,6 +59,7 @@ class NewsletterConfig(AppConfig):
                 e_amministratore,
                 50,
                 stato_delle_app,
+                guida="manuale:amministratore#newsletter-app-e-chiavi",
             )
         )
         cose_da_fare.registra(da_fare)

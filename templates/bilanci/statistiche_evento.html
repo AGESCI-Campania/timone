@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% load timone %}
 {% block page_title %}Statistiche – {{ evento.titolo }}{% endblock %}
+{% block percorso %}{% url 'bilanci:evento' evento.pk as url_1 %}{% percorso "Statistiche" evento.titolo url_1 %}{% endblock %}
 {% block content %}
-  <p><a href="{% url 'bilanci:evento' evento.pk %}">{{ evento.titolo }}</a></p>
   <h1>Statistiche dell'evento</h1>
   {% if not inviato %}<div class="alert theme-warning">Il consuntivo non è ancora stato inviato: i dati sono provvisori.</div>{% endif %}
   <p><a class="btn-outline theme-primary" href="{% url 'bilanci:statistiche_pdf' evento.pk %}">Scarica il PDF</a></p>

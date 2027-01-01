@@ -1,7 +1,10 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}{% if nuova %}Nuova app{% else %}Modifica l'app{% endif %}{% endblock %}
+{% block percorso %}{% url 'newsletter:elenco_app' as app_url %}{% if nuova %}{% percorso "Nuova app" "App di OneSignal" app_url %}{% else %}{% percorso form.instance.nome "App di OneSignal" app_url %}{% endif %}{% endblock %}
 {% block content %}
   <h1>{% if nuova %}Nuova app di OneSignal{% else %}Modifica «{{ form.instance.nome }}»{% endif %}</h1>
+  <p>{% guida "newsletter.md#1-la-chiave-dellapp" %}</p>
   <form method="post" autocomplete="off">
     {% csrf_token %}
     {{ form.as_p }}

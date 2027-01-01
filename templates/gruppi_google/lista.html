@@ -1,5 +1,7 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}{{ lista.nome }}{% endblock %}
+{% block percorso %}{% percorso lista.nome %}{% endblock %}
 {% block content %}
   <h1>{{ lista.nome }}</h1>
   <p>{% include "gruppi_google/_stato.html" %}</p>
@@ -79,5 +81,4 @@
       </table>
     </div>
   {% endif %}
-  <p><a href="{% url 'gruppi_google:elenco' %}">Tutte le mailing list</a></p>
 {% endblock %}

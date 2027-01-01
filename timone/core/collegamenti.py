@@ -12,8 +12,6 @@ from . import configurazione
 from . import forms_configurazione as moduli
 from .cose_da_fare import CosaDaFare
 
-GUIDE = "https://github.com/AGESCI-Campania/timone/blob/main/docs/"
-
 
 @dataclass(frozen=True)
 class Collegamento:
@@ -22,11 +20,7 @@ class Collegamento:
     descrizione: str
     modulo: type[moduli.ModuloConfigurazione]
     attivo: Callable[[], bool]
-    guida: str = ""
-
-    @property
-    def indirizzo_guida(self) -> str:
-        return f"{GUIDE}{self.guida}" if self.guida else ""
+    guida: str  # riferimento di core/guide.py
 
 
 def _gruppi() -> bool:
@@ -65,7 +59,7 @@ COLLEGAMENTI = {
             "segreteria.",
             moduli.DistanzeForm,
             lambda: bool(configurazione.segreto("distanze_chiave")),
-            "installazione.md",
+            "installazione.md#dal-sito-dopo-il-primo-accesso--8",
         ),
         Collegamento(
             "newsletter",
@@ -74,7 +68,7 @@ COLLEGAMENTI = {
             "notte.",
             moduli.AvvisiNewsletterForm,
             lambda: bool(configurazione.segreto_onesignal()),
-            "newsletter.md",
+            "newsletter.md#3-avvisi-di-disiscrizione",
         ),
         Collegamento(
             "inviti",
@@ -82,7 +76,7 @@ COLLEGAMENTI = {
             "Senza token gli accessi si preparano lo stesso, ma l'invito non parte.",
             moduli.InvitiForm,
             lambda: bool(configurazione.segreto("inviti_token")),
-            "consegne/sestante.md",
+            "consegne/sestante.md#inviti",
         ),
         Collegamento(
             "errori",
@@ -91,6 +85,7 @@ COLLEGAMENTI = {
             "solo in quale punto, senza dati delle persone.",
             moduli.ErroriForm,
             lambda: bool(configurazione.errori_destinatari()),
+            "manuale:amministratore#collegamenti",
         ),
     )
 }

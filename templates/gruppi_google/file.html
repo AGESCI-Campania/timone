@@ -1,5 +1,7 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Controlla il file{% endblock %}
+{% block percorso %}{% url 'gruppi_google:lista' lista.pk as url_1 %}{% percorso "Controlla il file" lista.nome url_1 %}{% endblock %}
 {% block content %}
   <h1>Controlla il file per «{{ lista.nome }}»</h1>
   <ul>

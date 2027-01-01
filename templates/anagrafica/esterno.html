@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Beneficiario esterno{% endblock %}
+{% block percorso %}{% percorso "Beneficiario" da="anagrafica:esterni" %}{% endblock %}
 {% block content %}
-  <p><a href="{% url 'anagrafica:esterni' %}">Torna ai beneficiari esterni</a></p>
   <h1>{% if esterno %}Modifica il beneficiario{% else %}Nuovo beneficiario esterno{% endif %}</h1>
   <form method="post">
     {% csrf_token %}

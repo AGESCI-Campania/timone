@@ -1,5 +1,7 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}{% if pubblico %}Modifica pubblico{% else %}Nuovo pubblico{% endif %}{% endblock %}
+{% block percorso %}{% percorso "Pubblico" da="pubblici:elenco" %}{% endblock %}
 {% block content %}
   <h1>{% if pubblico %}Modifica pubblico{% else %}Nuovo pubblico{% endif %}</h1>
   {% if in_uso %}<div class="alert theme-warning" role="alert"><p>Il pubblico è in uso: cambiandolo cambia anche chi riceve i messaggi.</p></div>{% endif %}

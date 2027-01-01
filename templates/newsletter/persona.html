@@ -1,5 +1,7 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}{{ capo.nome_completo }}{% endblock %}
+{% block percorso %}{% percorso capo.nome_completo da="newsletter:persone" %}{% endblock %}
 {% block content %}
   <h1>{{ capo.nome_completo }}</h1>
   <div class="alert theme-info mb-5" role="note"><p>{{ avvertenza }}</p></div>
@@ -14,5 +16,4 @@
   {% else %}
     <p>Non ci sono invii degli ultimi 24 mesi con dati per questa persona.</p>
   {% endif %}
-  <p><a href="{% url 'newsletter:persone' %}">Cerca un'altra persona</a></p>
 {% endblock %}

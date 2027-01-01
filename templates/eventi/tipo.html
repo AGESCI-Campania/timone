@@ -1,5 +1,7 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}{{ tipo.nome|default:"Nuovo tipo di evento" }}{% endblock %}
+{% block percorso %}{% percorso "Tipo di evento" da="eventi:tipi" %}{% endblock %}
 {% block content %}
   <h1>{{ tipo.nome|default:"Nuovo tipo di evento" }}</h1>
   <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn-solid theme-primary">Salva</button>

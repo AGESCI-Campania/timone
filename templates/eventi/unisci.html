@@ -1,5 +1,7 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Unisci l'evento{% endblock %}
+{% block percorso %}{% url 'bilanci:evento' evento.pk as url_1 %}{% percorso "Unisci" evento.titolo url_1 %}{% endblock %}
 {% block content %}
   <h1>Unisci «{{ evento.titolo }}»</h1>
   <p>Le note spese passano all'evento che scegli, e «{{ evento.titolo }}» sparisce dagli elenchi. L'unione non si annulla.</p>

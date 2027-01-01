@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% load timone %}
 {% block page_title %}Le tue deleghe{% endblock %}
+{% block percorso %}{% url 'accounts:profilo' as url_1 %}{% percorso "Le tue deleghe" "Il tuo profilo" url_1 %}{% endblock %}
 {% block content %}
-  <p><a href="{% url 'accounts:profilo' %}">Il tuo profilo</a></p>
   {% intestazione "Le tue deleghe" icona="person-check" testo="Chi riceve la delega può fare le stesse cose che fai tu con quel ruolo, fino al giorno indicato. Se il tuo ruolo finisce prima, finisce anche la delega." %}{% endintestazione %}
   <h2>Deleghe attive</h2>
   {% if deleghe %}

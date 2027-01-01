@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load timone %}
 {% block page_title %}Anteprima dell'import{% endblock %}
+{% block percorso %}{% percorso "Anteprima" da="anagrafica:import_elenco" %}{% endblock %}
 {% block content %}
   <h1>Anteprima dell'import</h1>
   {% if errore %}

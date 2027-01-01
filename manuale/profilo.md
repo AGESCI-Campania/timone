@@ -28,6 +28,9 @@ Sta a sinistra e mostra solo le parti che puoi usare. Dal telefono si apre con i
 - In fondo c'è il tuo account, con la foto o le iniziali: da lì apri il profilo, gli avvisi, il tuo IBAN, le
   deleghe e questo manuale, oppure esci.
 
+In cima alle pagine interne leggi dove ti trovi, per esempio «Pagina iniziale › Anagrafica › Capi». Tocca una
+voce per tornare indietro; sul telefono la pagina iniziale è la barchetta.
+
 ## Quando esce una versione nuova
 
 Non devi fare niente: se avevi lasciato aperta una pagina, quando ci torni si ricarica da sola. Se stavi

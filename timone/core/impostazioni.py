@@ -38,6 +38,7 @@ class Pannello:
     template: str = ""  # contenuto in più, con ciò che restituisce `contesto`
     contesto: Callable[[], dict[str, Any]] | None = None
     apribile: Callable[[Any], bool] | None = None  # chi vede il pulsante «Apri»: di base, tutti
+    guida: str = ""  # riferimento di core/guide.py
 
     @property
     def codice(self) -> str:

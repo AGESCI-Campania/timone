@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% load timone %}
 {% block page_title %}{{ capo }}{% endblock %}
+{% block percorso %}{% percorso capo da="anagrafica:capi" %}{% endblock %}
 {% block content %}
-  <p><a href="{% url 'anagrafica:capi' %}">Torna ai capi</a></p>
   <h1>{{ capo }}{% if not capo.attivo %} <span class="badge theme-secondary">Non attivo</span>{% endif %}</h1>
   <p class="fg-2">I dati vengono da BuonaStrada: si correggono lì e si aggiornano con l'import.</p>
   <div class="row g-7">

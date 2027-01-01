@@ -1,5 +1,7 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}{{ titolo }}{% endblock %}
+{% block percorso %}{% percorso titolo %}{% endblock %}
 {% block content %}
   <h1>{{ titolo }}</h1>
   <form method="post">

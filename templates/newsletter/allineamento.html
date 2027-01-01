@@ -1,5 +1,7 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Allineamento di {{ app.nome }}{% endblock %}
+{% block percorso %}{% url 'newsletter:app' app.pk as url_1 %}{% percorso "Allineamento" app.nome url_1 %}{% endblock %}
 {% block content %}
   <h1>Allineamento di «{{ app.nome }}»</h1>
   {% if not aperto %}
@@ -58,5 +60,4 @@
       </p>
     </form>
   {% endif %}
-  <p><a href="{% url 'newsletter:app' app.pk %}">Torna a «{{ app.nome }}»</a></p>
 {% endblock %}

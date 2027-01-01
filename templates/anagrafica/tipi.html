@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% load timone %}
 {% block page_title %}Tipi di incarico{% endblock %}
+{% block percorso %}{% percorso "Tipi di incarico" da="anagrafica:incarichi" %}{% endblock %}
 {% block content %}
-  <p><a href="{% url 'anagrafica:incarichi' %}">Torna agli incarichi</a></p>
   {% intestazione "Tipi di incarico" icona="sliders" %}
     <a href="{% url 'anagrafica:tipo_nuovo' %}" class="btn-solid theme-primary">{% icona "plus-lg" %} Aggiungi un tipo</a>
   {% endintestazione %}

@@ -1,5 +1,7 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}{{ invio.nome }}{% endblock %}
+{% block percorso %}{% url 'newsletter:statistiche' as elenco %}{% with id=invio.app.pk|stringformat:"d" %}{% with indirizzo=elenco|add:"?app="|add:id %}{% percorso invio.nome "Statistiche" indirizzo %}{% endwith %}{% endwith %}{% endblock %}
 {% block content %}
   <h1>{{ invio.nome }}</h1>
   <p>{{ invio.app.nome }}, inviata il {{ invio.inviato_il|date:"d/m/Y H:i" }}.</p>
@@ -40,5 +42,4 @@
     </div>
     {% include "newsletter/_pagine.html" %}
   {% endif %}
-  <p><a href="{% url 'newsletter:statistiche' %}?app={{ invio.app.pk|stringformat:'d' }}">Tutti gli invii</a></p>
 {% endblock %}

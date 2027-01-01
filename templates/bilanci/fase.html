@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% load timone %}
 {% block page_title %}{{ bilancio.get_fase_display }} – {{ evento.titolo }}{% endblock %}
+{% block percorso %}{% url 'bilanci:evento' evento.pk as url_1 %}{% percorso bilancio.get_fase_display evento.titolo url_1 %}{% endblock %}
 {% block content %}
-  <p><a href="{% url 'bilanci:evento' evento.pk %}">{{ evento.titolo }}</a></p>
   <h1>{{ bilancio.get_fase_display }}</h1>
   {% if bilancio.inviato_il %}
     <div class="alert theme-success">Inviato il {{ bilancio.inviato_il|date:"d/m/Y H:i" }}: non si può più modificare.</div>

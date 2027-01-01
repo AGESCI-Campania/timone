@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% load timone %}
 {% block page_title %}Invio del {{ fase }}{% endblock %}
+{% block percorso %}{% url 'bilanci:fase' evento.pk fase as url_1 %}{% url 'bilanci:evento' evento.pk as url_2 %}{% percorso "Invio" evento.titolo url_2 fase|capfirst url_1 %}{% endblock %}
 {% block content %}
-  <p><a href="{% url 'bilanci:fase' evento.pk fase %}">Torna alla compilazione</a></p>
   <h1>Invio del {{ fase }}</h1>
   <p>«{{ evento.titolo }}». Con l'invio la compilazione si chiude e nasce il PDF da caricare su BuonaCaccia. Se poi serve una correzione, solo la segreteria può riaprire.</p>
   <dl>

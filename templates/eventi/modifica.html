@@ -1,5 +1,7 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}{% if evento %}Correggi l'evento{% else %}Nuovo evento{% endif %}{% endblock %}
+{% block percorso %}{% if evento %}{% url 'bilanci:evento' evento.pk as evento_url %}{% percorso "Correggi" evento.titolo evento_url %}{% else %}{% percorso "Nuovo evento" %}{% endif %}{% endblock %}
 {% block content %}
   <h1>{% if evento %}Correggi l'evento{% else %}Nuovo evento{% endif %}</h1>
   {% if evento %}<p>Se togli un capocampo cadono anche la delega che ha dato e, se era il compilatore, il suo compito.</p>{% endif %}

@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% load timone %}
 {% block page_title %}Conservazione dei dati{% endblock %}
+{% block percorso %}{% percorso "Conservazione dei dati" apri="conservazione-dei-dati" %}{% endblock %}
 {% block content %}
-  <p><a href="{% url 'core:impostazioni' %}?apri=conservazione-dei-dati#conservazione-dei-dati">Impostazioni</a></p>
-  {% intestazione "Conservazione dei dati" icona="clock-history" %}{% endintestazione %}
+  {% intestazione "Conservazione dei dati" icona="clock-history" %}{% guida "manuale:impostazioni#conservazione-dei-dati" %}{% endintestazione %}
   <p>Una volta al giorno Timone toglie da solo i dati scaduti. Non si può annullare.</p>
   <table class="table sm:table-stacked">
     <thead><tr><th scope="col">Dati</th><th scope="col">Quanto durano</th></tr></thead>

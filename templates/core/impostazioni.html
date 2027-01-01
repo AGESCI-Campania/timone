@@ -10,6 +10,7 @@
         <div class="timone-sezioni__corpo">
           {% if s.pannello.descrizione %}<p>{{ s.pannello.descrizione }}</p>{% endif %}
           {% if s.pannello.template %}{% include s.pannello.template with extra=s.extra %}{% endif %}
+          {% if s.pannello.guida %}<p>{% guida s.pannello.guida %}</p>{% endif %}
           {% if s.form %}
             <form method="post">
               {% csrf_token %}

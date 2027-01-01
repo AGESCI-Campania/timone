@@ -2,7 +2,6 @@
 {% load timone %}
 {% block page_title %}Assegna un ruolo{% endblock %}
 {% block content %}
-  <p><a href="{% url 'accounts:utenti' %}">Utenti e ruoli</a></p>
   {% intestazione "Assegna un ruolo" icona="person-plus" testo="Qui si assegnano gli incaricati dei centri di costo e la redazione della newsletter. Segreteria e amministratori si gestiscono su Sestante; Incaricati regionali all'Organizzazione e Responsabili regionali seguono gli incarichi." %}{% endintestazione %}
   <form method="get">
     <p><label for="q">Nome, cognome o codice socio</label> <input type="search" id="q" name="q" value="{{ q }}" class="form-control" required></p>

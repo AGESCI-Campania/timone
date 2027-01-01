@@ -3,6 +3,7 @@
 {% block page_title %}Impostazioni delle note spese{% endblock %}
 {% block content %}
   <h1>Impostazioni delle note spese</h1>
+  <p>{% guida "manuale:verifica-note#categorie-e-tariffe" %}</p>
   <form method="post" class="mb-7">{% csrf_token %}{{ form.as_p }}<button class="btn-solid theme-primary">Salva</button></form>
 
   <h2>Tariffe chilometriche</h2>
