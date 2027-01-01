@@ -29,6 +29,19 @@ Authentik.
 | Timone – Amministrazione regionale | `timone` | `https://segreteria.agescicampania.net/accounts/oidc/sestante/login/callback/` | `provider-timone.yaml` | in sviluppo; immagine del profilo (scope `avatar`); inviti (§ 10): con l'account `svc-timone` |
 ```
 
+## 3. Lettura degli account da Timone (facoltativa)
+
+Serve alla pagina «Account e piattaforme»: chi è in `gestione-utenti` legge gli account con i propri permessi.
+
+1. Copiare [`provider-timone-account.yaml`](provider-timone-account.yaml) in `blueprints/`.
+2. In `scripts/_sestante.sh` aggiungere `local/provider-timone-account.yaml` all'elenco `BLUEPRINTS`, **dopo**
+   `local/rbac-gestione-utenti.yaml`: serve già il gruppo `gestione-utenti`.
+3. Aggiornare Sestante e copiare in `/opt/timone/.env` Client ID e Client Secret di «Timone AGESCI Campania -
+   account» come `SESTANTE_ACCOUNT_CLIENT_ID` e `SESTANTE_ACCOUNT_CLIENT_SECRET`, poi `docker compose up -d`.
+
+Lo scope `goauthentik.io/api` dà al token gli stessi poteri della persona, non solo la lettura: Timone
+legge soltanto, ma per questo il provider è separato, senza refresh token e con una durata di 15 minuti.
+
 ## Token degli inviti fuori da `.env`
 
 Timone conserva il token cifrato nel proprio database (deroga approvata da Andrea Bruno il 31/12/2026). Il

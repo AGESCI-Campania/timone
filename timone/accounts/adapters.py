@@ -59,7 +59,7 @@ def sessione_da_sestante(request: Any, utente: Any) -> bool:
     )
 
 
-def _gruppi(extra_data: Any) -> list[Any]:
+def gruppi_ricevuti(extra_data: Any) -> list[Any]:
     dati = extra_data if isinstance(extra_data, dict) else {}
     dati = dati.get("userinfo") or dati.get("id_token") or {}
     gruppi = dati.get("groups") if isinstance(dati, dict) else None
@@ -154,7 +154,7 @@ class TimoneSocialAccountAdapter(DefaultSocialAccountAdapter):
         inviti.segna_usato(utente)
         if not collegamenti.collega_per_email(utente):
             sincronizza_ruoli_da_incarichi()
-        allinea_ruoli_globali(utente, _gruppi(sociallogin.account.extra_data))
+        allinea_ruoli_globali(utente, gruppi_ricevuti(sociallogin.account.extra_data))
         foto.allinea(utente, getattr(sociallogin, "foto_ricevuta", foto.FotoRicevuta()))
 
     def on_authentication_error(

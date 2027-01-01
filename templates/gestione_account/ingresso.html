@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block page_title %}Account e piattaforme{% endblock %}
+{% block content %}
+  <h1>Account e piattaforme</h1>
+  {% if scaduto %}<div class="alert theme-warning" role="status"><p>La sessione con Sestante è scaduta: dura al massimo 15 minuti.</p></div>{% endif %}
+  <p>Qui vedi gli account di Sestante, le piattaforme in cui ogni persona può entrare e i ruoli che ha. Non si modifica niente.</p>
+  <p>Gli account si leggono con i tuoi permessi: serve un passaggio da Sestante.</p>
+  <p><a href="{% url 'gestione_account:entra' %}" class="btn-solid theme-primary">Continua con Sestante</a></p>
+{% endblock %}

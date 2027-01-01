@@ -308,6 +308,23 @@ Approvata il 30/12/2026 (P-02, P-13).
 - Anagrafica e consensi: **AGESCI APS nazionale**; la Regione li tratta su delega. Andrea ha
   confermato la delega il 30/12/2026.
 
+### D-79 — Accessi e ruoli sulle altre piattaforme
+Approvata da Andrea il 01/01/2027. Contratto:
+[`INTEGRAZIONE-RUOLI.md`](https://raw.githubusercontent.com/AGESCI-Campania/agesci-campania-linee-guida/main/docs/INTEGRAZIONE-RUOLI.md)
+versione 1, di cui Timone è l'unico client.
+- Chi è nel gruppo `gestione-utenti` di Sestante vede, **in sola lettura**, gli account di Sestante, le
+  piattaforme in cui ogni persona può entrare e i ruoli che ha lì. Nessun altro ruolo di Timone, nemmeno
+  l'amministratore, apre la pagina senza quel gruppo; non vale impersonando né per il superutente.
+- Gli account si leggono con i permessi della persona collegata: provider separato `timone-account`,
+  accesso di 15 minuti senza rinnovo, token cifrato nella sessione e revocato all'uscita.
+- I ruoli locali si chiedono alle piattaforme solo dal server e solo all'apertura della scheda. **Non se ne
+  salva copia**, nemmeno in cache o nei log.
+- Le piattaforme sono un elenco in `.env`: codice, nome, indirizzo https e token. Aggiungerne una non
+  richiede codice.
+- Errore, manutenzione, risposta non valida o oltre 3 secondi: «non disponibile», mai «nessun ruolo». Con
+  `non_trovata`: «nessun ruolo comunicato».
+- Senza configurazione la pagina non compare. Le modifiche agli account richiedono una decisione a parte.
+
 ---
 
 ## 4. Decisioni: bilancio eventi
@@ -738,6 +755,8 @@ Un solo modulo per i permessi e una sola funzione di visibilità per ogni oggett
 | Redazione | — | — | pubblici, segmenti, statistiche aggregate | nomi delle liste e numeri |
 | Amministratore | tutto | tutto | tutto, comprese le chiavi | tutto |
 
+«Account e piattaforme» (D-79) fa eccezione: la apre solo chi è in `gestione-utenti` su Sestante.
+
 Ogni capo mantiene i permessi della riga «Capo» qualunque altro ruolo abbia. Un permesso nuovo non
 specificato va solo all'amministratore. Accessi, inviti, ruoli locali e incarichi: segreteria e
 amministratore.
@@ -839,6 +858,7 @@ funzioni. Email con i `MAILERS`, dopo la conferma della transazione.
 | IBAN, spese, giustificativi | no | Drive condiviso della Regione |
 | Targhe, tratte, passeggeri | no | OpenRouteService riceve coordinate e, per l'estero, il nome della località; mai targhe o persone |
 | Bilanci evento | no: solo numeri dei partecipanti | PDF scaricati dai capicampo |
+| Account di Sestante e ruoli sulle piattaforme (D-79) | ruoli dei minorenni mai comunicati | identificativo ed email della persona aperta, alle piattaforme che comunicano i ruoli. Niente si conserva |
 
 Integrazioni, elenco completo: Sestante, Gmail API o SMTP, OpenRouteService, Google Drive, OneSignal, Google
 Gruppi. BuonaStrada e BuonaCaccia solo tramite file e link.

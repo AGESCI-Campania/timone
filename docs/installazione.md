@@ -151,6 +151,13 @@ Si possono configurare anche dopo: senza, Timone parte lo stesso.
   applicato il blueprint su Sestante, copiare in `.env` `SOCIAL_SESTANTE_CLIENT_ID` e
   `SOCIAL_SESTANTE_CLIENT_SECRET`; finché sono vuoti il pulsante «Accedi con SSO AGESCI Campania» è
   nascosto.
+- **Account e piattaforme** (facoltativo): serve un secondo provider su Sestante, già pronto in
+  [`docs/consegne/sestante.md`](consegne/sestante.md). Togliere il commento a `SESTANTE_ACCOUNT_CLIENT_ID` e
+  `SESTANTE_ACCOUNT_CLIENT_SECRET` e, per i ruoli, a `RUOLI_PIATTAFORME` e alle tre variabili di ogni
+  piattaforma che aderisce al contratto
+  [`INTEGRAZIONE-RUOLI.md`](https://raw.githubusercontent.com/AGESCI-Campania/agesci-campania-linee-guida/main/docs/INTEGRAZIONE-RUOLI.md).
+  Se manca qualcosa Timone parte lo stesso e lo scrive nei log all'avvio; quella piattaforma risulta
+  «Non disponibile».
 - **Notifiche push**: le chiavi VAPID le genera `installa.sh`, non c'è altro da fare. Il server deve
   poter chiamare in uscita i servizi push di Google, Mozilla, Apple e Microsoft.
 

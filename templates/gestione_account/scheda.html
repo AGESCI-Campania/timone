@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block page_title %}{{ persona.nome|default:"Account" }}{% endblock %}
+{% block content %}
+  <p><a href="{% url 'gestione_account:elenco' %}">Account e piattaforme</a></p>
+  {% if errore %}
+    <h1>Account</h1>
+    <div class="alert theme-warning" role="status"><p>Sestante non risponde. <a href="{% url 'gestione_account:scheda' pk %}">Riprova</a></p></div>
+  {% else %}
+    <h1>{{ persona.nome }}</h1>
+    {% if not persona.attiva %}<div class="alert theme-danger"><p>Account disattivato: non può entrare in nessuna piattaforma.</p></div>{% endif %}
+    <p>Email: {{ persona.email|default:"–" }}<br>
+      Ultimo accesso a Sestante: {% if persona.ultimo_accesso %}{{ persona.ultimo_accesso|date:"d/m/Y H:i" }}{% else %}mai{% endif %}<br>
+      Ruoli globali: {{ persona.ruoli_globali|join:", "|default:"nessuno" }} <span class="fg-2">(si cambiano su Sestante)</span><br>
+      Capo collegato in Timone: {{ capo.nome_completo|default:"nessuno" }}</p>
+
+    <h2 class="mt-7">Piattaforme</h2>
+    <h3 class="mt-5">Timone</h3>
+    <p>{% if entra_in_timone %}Può entrare{% else %}Non può entrare{% endif %}</p>
+    {% include "gestione_account/_esito.html" %}
+    {% for p in piattaforme %}
+      <h3 class="mt-5">{{ p.piattaforma.nome }}</h3>
+      <p>{% if p.entra %}Può entrare{% else %}Non può entrare{% endif %}</p>
+      <div data-ruoli aria-live="polite" hx-get="{% url 'gestione_account:ruoli' persona.pk p.piattaforma.codice %}" hx-trigger="load">
+        <p class="fg-2">Lettura dei ruoli…</p>
+      </div>
+    {% endfor %}
+    <p class="fg-2 mt-7">I ruoli si leggono ora dalle piattaforme e non si conservano. Le piattaforme che non compaiono non li comunicano.</p>
+  {% endif %}
+{% endblock %}

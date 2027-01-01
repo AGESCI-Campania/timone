@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block page_title %}Account e piattaforme{% endblock %}
+{% block content %}
+  <h1>Account e piattaforme</h1>
+  <form method="post" class="row g-5 mb-5">
+    {% csrf_token %}
+    <div class="col-12 md:col-8"><div class="form-field">
+      <label for="q">Nome o email</label>
+      <input class="form-control" type="search" id="q" name="q" value="{{ q }}" maxlength="200">
+    </div></div>
+    <div class="col-12 md:col-4"><div class="form-field">
+      <label for="stato">Stato</label>
+      <select class="form-control" id="stato" name="stato">
+        {% for valore, nome in stati %}<option value="{{ valore }}"{% if valore == stato %} selected{% endif %}>{{ nome }}</option>{% endfor %}
+      </select>
+    </div></div>
+    <div class="col-12"><button type="submit" class="btn-solid theme-primary">Cerca</button> <span class="fg-2">Senza nome si vedono tutti: può servire qualche secondo.</span></div>
+  </form>
+  {% if errore %}
+    <div class="alert theme-warning" role="status"><p>Sestante non risponde: riprova fra poco.</p></div>
+  {% elif cercato %}
+    <p class="fg-2" role="status">{{ pagina.totale }} account</p>
+    {% if pagina.persone %}
+      <div class="contains-inline">
+        <table class="table sm:table-stacked">
+          <thead><tr><th scope="col">Persona</th><th scope="col">Email</th><th scope="col">Stato</th><th scope="col">Può entrare in</th></tr></thead>
+          <tbody>
+            {% for p in pagina.persone %}
+              <tr>
+                <td><a href="{% url 'gestione_account:scheda' p.pk %}">{{ p.nome }}</a></td>
+                <td data-cell="Email">{{ p.email|default:"–" }}</td>
+                <td data-cell="Stato">{% if p.attiva %}Attivo{% else %}<span class="badge theme-danger">Disattivato</span>{% endif %}</td>
+                <td data-cell="Può entrare in">{% if not p.attiva %}Nessuna piattaforma{% elif p.consentite is None %}Tutte le piattaforme{% else %}{% for codice in p.consentite %}{{ codice|capfirst }}{% if not forloop.last %}, {% endif %}{% empty %}Nessuna piattaforma{% endfor %}{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if pagina.pagine > 1 %}
+        <form method="post" class="mt-5">
+          {% csrf_token %}
+          <input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="stato" value="{{ stato }}">
+          {% if pagina.numero > 1 %}<button type="submit" name="pagina" value="{{ pagina.numero|add:'-1' }}" class="btn-outline theme-secondary">Precedente</button>{% endif %}
+          <span>Pagina {{ pagina.numero }} di {{ pagina.pagine }}</span>
+          {% if pagina.numero < pagina.pagine %}<button type="submit" name="pagina" value="{{ pagina.numero|add:'1' }}" class="btn-outline theme-secondary">Successiva</button>{% endif %}
+        </form>
+      {% endif %}
+    {% else %}<p>Nessun account trovato.</p>{% endif %}
+  {% endif %}
+{% endblock %}

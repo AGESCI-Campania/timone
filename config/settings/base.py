@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "timone.pubblici",
     "timone.newsletter",
     "timone.gruppi_google",
+    "timone.gestione_account",
     # Tema regionale: prima di allauth, altrimenti i suoi template non valgono
     "agesci_theme",
     "django.contrib.admin",
@@ -211,6 +212,24 @@ if SOCIAL_SESTANTE_CLIENT_ID and SOCIAL_SESTANTE_CLIENT_SECRET:
             }
         ],
     }
+# Account e piattaforme (D-79). Senza credenziali la pagina non esiste. Provider separato da quello
+# dell'accesso: dà un token per le API di Sestante, con i permessi di chi è collegato
+SESTANTE_ACCOUNT_CLIENT_ID = env.str("SESTANTE_ACCOUNT_CLIENT_ID", default="")
+SESTANTE_ACCOUNT_CLIENT_SECRET = env.str("SESTANTE_ACCOUNT_CLIENT_SECRET", default="")
+# Piattaforme che comunicano i ruoli locali (contratto INTEGRAZIONE-RUOLI.md delle linee guida):
+# RUOLI_PIATTAFORME=tana,plancia e, per ognuna, RUOLI_TANA_NOME, RUOLI_TANA_URL, RUOLI_TANA_TOKEN
+RUOLI_PIATTAFORME: list[dict[str, str]] = [
+    {
+        "codice": codice,
+        "nome": env.str(f"RUOLI_{nome}_NOME", default=codice.capitalize()),
+        "indirizzo": env.str(f"RUOLI_{nome}_URL", default=""),
+        "token": env.str(f"RUOLI_{nome}_TOKEN", default=""),
+    }
+    for codice in dict.fromkeys(
+        c.strip().lower() for c in env.list("RUOLI_PIATTAFORME", default=[]) if c.strip()
+    )
+    for nome in [codice.upper().replace("-", "_")]
+]
 SOCIALACCOUNT_ADAPTER = "timone.accounts.adapters.TimoneSocialAccountAdapter"
 SOCIALACCOUNT_AUTO_SIGNUP = False  # solo Sestante crea utenti: lo decide l'adapter
 SOCIALACCOUNT_EMAIL_REQUIRED = True
