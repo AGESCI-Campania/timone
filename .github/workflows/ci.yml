@@ -76,3 +76,12 @@ jobs:
           docker compose -f docker-compose.dev.yml config --quiet
       - name: Build delle immagini
         run: docker compose build web nginx
+
+  manuale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Manuale d'uso (come Read the Docs, avvisi = errori)
+        # --prerelease=allow: furo dipende da una beta di sphinx-basic-ng
+        run: uv run --no-project --prerelease=allow --python 3.12 --with-requirements manuale/requirements.txt sphinx-build -W -q -b html manuale /tmp/manuale

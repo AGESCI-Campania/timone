@@ -41,7 +41,7 @@ da fare».
 2. Premi «Salva e usa…». Vale l'ultimo modo salvato.
 3. Premi «Invia un'email di prova». Arriva all'indirizzo dei tuoi avvisi. Se non parte leggi il motivo.
 
-- Come preparare la chiave di Google o i dati del server: [guida all'invio delle email](../docs/email.md).
+- Come preparare la chiave di Google o i dati del server: [guida all'invio delle email](https://github.com/AGESCI-Campania/timone/blob/main/docs/email.md).
 - Se cambi server o utente devi riscrivere la password.
 - «Nessuna» sicurezza vuol dire che messaggi e password viaggiano in chiaro: evitala.
 - «Spegni l'invio» ferma tutte le email. I dati restano salvati.
@@ -53,10 +53,10 @@ Apri «Impostazioni» → «Collegamenti». Per ogni servizio vedi se è «confi
 
 | Collegamento | Che cosa inserire |
 | --- | --- |
-| Mailing list su Google Gruppi | dominio, casella proprietaria e [chiave](../docs/google-gruppi.md) |
-| Copie delle note spese su Google Drive | identificativo del Drive e [chiave](../docs/google-drive.md) |
+| Mailing list su Google Gruppi | dominio, casella proprietaria e [chiave](https://github.com/AGESCI-Campania/timone/blob/main/docs/google-gruppi.md) |
+| Copie delle note spese su Google Drive | identificativo del Drive e [chiave](https://github.com/AGESCI-Campania/timone/blob/main/docs/google-drive.md) |
 | Distanze stradali | la chiave di OpenRouteService |
-| Avvisi di disiscrizione dalla newsletter | il segreto: «Genera un segreto nuovo», poi [copialo su OneSignal](../docs/newsletter.md) |
+| Avvisi di disiscrizione dalla newsletter | il segreto: «Genera un segreto nuovo», poi [copialo su OneSignal](https://github.com/AGESCI-Campania/timone/blob/main/docs/newsletter.md) |
 | Inviti su Sestante | il token degli inviti |
 | Avvisi degli errori | gli indirizzi di chi deve sapere che una pagina si è interrotta, uno per riga |
 

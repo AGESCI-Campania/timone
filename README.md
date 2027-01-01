@@ -7,17 +7,16 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1.svg?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![uv](https://img.shields.io/badge/packaged%20with-uv-DE5FE9.svg?logo=uv&logoColor=white)](https://github.com/astral-sh/uv)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[![Linee guida](https://img.shields.io/badge/linee%20guida-v1.1-6F2C91.svg)](https://github.com/AGESCI-Campania/agesci-campania-linee-guida)
-[![Stato](https://img.shields.io/badge/stato-F0%20impianto-orange.svg)](docs/Timone_Progettazione.md)
+[![Linee guida](https://img.shields.io/badge/linee%20guida-v1.4-6F2C91.svg)](https://github.com/AGESCI-Campania/agesci-campania-linee-guida)
+[![Stato](https://img.shields.io/badge/stato-in%20prova-orange.svg)](docs/Timone_Progettazione.md)
 
 Piattaforma amministrativa di **AGESCI Regione Campania**: bilancio degli eventi, note spese, newsletter e
 gruppi Google, sopra un'unica anagrafica con incarichi, ruoli e accessi.
 
 La usano i capi della Campania, i capicampo, la segreteria regionale, gli incaricati regionali e la
-redazione della newsletter. Si entrerà con l'account SSO AGESCI Campania.
+redazione della newsletter. Si entra con l'account SSO AGESCI Campania.
 
-> **Stato**: è pronto solo l'impianto. Le funzioni arrivano una fase alla volta e vanno in produzione
-> tutte insieme.
+> **Stato**: le funzioni sono complete; sono in corso le prove prima della `v1.0.0` e della produzione.
 
 ## Stack
 
@@ -42,6 +41,7 @@ Senza mise i comandi equivalenti sono in [`mise.toml`](mise.toml).
 
 ## Documentazione
 
+- [Manuale d'uso](manuale/index.md)
 - [Specifica](docs/Timone_Progettazione.md)
 - [Installazione e aggiornamento sul server](docs/installazione.md)
 - [Guida per gli agenti](CLAUDE.md)

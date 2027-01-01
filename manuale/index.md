@@ -53,3 +53,41 @@ Gli Incaricati regionali all'Organizzazione. Se i due posti sono vacanti, i Resp
 - Aggiornare il sito, collegare le app della newsletter, impostare il riepilogo:
   [Amministratore](amministratore.md).
 - Tutto ciò che fa la segreteria: vedi sopra.
+
+```{toctree}
+:hidden:
+:caption: Tutti
+
+accesso
+profilo
+```
+
+```{toctree}
+:hidden:
+:caption: Rimborsi e bilanci
+
+nota-spese
+anticipi
+bilanci-eventi
+verifica-note
+centri-di-costo
+```
+
+```{toctree}
+:hidden:
+:caption: Segreteria e redazione
+
+anagrafica
+utenti-e-ruoli
+eventi-segreteria
+mailing-list
+newsletter
+impostazioni
+```
+
+```{toctree}
+:hidden:
+:caption: Amministratore
+
+amministratore
+```

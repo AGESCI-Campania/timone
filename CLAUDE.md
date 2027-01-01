@@ -10,7 +10,7 @@ prima di avviare il lavoro e ogni volta che si toccano struttura, stack, autenti
 rilascio (versione sempre aggiornata):
 <https://raw.githubusercontent.com/AGESCI-Campania/agesci-campania-linee-guida/main/docs/LINEE-GUIDA.md>
 
-- **Linee guida: v1.3** — se la versione pubblicata è più recente, leggere le «Azioni per i
+- **Linee guida: v1.4** — se la versione pubblicata è più recente, leggere le «Azioni per i
   progetti» nel suo `CHANGELOG.md` e segnalarle all'utente; non applicarle senza conferma.
 - **Archetipo**: **A**, Django con interfaccia server-rendered e tema AGESCI (§ 5.3).
 - Contratti vincolanti (leggerli prima di toccare compose, nginx, impostazioni HTTP, script, login):
@@ -123,7 +123,7 @@ templates/     base.html (estende agesci_theme/base.html)
 deploy/        entrypoint.sh, nginx/ (nginx interno, solo HTTP)
 scripts/       installa.sh, aggiorna.sh, backup.sh, _comune.sh (copia identica dal frontend), _timone.sh
 docs/          Timone_Progettazione.md, installazione.md
-manuale/       manuale d'uso per ruolo (dalla prima fase con funzioni per gli utenti)
+manuale/       manuale d'uso per ruolo, pubblicato con Sphinx su Read the Docs (conf.py, .readthedocs.yaml)
 note/          appunti privati, esclusi da git
 ```
 
