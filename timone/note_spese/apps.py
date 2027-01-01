@@ -15,16 +15,19 @@ class NoteSpeseConfig(AppConfig):
         from timone.core.management.commands.dati_iniziali import CARICAMENTI
         from timone.core.management.commands.scheduler import LAVORI
         from timone.core.menu import Sezione, Voce, registra_sezione
+        from timone.core.storico import DURANO_QUANTO_L_OGGETTO
         from timone.core.testi import registra_modello
         from timone.eventi.services import UNIONE
 
         from . import anticipi, caricamento, conservazione, conti, copie, promemoria, visibilita
         from .compiti import da_fare
         from .interfacce import piattaforma
+        from .models import Anticipo, NotaSpese
         from .testi import MODELLI
         from .transizioni import DOPO_LIQUIDAZIONE, puo_cambiare_regola, sposta_evento
 
         CARICAMENTI.append(caricamento.note_spese)
+        DURANO_QUANTO_L_OGGETTO.extend((NotaSpese, Anticipo))
         NOTE_LIQUIDATE.append(conti.totale_liquidato_evento)
         UNIONE.extend((sposta_evento, anticipi.sposta_evento))  # prima le note
         FONTI_SPESO.append(conti.speso)

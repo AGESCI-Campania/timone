@@ -66,9 +66,12 @@ Timone toglie da solo i dati scaduti. **Non si può annullare.**
 | Rover e Scolte | 12 mesi dall'ultimo import |
 | Statistiche della newsletter per persona | 24 mesi |
 | Log degli accessi | 12 mesi |
+| Richieste di accesso già decise | 12 mesi dalla decisione |
+| Account non collegati a un capo | 24 mesi dall'ultimo accesso, se non hanno ruoli |
+| Storico delle operazioni | 10 anni dalla fine dell'anno scout |
 | File degli import dei capi | 30 giorni |
 | File degli import degli eventi | 30 giorni |
 | Liste temporanee: gruppo, ragazzi e file caricati | un mese dopo la data di chiusura |
 
 «Che cosa è stato tolto» dice quanti dati, mai di chi. Le liste temporanee non compaiono in quel registro:
-la segreteria viene avvisata alla chiusura. Vedi [Mailing list](mailing-list.md).
+la segreteria viene avvisata alla chiusura. Un account scaduto resta nello storico, ma senza nome né email. Vedi [Mailing list](mailing-list.md).

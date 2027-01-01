@@ -1,6 +1,7 @@
 # Decisioni prese durante lo sviluppo
 
-Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Andrea le rivede alla fine di F10.
+Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Quelle in sospeso le ha decise Andrea il
+1° gennaio 2027.
 
 | Fase | Dubbio | Scelta fatta | Come si cambia |
 |---|---|---|---|
@@ -19,7 +20,9 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Andrea le rive
 | F2 | Chi può usare Timone al posto di un altro | Segreteria e amministratori; la segreteria non può farlo con Incaricati all'Organizzazione, Responsabili regionali e amministratori, perché verificherebbe e autorizzerebbe da sola le note | `rango` in `accounts/permessi.py` |
 | F2 | Chi gestisce gli account | La segreteria tutti, tranne gli amministratori e sé stessa. **Da valutare**: può anche correggere email e collegamento di un Incaricato all'Organizzazione; resta nello storico | `puo_gestire` in `accounts/permessi.py` |
 | F2 | Richieste di accesso pubbliche | Risposta sempre uguale; la verifica avviene dopo ed elimina quelle sbagliate. 5 l'ora per indirizzo, 300 in tutto | `accounts/richieste.py`, `views_profilo.py` |
-| F2 | Conservazione delle richieste di accesso decise | Non prevista dalla specifica: per ora restano fino all'anonimizzazione del capo. **Da decidere** | `accounts/anonimizzazione.py` |
+| F2 | Conservazione delle richieste di accesso decise | 12 mesi dalla decisione, con le loro voci dello storico; chi aspetta una risposta resta in coda | `elimina_richieste_vecchie` in `accounts/anonimizzazione.py` |
+| F11 | Account non collegati a un capo | Anonimi 24 mesi dopo l'ultimo accesso, se non hanno ruoli. I ruoli dati da Sestante non contano e si chiudono: Timone li ricalcola solo a un accesso, quindi a chi lascia la segreteria resterebbero per sempre | `account_scaduti` in `accounts/anonimizzazione.py` |
+| F11 | Durata dello storico | 10 anni scout interi. Le voci di note, anticipi, bilanci, eventi e beneficiari non soci restano finché esiste l'oggetto | `elimina_scaduto` in `core/storico.py` |
 | F2 | Ruolo tolto su Sestante | Vale dal prossimo accesso; per bloccare subito si disattiva l'account | `accounts/adapters.py` |
 | F2 | Email cambiata su Sestante | Si aggiorna anche su Timone, se è libera | `accounts/adapters.py` |
 | F2 | Informativa sulla privacy | La segreteria prepara la bozza, la pubblica solo l'amministratore e solo senza parti da completare | `core/informativa.py` |
@@ -49,9 +52,9 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Andrea le rive
 | F5 | Anno chiuso | Non si riapre | `chiudi_anno` in `note_spese/transizioni.py` |
 | F5 | Eventi creati dai capi | Si uniscono solo quelli non ancora convalidati | `note_spese/piattaforma_timone.py` |
 | F5 | Avvisi sulle note | Motivi e dettagli solo nell'email; la notifica sul telefono dice solo che cosa è successo | `avvisa` in `note_spese/piattaforma_timone.py` |
-| F3 | Dichiarazione in perdita, con l'IBAN dei capicampo (**da confermare**) | La scaricano solo capicampo, delegati e segreteria; Incaricati all'Organizzazione e Responsabili regionali vedono che c'è ma non la aprono | `puo_scaricare` in `bilanci/documenti.py` |
+| F3 | Dichiarazione in perdita, con l'IBAN dei capicampo | La scaricano solo capicampo, delegati e segreteria; Incaricati all'Organizzazione e Responsabili regionali vedono che c'è ma non la aprono | `puo_scaricare` in `bilanci/documenti.py` |
 | F3 | Avanzo con l'IBAN della Regione non ancora inserito | Il consuntivo si invia lo stesso; la dichiarazione si crea dopo con un pulsante | `genera_dichiarazione` in `bilanci/documenti.py` |
-| F3 | Statistiche (**da confermare**) | Non ripetono due errori del foglio 10 del modello (quote di BuonaCaccia contate due volte, colonna della banca ignorata): i totali possono essere diversi dall'Excel. Ci sono tutti e sei i campi della segreteria del modello | `contesto_statistiche` in `bilanci/documenti.py` |
+| F3 | Statistiche | Non ripetono due errori del foglio 10 del modello (quote di BuonaCaccia contate due volte, colonna della banca ignorata): i totali possono essere diversi dall'Excel. Ci sono tutti e sei i campi della segreteria del modello | `contesto_statistiche` in `bilanci/documenti.py` |
 | F3 | Quote a consuntivo | Tutte in cassa o in banca, anche dove il modello annerisce la banca; a preventivo solo cassa | `bilanci/voci.py` |
 | F3 | Delega per un evento | Una alla volta per capocampo, a un capo indicato con codice socio e cognome; senza data di fine dell'evento non scade | `eventi/services.py` |
 | F3 | «Consuntivo da compilare» | Comincia quando si indica il primo compilatore del consuntivo | `stato` in `bilanci/transizioni.py` |
@@ -64,10 +67,10 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Andrea le rive
 | F3 | Capicampo, delegati e compilatori di bilanci inviati | Restano identificabili per 10 anni, come chi ha note spese | `capo_trattenuto` in `bilanci/services.py` |
 | F10 | Da quando si contano i 24 mesi dei capi | Dalla fine (30 settembre) dell'ultimo anno scout di censimento, e solo per chi non è più attivo dopo un import: senza import nessuno scade | `scaduti` in `anagrafica/anonimizzazione.py` |
 | F10 | Registro della conservazione | Data, tipo di dato e quantità; lo vede la segreteria nelle impostazioni | `core/conservazione.py` |
-| F10 | Log degli accessi | Accessi riusciti nel database e file di log già ruotati, dopo 12 mesi; lo storico delle azioni resta | `togli_accessi_vecchi` in `core/conservazione.py` |
-| F8 | Disiscritto da un'app, presente in un import per l'altra (**da confermare**) | Non viene aggiunto a nessuna app | `Fuori` in `newsletter/iscritti.py` |
+| F10 | Log degli accessi | Accessi riusciti nel database e file di log già ruotati, dopo 12 mesi; lo storico delle azioni ha una durata propria | `togli_accessi_vecchi` in `core/conservazione.py` |
+| F8 | Disiscritto da un'app, presente in un import per l'altra | La disiscrizione vale solo per quella app: nell'altra entra come iscritto nuovo. Chi si era disiscritto mentre stava nell'app sbagliata resta fuori da tutte e due, perché aveva rifiutato la newsletter dell'altra | `Fuori` in `newsletter/iscritti.py` |
 | F8 | Si disiscrive un indirizzo usato da più persone | Restano fuori tutte, anche se cambiano email | `escludi` in `newsletter/iscritti.py` |
-| F8 | Persone su OneSignal che non sono in anagrafica (**da confermare**) | Restano, ma senza le etichette di Timone: non entrano nei segmenti | `_pulisci` in `newsletter/sincronizzazione.py` |
+| F8 | Persone su OneSignal che non sono in anagrafica | Restano, ma senza le etichette di Timone: non entrano nei segmenti | `_pulisci` in `newsletter/sincronizzazione.py` |
 | F8 | Chi non è più censito | Resta iscritto ma perde l'etichetta della branca, che ogni segmento richiede | `newsletter/etichette.py` |
 | F8 | Persona con più incarichi | Su OneSignal va solo il principale, il primo nell'ordine dei tipi di incarico | `_capi` in `newsletter/iscritti.py` |
 | F8 | Capo senza consenso all'iscrizione (2A) | Non si iscrive; se c'era, si toglie | `_capi` in `newsletter/iscritti.py` |
@@ -84,16 +87,16 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Andrea le rive
 | F6 | Nota già approvata e anticipo non ancora versato (**deciso da Andrea, 01/01/2027**) | Il versamento è bloccato: si paga la nota e si annulla l'anticipo | `eroga` in `note_spese/anticipi.py` |
 | F6 | Restituzione (**deciso da Andrea, 01/01/2027**) | Solo per intero: niente rate | `registra_restituzione` in `note_spese/anticipi.py` |
 | F6 | Anticipi di persone non socie | Non ricevono avvisi: finito l'evento compaiono fra le cose da fare della segreteria | `note_spese/compiti.py` |
-| F7 | Giorni e ora del riepilogo (**da confermare**) | Li cambia solo l'amministratore; all'inizio lunedì e giovedì dalle 8 | `cambia_riepilogo` in `note_spese/promemoria.py` |
-| F7 | Report ed esportazioni (**da confermare**) | Solo segreteria e amministratore; mai IBAN, targhe e passeggeri | `note_spese/views_segreteria.py` |
-| F7 | Nessuno in carica per autorizzare (**da confermare**) | Il riepilogo va agli amministratori | `utenti_che_autorizzano` in `note_spese/piattaforma_timone.py` |
+| F7 | Giorni e ora del riepilogo | Li cambia solo l'amministratore; all'inizio lunedì e giovedì dalle 8 | `cambia_riepilogo` in `note_spese/promemoria.py` |
+| F7 | Report ed esportazioni | Solo segreteria e amministratore; mai IBAN, targhe e passeggeri | `note_spese/views_segreteria.py` |
+| F7 | Nessuno in carica per autorizzare | Il riepilogo va agli amministratori | `utenti_che_autorizzano` in `note_spese/piattaforma_timone.py` |
 | F7 | Promemoria ai capi | Anche per le note da confermare e per gli anticipi prima dell'evento; «ultimi 15 giorni» dell'anno = dal 16 al 30 settembre; un avviso può perdersi, mai arrivare due volte | `note_spese/promemoria.py` |
 | F10 | Che cosa si elimina dopo 10 anni | Note con anticipi, giustificativi e copie su Drive; eventi con bilanci, documenti e capicampo; anche le voci dello storico di quei documenti, che contengono nomi | `note_spese/conservazione.py`, `bilanci/conservazione.py` |
 | F10 | Da quando si contano i 10 anni | Nota: l'anno più tardo fra spesa e pagamento. Anticipo: l'ultimo fatto. Nota e anticipi collegati scadono insieme. Evento: il più tardo fra la fine e l'invio dei bilanci; resta finché ha note, anticipi o liste | gli stessi file |
-| F10 | Documenti mai conclusi (**da confermare**) | Una nota non pagata si elimina lo stesso dopo 10 anni; un anticipo versato e non chiuso si conserva sempre | `note_scadute` in `note_spese/conservazione.py` |
+| F10 | Documenti mai conclusi | Una nota non pagata si elimina lo stesso dopo 10 anni; un anticipo versato e non chiuso si conserva sempre | `note_scadute` in `note_spese/conservazione.py` |
 | F10 | Note mai inviate | Si eliminano quando il capo diventa anonimo, o comunque dopo 10 anni | `dimentica_capo` in `note_spese/conservazione.py` |
 | F10 | IBAN del profilo | 24 mesi dopo l'ultimo censimento anche se un documento tiene il capo identificabile; per i non soci 24 mesi dall'ultima richiesta | `elimina_iban_scaduti` in `note_spese/conservazione.py` |
-| F10 | Beneficiari non soci (**da confermare**) | Si eliminano se non hanno più documenti e nessuno li modifica da 24 mesi: la specifica non dà un tempo | `elimina_esterni_scaduti` in `anagrafica/anonimizzazione.py` |
+| F10 | Beneficiari non soci | Si eliminano se non hanno più documenti e nessuno li modifica da 24 mesi: la specifica non dà un tempo | `elimina_esterni_scaduti` in `anagrafica/anonimizzazione.py` |
 | F10 | Log di nginx | Senza i parametri degli indirizzi, che contengono i nomi cercati; il log degli errori riporta solo quelli gravi | `deploy/nginx/default.conf.template` |
 | Sicurezza | Firme durante l'impersonificazione | Chi agisce al posto di un altro non autorizza né rimanda note e anticipi, tranne l'amministratore: altrimenti darebbe da solo le due firme | `_decide_di_persona` in `note_spese/passaggi.py` |
 | D-77 | Quando serve la conferma dell'identità (confermata da Andrea il 31/12/2026) | Per ogni nota aperta con il link quando era in bozza, anche se poi la invia la segreteria: l'IBAN può averlo scritto chiunque avesse il link. Se invia il titolare dal proprio account vale l'accesso | `da_verificare` in `note_spese/models.py`, `note_spese/inviti.py` |

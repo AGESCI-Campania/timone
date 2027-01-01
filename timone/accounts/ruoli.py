@@ -81,6 +81,11 @@ def allinea_ruoli_globali(utente: User, gruppi: Iterable[Any]) -> None:
     utente.__dict__.pop("_ruoli_attivi", None)
 
 
+def chiudi_globali(utente: User, motivo: str) -> None:
+    for ruolo in utente.ruoli.filter(origine=O.SESTANTE, chiuso_il__isnull=True):
+        _chiudi(ruolo, None, motivo)
+
+
 # --- Ruoli dagli incarichi regionali ------------------------------------------------------
 
 

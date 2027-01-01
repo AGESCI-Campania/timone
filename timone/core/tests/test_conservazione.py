@@ -7,12 +7,15 @@ from axes.models import AccessLog
 from django.urls import reverse
 from django.utils import timezone
 
+from timone.accounts.anonimizzazione import anonimizza_account_scaduti, elimina_richieste_vecchie
+from timone.accounts.models import RichiestaAccesso, Ruolo, User
 from timone.anagrafica.anonimizzazione import anonimizza_scaduti
-from timone.anagrafica.models import Censimento
+from timone.anagrafica.models import BeneficiarioEsterno, Censimento
 from timone.core import conservazione
 from timone.core.anno import anno_scout
 from timone.core.log import NOME_FILE
-from timone.core.models import RegistroConservazione
+from timone.core.models import RegistroConservazione, Storico
+from timone.core.storico import elimina_scaduto, registra
 from timone.pubblici.models import SocioGiovane
 from timone.pubblici.services import elimina_giovani_scaduti
 
@@ -61,6 +64,61 @@ def test_log_degli_accessi_dopo_12_mesi(db, settings, tmp_path):
         AccessLog.objects.filter(pk=voce.pk).update(attempt_time=_giorni_fa(giorni))
     assert conservazione.togli_accessi_vecchi() == 3  # due accessi e un file
     assert {f.name for f in tmp_path.iterdir()} == {NOME_FILE, f"{NOME_FILE}.1"}
+
+
+def test_account_senza_capo_dopo_24_mesi(crea_capo):
+    def crea(nome, giorni, **campi):
+        return User.objects.create_user(
+            f"{nome}@example.org", first_name="Ada", last_login=_giorni_fa(giorni), **campi
+        )
+
+    recente, vecchio = crea("recente", 700), crea("vecchio", 740)
+    di_un_capo, con_ruolo = crea("capo", 740, capo=crea_capo()), crea("ruolo", 740)
+    emergenza = User.objects.create_superuser("emergenza@example.org", last_login=_giorni_fa(740))
+    mai_entrato = User.objects.create_user("mai@example.org")
+    # Da Sestante il ruolo si aggiorna solo entrando: a chi lascia la segreteria resterebbe sempre
+    Ruolo.objects.create(utente=vecchio, tipo="SEGRETERIA", origine="SESTANTE")
+    Ruolo.objects.create(utente=con_ruolo, tipo="REDAZIONE_NEWSLETTER", origine="SEGRETERIA")
+    registra("prova", utente=vecchio)
+
+    assert anonimizza_account_scaduti() == 1
+    for utente in (recente, di_un_capo, con_ruolo, emergenza, mai_entrato):
+        utente.refresh_from_db()
+        assert utente.is_active and "@example.org" in utente.email
+    vecchio.refresh_from_db()
+    assert not vecchio.is_active and not vecchio.first_name and "vecchio" not in vecchio.email
+    assert not vecchio.ruoli.attivi().exists()
+    assert Storico.objects.get(azione="prova").utente == vecchio
+    assert anonimizza_account_scaduti() == 0
+
+
+def test_richieste_decise_dopo_12_mesi(db):
+    vecchia, recente, in_attesa = (
+        RichiestaAccesso.objects.create(tipo="ACCESSO", codice_socio=str(n), stato=stato)
+        for n, stato in enumerate(("RIFIUTATA", "APPROVATA", "APERTA"))
+    )
+    for riga, decisa in ((vecchia, 370), (recente, 360)):
+        RichiestaAccesso.objects.filter(pk=riga.pk).update(decisa_il=_giorni_fa(decisa))
+    RichiestaAccesso.objects.update(ricevuta_il=_giorni_fa(800))
+    registra("richiesta.rifiutata", vecchia, descrizione="Motivo con un nome")
+    assert elimina_richieste_vecchie() == 1
+    assert set(RichiestaAccesso.objects.all()) == {recente, in_attesa}
+    assert not Storico.objects.exists()
+
+
+def test_storico_dopo_10_anni(crea_capo):
+    esterno = BeneficiarioEsterno.objects.create(nome="Ada", cognome="Neri")
+    registra("recente")
+    registra("senza_oggetto")
+    registra("di_un_capo", crea_capo())
+    registra("esterno.creato", esterno)
+    # Dieci anni scout interi: mai prima di dieci anni, al massimo undici
+    Storico.objects.update(quando=_giorni_fa(366 * 11))
+    Storico.objects.filter(azione="recente").update(quando=_giorni_fa(3650))
+    assert elimina_scaduto() == 2
+    assert set(Storico.objects.values_list("azione", flat=True)) == {"recente", "esterno.creato"}
+    esterno.delete()
+    assert elimina_scaduto() == 1
 
 
 def test_giro_registro_e_pagina(crea_utente, entra, monkeypatch, caplog):

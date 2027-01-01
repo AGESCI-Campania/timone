@@ -55,7 +55,8 @@ Prima di cominciare Timone deve sapere chi c'è già su OneSignal.
 1. Apri «Newsletter», scegli l'app con «Gestisci gli iscritti» e premi «Leggi gli iscritti di OneSignal».
 2. Dopo qualche minuto torna nella pagina e premi «Controlla e conferma».
 3. Guarda che cosa ha trovato:
-   - **Già disiscritti**: Timone li segna subito e non li reiscriverà mai.
+   - **Già disiscritti**: Timone li segna subito e qui non li reiscriverà mai. Chi era nell'app sbagliata
+     non entra nemmeno nell'altra.
    - «Etichette vecchie da cancellare»: quelle con la spunta vengono cancellate.
    - **Nell'app sbagliata**: Rover e Scolte fra i capi, o il contrario. Se li sposti, da qui spariscono solo
      quando sono arrivati di là. Serve quindi l'allineamento di tutte e due le app.
@@ -70,8 +71,10 @@ Se non confermi entro una settimana l'elenco si cancella e va riletto.
   aggiorna tutto da solo.
 - Serve un'email e il consenso per iscrizione e attività.
 - Chi non rinnova resta iscritto ma non è in nessun segmento, finché i suoi dati non scadono.
-- **Chi si disiscrive non torna più**, nemmeno se cambia indirizzo o ricompare in un import. Non c'è un
-  pulsante per rimetterlo.
+- **Chi si disiscrive non torna più in quella app**, nemmeno se cambia indirizzo o ricompare in un import.
+  Non c'è un pulsante per rimetterlo.
+- La disiscrizione vale solo per quella app. Chi si è tolto dalla newsletter di Rover e Scolte e poi diventa
+  capo riceve quella dei capi, da cui può togliersi di nuovo.
 - Chi viene tolto a mano da OneSignal non viene rimesso.
 
 ### Un indirizzo, più persone

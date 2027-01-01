@@ -113,8 +113,16 @@ def avvisa_segreteria(titolo: str, testo: str, app: AppOneSignal) -> None:
 # --- Allineamento iniziale -------------------------------------------------------------
 
 
-def _segna_disiscritti(app: AppOneSignal, elenco: Iterable[Utente], fonte: str) -> int:
-    return escludi(app, {u.email for u in elenco if u.disiscritto}, fonte)
+def _segna_disiscritti(
+    app: AppOneSignal, elenco: Iterable[Utente], fonte: str, fuori_posto: Callable[[Utente], bool]
+) -> int:
+    disiscritti = [u for u in elenco if u.disiscritto]
+    return escludi(
+        app,
+        {u.email for u in disiscritti},
+        fonte,
+        fuori_posto={u.email for u in disiscritti if fuori_posto(u)},
+    )
 
 
 def prepara_allineamento(allineamento: Allineamento) -> None:
@@ -122,9 +130,14 @@ def prepara_allineamento(allineamento: Allineamento) -> None:
     subito fra gli esclusi (D-53)."""
     app = allineamento.app
     elenco = collega(app).utenti()
-    _segna_disiscritti(app, elenco, Escluso.Fonte.ALLINEAMENTO)
     altri = Destinatari.RS if app.destinatari == Destinatari.CAPI else Destinatari.CAPI
     qui, altrove = candidati(app.destinatari), candidati(altri)
+    _segna_disiscritti(
+        app,
+        elenco,
+        Escluso.Fonte.ALLINEAMENTO,
+        lambda u: u.email in altrove and u.email not in qui,
+    )
     righe, vecchie, quanti = [], Counter[str](), Counter[str]()
     visti: set[str] = set()
     for utente in elenco:
@@ -140,7 +153,7 @@ def prepara_allineamento(allineamento: Allineamento) -> None:
             tipo = "spostare" if utente.email in altrove else "sconosciuti"
             righe.append({"onesignal_id": utente.onesignal_id, "email": utente.email, "tipo": tipo})
         quanti[tipo] += 1
-    fuori = Fuori()
+    fuori = Fuori(app.destinatari)
     quanti["nuovi"] = sum(
         any(c.attivo for c in possibili)
         and email not in visti
@@ -205,7 +218,12 @@ class _Aggiornamento:
         """L'elenco completo. I disiscritti si segnano subito, anche se poi ci si ferma."""
         _battito()
         elenco = self.onesignal.utenti()
-        _segna_disiscritti(self.app, elenco, Escluso.Fonte.CONTROLLO)
+        da_spostare = set(
+            self.app.rimozioni.exclude(destinazione="").values_list("valore", flat=True)
+        )
+        _segna_disiscritti(
+            self.app, elenco, Escluso.Fonte.CONTROLLO, lambda u: u.onesignal_id in da_spostare
+        )
         return elenco
 
     def _statistiche(self) -> None:
@@ -247,12 +265,16 @@ class _Aggiornamento:
         for destinazione in {v.destinazione for v in coda if v.destinazione}:
             presenti = Iscritto.objects.filter(app__destinatari=destinazione, stato=S.PRESENTE)
             arrivati = {impronta(e) for e in presenti.values_list("email", flat=True)}
-            attesi |= {
-                impronta(email)
-                for email, possibili in candidati(destinazione).items()
-                if any(c.attivo for c in possibili)
-            } - arrivati
-        return attesi - Fuori().impronte if attesi else attesi
+            attesi |= (
+                {
+                    impronta(email)
+                    for email, possibili in candidati(destinazione).items()
+                    if any(c.attivo for c in possibili)
+                }
+                - arrivati
+                - Fuori(destinazione).impronte
+            )
+        return attesi
 
     # --- Confronto con l'elenco di OneSignal ---
 
@@ -280,7 +302,7 @@ class _Aggiornamento:
             )
         app.iscritti.filter(pk__in=spariti, stato=S.PRESENTE).update(stato=S.ASSENTE)
 
-        fuori = Fuori()
+        fuori = Fuori(app.destinatari)
         in_uscita = set(app.rimozioni.values_list("valore", flat=True))
         nostri: set[str] = set()  # id di OneSignal degli iscritti di Timone
         stati = [S.DA_CREARE, S.INCERTO, S.PRESENTE, S.ASSENTE]

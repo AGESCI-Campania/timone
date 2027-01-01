@@ -1,11 +1,19 @@
 """Unico punto che scrive lo storico (A-09)."""
 
+import datetime
 from typing import Any
 
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
+from django.db.models.functions import Cast
+from django.utils import timezone
 
+from .anno import inizio, primo_anno_documenti
 from .models import Storico
+
+# Un modulo aggiunge qui, da `ready()`, i modelli con una scadenza propria: finché l'oggetto esiste
+# le sue voci restano, perché un documento può durare più di dieci anni.
+DURANO_QUANTO_L_OGGETTO: list[type[models.Model]] = []
 
 
 def registra(
@@ -42,3 +50,18 @@ def di(oggetto: models.Model) -> models.QuerySet[Storico]:
 def dimentica(oggetto: models.Model) -> None:
     """Prima di eliminare un documento scaduto (A-08): le sue voci possono contenere nomi."""
     di(oggetto).delete()
+
+
+def elimina_scaduto() -> int:
+    """Dopo dieci anni scout interi, come i documenti contabili (A-08)."""
+    limite = timezone.make_aware(
+        datetime.datetime.combine(inizio(primo_anno_documenti()), datetime.time())
+    )
+    voci = Storico.objects.filter(quando__lt=limite)
+    for modello in DURANO_QUANTO_L_OGGETTO:
+        esistenti = modello._default_manager.values(chiave=Cast("pk", models.CharField()))
+        voci = voci.exclude(
+            tipo_oggetto=ContentType.objects.get_for_model(modello), id_oggetto__in=esistenti
+        )
+    quante: int = voci.delete()[0]
+    return quante

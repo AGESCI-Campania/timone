@@ -18,6 +18,7 @@ class CoreConfig(AppConfig):
             impostazioni,
             informativa,
             notifiche,
+            storico,
         )
         from .management.commands.dati_iniziali import CARICAMENTI
         from .management.commands.scheduler import LAVORI
@@ -46,6 +47,13 @@ class CoreConfig(AppConfig):
         LAVORI.append(conservazione.giro_quotidiano)
         conservazione.registra_regola(
             conservazione.Regola("Log degli accessi", "12 mesi", conservazione.togli_accessi_vecchi)
+        )
+        conservazione.registra_regola(
+            conservazione.Regola(
+                "Storico delle operazioni",
+                "10 anni dalla fine dell'anno scout",
+                storico.elimina_scaduto,
+            )
         )
 
         cose_da_fare.registra(collegamenti.cose_da_fare)

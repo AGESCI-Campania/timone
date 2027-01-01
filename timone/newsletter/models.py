@@ -105,7 +105,8 @@ class Iscritto(models.Model):
 
 
 class Escluso(models.Model):
-    """Chi si è disiscritto: non torna mai, nemmeno se cambia indirizzo o ricompare in un import.
+    """Chi si è disiscritto: in quell'app non torna mai, nemmeno se cambia indirizzo o ricompare in
+    un import. Nell'app dell'altro pubblico può entrare, se non vale per tutte.
 
     Dell'indirizzo resta solo un'impronta; il legame con la persona sparisce con i suoi dati (D-76).
     """
@@ -125,6 +126,8 @@ class Escluso(models.Model):
         "pubblici.SocioGiovane", models.SET_NULL, null=True, blank=True, related_name="+"
     )
     fonte = models.CharField(max_length=12, choices=Fonte)
+    # Era nell'app sbagliata: ciò che ha rifiutato è la newsletter dell'altra
+    vale_per_tutte = models.BooleanField(default=False)
     escluso_il = models.DateTimeField(auto_now_add=True)
 
     class Meta:

@@ -14,7 +14,7 @@
       <p>Letti il {{ aperto.pronto_il|date:"d/m/Y H:i" }}. Per ora su OneSignal non è cambiato niente.</p>
       <ul>
         <li>Indirizzi su OneSignal: <strong>{{ n.totale|default:0 }}</strong></li>
-        <li>Già disiscritti: <strong>{{ n.disiscritti|default:0 }}</strong>. Timone li ha già segnati e non li reiscriverà mai.</li>
+        <li>Già disiscritti: <strong>{{ n.disiscritti|default:0 }}</strong>. Timone li ha già segnati e qui non li reiscriverà mai.</li>
         <li>In anagrafica, da collegare: <strong>{{ n.conosciuti|default:0 }}</strong></li>
         <li>In anagrafica ma non su OneSignal, da aggiungere: <strong>{{ n.nuovi|default:0 }}</strong></li>
         <li>Nell'app sbagliata: <strong>{{ n.spostare|default:0 }}</strong></li>
@@ -40,7 +40,7 @@
       {% endif %}
       {% if spostare %}
         <h2>Nell'app sbagliata ({{ spostare|length }})</h2>
-        <p>Queste persone appartengono all'altra app. Se le sposti, da qui spariscono solo quando sono arrivate di là: serve che anche l'altra app sia allineata. Chi si è disiscritto viene tolto e non riceve più niente.</p>
+        <p>Queste persone appartengono all'altra app. Se le sposti, da qui spariscono solo quando sono arrivate di là: serve che anche l'altra app sia allineata. Chi si è disiscritto viene tolto e non entra nemmeno nell'altra.</p>
         <details class="mb-3"><summary>Vedi gli indirizzi</summary><ul>{% for r in spostare %}<li>{{ r.email }}</li>{% endfor %}</ul></details>
         <div class="form-field mb-5">
           <input type="checkbox" class="check" id="sposta" name="sposta" value="1" checked>

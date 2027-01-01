@@ -11,12 +11,15 @@ class AnagraficaConfig(AppConfig):
         from timone.core.management.commands.dati_iniziali import CARICAMENTI
         from timone.core.management.commands.scheduler import LAVORI
         from timone.core.menu import Sezione, Voce, registra_sezione
+        from timone.core.storico import DURANO_QUANTO_L_OGGETTO
 
         from .anonimizzazione import anonimizza_scaduti, elimina_esterni_scaduti
         from .importazione import elimina_file_scaduti
         from .incarichi import carica_tipi_iniziali
+        from .models import BeneficiarioEsterno
 
         CARICAMENTI.append(carica_tipi_iniziali)
+        DURANO_QUANTO_L_OGGETTO.append(BeneficiarioEsterno)  # la scadenza si legge da lì
         LAVORI.append(elimina_file_scaduti)
         registra_regola(
             Regola(

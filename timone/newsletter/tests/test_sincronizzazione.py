@@ -209,7 +209,7 @@ def test_richiesta_mai_arrivata_si_riprova_dopo(app, onesignal, aggiorna, crea_c
     assert onesignal.di("riprova@example.org")
 
 
-def test_chi_e_disiscritto_da_un_app_non_entra_in_un_altra(
+def test_la_disiscrizione_vale_solo_per_quella_app(
     crea_app, servizi, aggiorna, crea_giovane, crea_capo
 ):
     giovani, capi = crea_app("RS"), crea_app("CAPI")
@@ -219,7 +219,32 @@ def test_chi_e_disiscritto_da_un_app_non_entra_in_un_altra(
     aggiorna(giovani)
     crea_capo(email="grande@example.org")  # nel frattempo è diventato capo
     aggiorna(capi)
-    assert servizi[str(capi.app_id)].di("grande@example.org") is None
+    assert not servizi[str(capi.app_id)].di("grande@example.org").disiscritta
+    # Fra i Rover non torna, nemmeno con un nuovo import
+    servizi[str(giovani.app_id)].persone.clear()
+    Iscritto.objects.filter(app=giovani).delete()
+    aggiorna(giovani)
+    assert servizi[str(giovani.app_id)].di("grande@example.org") is None
+
+
+def test_disiscritto_mentre_aspetta_lo_spostamento(
+    crea_app, servizi, aggiorna, crea_giovane, segretaria
+):
+    capi, giovani = crea_app("CAPI", allineata=False), crea_app("RS")
+    qui = servizi[str(capi.app_id)]
+    crea_giovane(1, email="rover@example.org")
+    qui.aggiungi("rover@example.org")
+    AppOneSignal.objects.filter(pk=giovani.pk).update(attiva=False)
+    pronto = services.chiedi_allineamento(capi, utente=segretaria)
+    sincronizzazione.aggiorna_newsletter()
+    capi.refresh_from_db()
+    services.conferma_allineamento(capi, pronto.pk, etichette=[], sposta=True, utente=segretaria)
+    qui.di("rover@example.org").disiscritta = True
+    sincronizzazione.aggiorna_newsletter()
+    assert Escluso.objects.get().vale_per_tutte
+    AppOneSignal.objects.filter(pk=giovani.pk).update(attiva=True)
+    aggiorna(giovani)
+    assert servizi[str(giovani.app_id)].di("rover@example.org") is None
 
 
 def test_tolto_a_mano_da_onesignal_non_si_rimette(app, onesignal, aggiorna, crea_capo):

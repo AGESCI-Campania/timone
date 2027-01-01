@@ -22,7 +22,7 @@
   <ul>{% for nome, numero in numeri %}<li>{{ nome }}: <strong>{{ numero }}</strong></li>{% endfor %}</ul>
   {% if da_togliere %}<p>Da togliere da OneSignal: <strong>{{ da_togliere }}</strong>. Chi va spostato nell'altra app si toglie solo dopo che vi è arrivato.</p>{% endif %}
   {% if da_scegliere %}<p>Indirizzi usati da più persone con dati diversi: <strong>{{ da_scegliere }}</strong>. <a href="{% url 'newsletter:scelte' app.pk %}">Scegli di chi usare i dati</a>.</p>{% endif %}
-  <p>Ultimo aggiornamento: {{ app.ultimo_giro_il|date:"d/m/Y H:i"|default:"mai" }}. Chi si è disiscritto non viene mai reiscritto, nemmeno se cambia indirizzo.</p>
+  <p>Ultimo aggiornamento: {{ app.ultimo_giro_il|date:"d/m/Y H:i"|default:"mai" }}. Chi si è disiscritto non viene mai reiscritto in questa app, nemmeno se cambia indirizzo.</p>
   <div class="d-flex flex-wrap gap-3 mb-5">
     {% if app.pronta %}<form method="post" action="{% url 'newsletter:aggiorna' app.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-primary">Aggiorna adesso</button></form>{% endif %}
     {% if not allineamento %}

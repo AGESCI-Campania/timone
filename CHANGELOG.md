@@ -43,7 +43,7 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 - Mailing list su Google Gruppi, aggiornate da sole dopo ogni import e ogni notte.
 - Liste temporanee per Esploratori e Guide legate a un evento, distrutte un mese dopo la chiusura.
 - Newsletter: iscritti di OneSignal aggiornati dall'anagrafica, allineamento iniziale, pubblici pubblicati
-  come segmenti, statistiche. Chi si disiscrive non viene mai reiscritto.
+  come segmenti, statistiche. Chi si disiscrive non viene mai reiscritto nella stessa app.
 
 ### Correzioni
 

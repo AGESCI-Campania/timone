@@ -12,15 +12,18 @@ class BilanciConfig(AppConfig):
         from timone.core.conservazione import Regola, registra_regola
         from timone.core.management.commands.scheduler import LAVORI
         from timone.core.menu import Sezione, Voce, registra_sezione
+        from timone.core.storico import DURANO_QUANTO_L_OGGETTO
         from timone.eventi import services as eventi
         from timone.eventi.visibilita import vede_il_modulo
 
         from . import conservazione, services
         from .compiti import da_fare
+        from .models import Bilancio, DocumentoGenerato
         from .promemoria import promemoria_scadenze
         from .transizioni import ricontrolla_compilatori
 
         services.collega()
+        DURANO_QUANTO_L_OGGETTO.extend((Bilancio, DocumentoGenerato))
         eventi.SOGGETTI_CAMBIATI.append(ricontrolla_compilatori)
         eventi.CONTROLLI_MODIFICA.append(services.controlla_cambio_tipo)
         eventi.IMPEDIMENTI_UNIONE.append(services.impedimento_unione)

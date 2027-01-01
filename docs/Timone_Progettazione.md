@@ -599,8 +599,9 @@ tutto; nome del segmento fino a 128 caratteri; 3 Event Stream e 10.000 eventi.
 - Se un pubblico supera i limiti dei filtri lo spiega, senza troncarlo in silenzio.
 
 ### D-52 — Disiscrizioni
-**Sempre rispettate**: chi si è disiscritto non viene mai reiscritto, anche se ricompare in un
-import. Timone non scrive mai lo stato di iscrizione su OneSignal.
+**Sempre rispettate**: chi si è disiscritto da un'app non vi viene mai reiscritto, anche se ricompare in un
+import. Vale per quella app: se la persona compare in un import per l'altra, lì è un iscritto nuovo (deciso il
+01/01/2027). Chi si è disiscritto mentre era nell'app sbagliata (D-53) resta fuori da tutte e due. Timone non scrive mai lo stato di iscrizione su OneSignal.
 
 ### D-53 — Allineamento iniziale
 Oggi le app non rispettano la divisione prevista. Prima della prima sincronizzazione: export degli
@@ -797,7 +798,7 @@ Si preparano in Timone e si consegnano ad Andrea, senza modificare i repo:
 - riga per `REGISTRO.md` delle linee guida.
 
 ### A-08 — Conservazione
-Approvata il 30/12/2026. Alla scadenza lo scheduler **anonimizza o cancella in automatico**, con un
+Approvata il 30/12/2026, completata il 01/01/2027. Alla scadenza lo scheduler **anonimizza o cancella in automatico**, con un
 registro che non contiene dati personali.
 
 | Dati | Tempo |
@@ -809,6 +810,10 @@ registro che non contiene dati personali.
 | Statistiche newsletter per persona (capi) | 24 mesi; i totali restano |
 | File di import caricati | 30 giorni |
 | Log di accesso | 12 mesi |
+| Beneficiari non soci senza note né anticipi | 24 mesi dall'ultima modifica |
+| Richieste di accesso già decise | 12 mesi dalla decisione |
+| Account non collegati a un capo e senza ruoli | 24 mesi dall'ultimo accesso, poi anonimi |
+| Storico delle operazioni | 10 anni dalla fine dell'anno scout; quello dei documenti dura quanto loro |
 | Disiscrizioni | finché l'app OneSignal è attiva |
 
 Un capo con documenti contabili resta identificabile solo per quei documenti, fino alla loro

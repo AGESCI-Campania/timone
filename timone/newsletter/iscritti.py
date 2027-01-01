@@ -111,12 +111,14 @@ def _preferito(iscritto: Iscritto, possibili: Sequence[Candidato]) -> Candidato 
 
 
 class Fuori:
-    """I disiscritti di tutte le app: chi lo è da una non viene aggiunto a nessun'altra."""
+    """I disiscritti di un pubblico: chi non vuole la newsletter dei Rover può ricevere quella dei
+    capi (D-52)."""
 
-    def __init__(self) -> None:
+    def __init__(self, destinatari: str) -> None:
         self.impronte: set[str] = set()
         self.persone: set[tuple[str, int | None]] = set()
-        for riga in Escluso.objects.values_list("impronta", "capo", "giovane"):
+        righe = Escluso.objects.filter(Q(app__destinatari=destinatari) | Q(vale_per_tutte=True))
+        for riga in righe.values_list("impronta", "capo", "giovane"):
             self.impronte.add(riga[0])
             self.persone |= {("capo", riga[1]), ("giovane", riga[2])}
 
@@ -144,8 +146,13 @@ def _persone_con(emails: Iterable[str]) -> dict[str, list[Any]]:
 
 
 @transaction.atomic
-def escludi(app: AppOneSignal, emails: Iterable[str], fonte: str) -> int:
-    """Segna i disiscritti. Ripeterlo non cambia nulla. Restituisce quanti sono nuovi."""
+def escludi(
+    app: AppOneSignal, emails: Iterable[str], fonte: str, *, fuori_posto: Iterable[str] = ()
+) -> int:
+    """Segna i disiscritti. Ripeterlo non cambia nulla. Restituisce quanti sono nuovi.
+
+    `fuori_posto` sono quelli che appartengono all'altra app: restano fuori anche da lì.
+    """
     AppOneSignal.objects.select_for_update().get(pk=app.pk)  # due avvisi insieme: uno alla volta
     per_impronta = {impronta(e): e for e in emails}
     noti = set(app.esclusi.filter(impronta__in=per_impronta).values_list("impronta", flat=True))
@@ -158,6 +165,7 @@ def escludi(app: AppOneSignal, emails: Iterable[str], fonte: str) -> int:
             Escluso(**comuni, **{campo_di(p): p}) for p in persone.get(canonico(email), [])
         ] or [Escluso(**comuni)]
     Escluso.objects.bulk_create(righe)
+    app.esclusi.filter(impronta__in={impronta(e) for e in fuori_posto}).update(vale_per_tutte=True)
     if per_impronta:
         caselle = {canonico(e) for e in per_impronta.values()}
         aperti = app.iscritti.exclude(stato=S.DISISCRITTO)
@@ -192,7 +200,7 @@ def prepara(app: AppOneSignal) -> Preparati:
     """
     per_email = candidati(app.destinatari)
     righe = {i.email: i for i in app.iscritti.all()}
-    fuori = Fuori()
+    fuori = Fuori(app.destinatari)
     nuovi: list[Iscritto] = []
     cambiati: list[Iscritto] = []
     for email, possibili in per_email.items():
