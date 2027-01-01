@@ -2,14 +2,19 @@
 {% load timone %}
 {% block page_title %}Statistiche degli eventi{% endblock %}
 {% block content %}
-  <h1>Statistiche degli eventi {{ anno|anno_scout }}</h1>
-  <p>Solo gli eventi con il consuntivo inviato.</p>
+  {% with anno_testo=anno|anno_scout %}{% with titolo="Statistiche degli eventi "|add:anno_testo %}
+    {% intestazione titolo icona="calendar-event" testo="Solo gli eventi con il consuntivo inviato." %}{% endintestazione %}
+  {% endwith %}{% endwith %}
   <p class="d-flex flex-wrap gap-3">{% for a in anni %}<a href="?anno={{ a }}"{% if a == anno %} aria-current="page"{% endif %}>{{ a|anno_scout }}</a>{% endfor %}</p>
+  {% if righe %}
   <div class="table-responsive"><table class="table">
     <thead><tr><th scope="col">Evento</th><th scope="col">Tipo</th><th scope="col" class="text-end">Partecipanti</th><th scope="col" class="text-end">Staff</th><th scope="col" class="text-end">Entrate</th><th scope="col" class="text-end">Uscite</th><th scope="col" class="text-end">Saldo</th></tr></thead>
     <tbody>{% for r in righe %}
       <tr><td><a href="{% url 'bilanci:statistiche_evento' r.evento.pk %}">{{ r.evento.titolo }}</a></td><td>{{ r.evento.tipo }}</td><td class="text-end">{{ r.quadro.partecipanti }}</td><td class="text-end">{{ r.quadro.staff }}</td><td class="text-end">{{ r.quadro.totale_entrate|euro }}</td><td class="text-end">{{ r.quadro.totale_uscite|euro }}</td><td class="text-end">{{ r.quadro.saldo|euro }}</td></tr>
-    {% empty %}<tr><td colspan="7">Nessun consuntivo inviato.</td></tr>{% endfor %}</tbody>
-    {% if righe %}<tfoot><tr><th scope="row" colspan="2">Totale</th><td class="text-end fw-semibold">{{ partecipanti }}</td><td class="text-end fw-semibold">{{ staff }}</td><td class="text-end fw-semibold">{{ entrate|euro }}</td><td class="text-end fw-semibold">{{ uscite|euro }}</td><td class="text-end fw-semibold">{{ saldo|euro }}</td></tr></tfoot>{% endif %}
+    {% endfor %}</tbody>
+    <tfoot><tr><th scope="row" colspan="2">Totale</th><td class="text-end fw-semibold">{{ partecipanti }}</td><td class="text-end fw-semibold">{{ staff }}</td><td class="text-end fw-semibold">{{ entrate|euro }}</td><td class="text-end fw-semibold">{{ uscite|euro }}</td><td class="text-end fw-semibold">{{ saldo|euro }}</td></tr></tfoot>
   </table></div>
+  {% else %}
+    {% vuoto "Nessun consuntivo inviato." icona="graph-up" %}{% endvuoto %}
+  {% endif %}
 {% endblock %}

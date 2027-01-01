@@ -2,10 +2,9 @@
 {% load timone %}
 {% block page_title %}Anticipi{% endblock %}
 {% block content %}
-  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-5">
-    <h1>Anticipi</h1>
-    {% if e_capo %}<a class="btn-solid theme-primary" href="{% url 'note_spese:nuovo_anticipo' %}">Chiedi un anticipo</a>{% endif %}
-  </div>
+  {% intestazione "Anticipi" icona="receipt" %}
+    {% if e_capo %}<a class="btn-solid theme-primary" href="{% url 'note_spese:nuovo_anticipo' %}">{% icona "plus-lg" %} Chiedi un anticipo</a>{% endif %}
+  {% endintestazione %}
   {% include "note_spese/_filtri.html" %}
   {% include "note_spese/_esporta.html" %}
   {% if pagina.object_list %}
@@ -25,5 +24,9 @@
       </table>
     </div>
     {% include "note_spese/_pagine.html" %}
-  {% else %}<p>Nessun anticipo trovato.</p>{% endif %}
+  {% elif filtrato %}
+    {% vuoto "Nessun anticipo trovato." icona="search" %}<a class="btn-outline theme-primary" href="{% url 'note_spese:anticipi' %}">Mostra tutti</a>{% endvuoto %}
+  {% else %}
+    {% vuoto "Non c'è ancora nessun anticipo." icona="cash-coin" %}{% if e_capo %}<a class="btn-solid theme-primary" href="{% url 'note_spese:nuovo_anticipo' %}">{% icona "plus-lg" %} Chiedi un anticipo</a>{% endif %}{% endvuoto %}
+  {% endif %}
 {% endblock %}

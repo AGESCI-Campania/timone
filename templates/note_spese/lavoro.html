@@ -2,7 +2,7 @@
 {% load timone %}
 {% block page_title %}Da lavorare{% endblock %}
 {% block content %}
-  <h1>Da lavorare</h1>
+  {% intestazione "Da lavorare" icona="receipt" %}{% endintestazione %}
   {% for titolo, voci in sezioni %}
     <h2>{{ titolo }} <span class="fg-2">({{ voci|length }})</span></h2>
     <ul class="list-unstyled mb-7">

@@ -2,19 +2,18 @@
 {% load timone %}
 {% block page_title %}Centri di costo{% endblock %}
 {% block content %}
-  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-5">
-    <div>
-      <h1>Centri di costo e budget</h1>
-      <p class="fg-2 mb-0">Ogni centro ha il proprio budget: gli importi non si sommano nel centro padre.</p>
-    </div>
+  {% intestazione "Centri di costo e budget" icona="diagram-3" testo="Ogni centro ha il proprio budget: gli importi non si sommano nel centro padre." %}
     {% if gestisce %}
-      <div class="d-flex flex-wrap gap-3">
-        <a class="btn-outline theme-secondary" href="{% url 'centri:modello' %}?anno={{ anno }}">Scarica il modello Excel</a>
-        <a class="btn-outline theme-primary" href="{% url 'centri:importa' %}">Importa da file</a>
-        <a class="btn-solid theme-primary" href="{% url 'centri:nuovo' %}">Nuovo centro</a>
-      </div>
+      <a class="btn-outline theme-secondary" href="{% url 'centri:modello' %}?anno={{ anno }}">{% icona "download" %} Scarica il modello Excel</a>
+      <a class="btn-outline theme-primary" href="{% url 'centri:importa' %}">{% icona "cloud-upload" %} Importa da file</a>
+      <a class="btn-solid theme-primary" href="{% url 'centri:nuovo' %}">{% icona "plus-lg" %} Nuovo centro</a>
     {% endif %}
-  </div>
+  {% endintestazione %}
+  {% if numeri %}
+    <div class="timone-griglia">
+      {% for n in numeri %}{% numero n.valore n.etichetta n.url n.icona n.tono %}{% endfor %}
+    </div>
+  {% endif %}
   {% include "centri/_anno.html" %}
   {% if righe %}
     <div class="table-responsive">
@@ -53,6 +52,6 @@
     </div>
     <p class="fg-2">Speso: note già pagate, più quanto speso prima di Timone. Impegnato: note approvate o autorizzate non ancora pagate e anticipi ancora aperti. Residuo: budget meno speso; quello indicativo toglie anche l'impegnato.</p>
   {% else %}
-    <p>Non c'è ancora nessun centro di costo.</p>
+    {% vuoto "Non c'è ancora nessun centro di costo." icona="diagram-3" %}{% if gestisce %}<a class="btn-solid theme-primary" href="{% url 'centri:nuovo' %}">{% icona "plus-lg" %} Nuovo centro</a>{% endif %}{% endvuoto %}
   {% endif %}
 {% endblock %}

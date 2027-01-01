@@ -2,7 +2,9 @@
 {% load timone %}
 {% block page_title %}Elenco delle note spese{% endblock %}
 {% block content %}
-  <h1>Elenco delle note spese</h1>
+  {% intestazione "Elenco delle note spese" icona="receipt" %}
+    {% if e_capo %}<a class="btn-solid theme-primary" href="{% url 'note_spese:nuova' %}">{% icona "plus-lg" %} Nuova nota</a>{% endif %}
+  {% endintestazione %}
   {% include "note_spese/_filtri.html" %}
   {% if filtri.centro %}<p>Solo le note di un centro di costo. <a href="{% url 'note_spese:elenco' %}">Mostra tutte</a></p>{% endif %}
   {% include "note_spese/_esporta.html" %}
@@ -23,5 +25,9 @@
       </table>
     </div>
     {% include "note_spese/_pagine.html" %}
-  {% else %}<p>Nessuna nota trovata.</p>{% endif %}
+  {% elif filtrato %}
+    {% vuoto "Nessuna nota trovata." icona="search" %}<a class="btn-outline theme-primary" href="{% url 'note_spese:elenco' %}">Mostra tutte</a>{% endvuoto %}
+  {% else %}
+    {% vuoto "Non c'è ancora nessuna nota spese." icona="receipt" %}{% if e_capo %}<a class="btn-solid theme-primary" href="{% url 'note_spese:nuova' %}">{% icona "plus-lg" %} Nuova nota</a>{% endif %}{% endvuoto %}
+  {% endif %}
 {% endblock %}

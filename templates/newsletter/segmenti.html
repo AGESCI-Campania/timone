@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Segmenti{% endblock %}
 {% block content %}
-  <h1>Segmenti</h1>
+  {% intestazione "Segmenti" icona="envelope-paper" %}{% endintestazione %}
   <p>Pubblicando un <a href="{% url 'pubblici:elenco' %}">pubblico</a> nasce un segmento su OneSignal, da scegliere come destinatario quando prepari la newsletter. Si aggiorna da solo se il pubblico cambia.</p>
   {% for riga in righe %}
     <h2 class="mt-7">{{ riga.app.nome }}</h2>
@@ -39,9 +40,9 @@
       </div>
       <p class="fg-2">Gli iscritti raggiunti sono meno delle persone previste quando qualcuno si è disiscritto, non ha un'email o deve ancora essere aggiunto.</p>
     {% else %}
-      <p>Non c'è ancora nessun pubblico adatto a quest'app.</p>
+      {% vuoto "Non c'è ancora nessun pubblico adatto a quest'app." icona="people" %}<a href="{% url 'pubblici:elenco' %}" class="btn-outline theme-primary">Vai ai pubblici</a>{% endvuoto %}
     {% endif %}
   {% empty %}
-    <p>Non c'è ancora nessuna app di OneSignal: la aggiunge l'amministratore.</p>
+    {% vuoto "Non c'è ancora nessuna app di OneSignal: la aggiunge l'amministratore." icona="envelope-paper" %}{% if amministratore %}<a href="{% url 'newsletter:nuova' %}" class="btn-solid theme-primary">{% icona "plus-lg" %} Aggiungi un'app</a>{% endif %}{% endvuoto %}
   {% endfor %}
 {% endblock %}

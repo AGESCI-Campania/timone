@@ -1,14 +1,18 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Newsletter{% endblock %}
 {% block content %}
-  <h1>Newsletter</h1>
-  <p>Le newsletter si scrivono e si inviano con OneSignal. Timone tiene aggiornati gli iscritti, decide chi fa parte di ogni segmento e raccoglie le statistiche.</p>
-  <p class="d-flex flex-wrap gap-3">
-    <a href="{% url 'newsletter:segmenti' %}" class="btn-solid theme-primary">Segmenti</a>
-    <a href="{% url 'newsletter:statistiche' %}" class="btn-outline theme-primary">Statistiche</a>
-    <a href="{% url 'pubblici:elenco' %}" class="btn-outline theme-primary">Pubblici</a>
-    {% if amministratore %}<a href="{% url 'newsletter:elenco_app' %}" class="btn-outline theme-secondary">App e chiavi</a>{% endif %}
-  </p>
+  {% intestazione "Newsletter" icona="envelope-paper" testo="Le newsletter si scrivono e si inviano con OneSignal. Timone tiene aggiornati gli iscritti, decide chi fa parte di ogni segmento e raccoglie le statistiche." %}
+    <a href="{% url 'newsletter:segmenti' %}" class="btn-solid theme-primary">{% icona "tags" %} Segmenti</a>
+    <a href="{% url 'newsletter:statistiche' %}" class="btn-outline theme-primary">{% icona "graph-up" %} Statistiche</a>
+    <a href="{% url 'pubblici:elenco' %}" class="btn-outline theme-primary">{% icona "people" %} Pubblici</a>
+    {% if amministratore %}<a href="{% url 'newsletter:elenco_app' %}" class="btn-outline theme-secondary">{% icona "key" %} App e chiavi</a>{% endif %}
+  {% endintestazione %}
+  {% if numeri %}
+    <div class="timone-griglia">
+      {% for n in numeri %}{% numero n.valore n.etichetta n.url n.icona n.tono %}{% endfor %}
+    </div>
+  {% endif %}
   {% for riga in righe %}
     <section class="card mb-5">
       <div class="card-body">
@@ -19,6 +23,6 @@
       </div>
     </section>
   {% empty %}
-    <p>Non c'è ancora nessuna app di OneSignal: la aggiunge l'amministratore.</p>
+    {% vuoto "Non c'è ancora nessuna app di OneSignal: la aggiunge l'amministratore." icona="envelope-paper" %}{% if amministratore %}<a href="{% url 'newsletter:nuova' %}" class="btn-solid theme-primary">{% icona "plus-lg" %} Aggiungi un'app</a>{% endif %}{% endvuoto %}
   {% endfor %}
 {% endblock %}

@@ -71,6 +71,51 @@ def _con_bilancio(fase: Fase, **condizioni: Any) -> Q:
     return Q(pk__in=Bilancio.objects.filter(fase=fase, **condizioni).values("evento"))
 
 
+def _numeri(utente: Any, filtri: dict[str, Q]) -> list[dict[str, Any]]:
+    """I riquadri in cima all'elenco, contati con gli stessi filtri della pagina a cui portano."""
+    voci = [
+        ("RITARDO", "Evento in ritardo", "Eventi in ritardo", "exclamation-triangle"),
+        (
+            Stato.PREVENTIVO_DA_COMPILARE.value,
+            "Preventivo da compilare",
+            "Preventivi da compilare",
+            "pencil-square",
+        ),
+        (
+            Stato.CONSUNTIVO_DA_COMPILARE.value,
+            "Consuntivo da compilare",
+            "Consuntivi da compilare",
+            "clipboard-check",
+        ),
+    ]
+    eventi_visibili = visibili(utente)
+    numeri = []
+    for stato, uno, tanti, icona in voci:
+        n = eventi_visibili.filter(filtri[stato]).count()
+        numeri.append(
+            {
+                "valore": n,
+                "etichetta": uno if n == 1 else tanti,
+                "url": f"{reverse('bilanci:elenco')}?stato={stato}",
+                "icona": icona,
+                "tono": "urgente" if stato == "RITARDO" and n else "",
+            }
+        )
+    if e_segreteria(utente):
+        n = eventi_visibili.filter(convalidato=False).count()
+        numeri.insert(
+            0,
+            {
+                "valore": n,
+                "etichetta": "Evento da convalidare" if n == 1 else "Eventi da convalidare",
+                "url": reverse("eventi:da_convalidare"),
+                "icona": "check-circle",
+                "tono": "",
+            },
+        )
+    return numeri
+
+
 @login_required
 @require_safe
 def elenco(request: HttpRequest) -> HttpResponse:
@@ -128,6 +173,8 @@ def elenco(request: HttpRequest) -> HttpResponse:
         "stati": [*Stato.choices, ("RITARDO", "In ritardo")],
         "anni": range(corrente_anno + 1, corrente_anno - 6, -1),
         "segreteria": e_segreteria(request.user),
+        "numeri": _numeri(request.user, filtri),
+        "filtrato": bool(cerca or scelto in filtri or anno),
     }
     return render(request, "bilanci/elenco.html", contesto)
 

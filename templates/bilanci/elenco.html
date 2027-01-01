@@ -1,14 +1,15 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Eventi e bilanci{% endblock %}
 {% block content %}
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-4 mb-5">
-    <h1 class="mb-0">Eventi e bilanci</h1>
+  {% intestazione "Eventi e bilanci" icona="calendar-event" testo="Preventivi e consuntivi degli eventi." %}
     {% if segreteria %}
-      <div class="d-flex flex-wrap gap-3">
-        <a class="btn-solid theme-primary" href="{% url 'eventi:nuovo' %}">Nuovo evento</a>
-        <a class="btn-outline theme-primary" href="{% url 'eventi:carica' %}">Carica da Excel</a>
-      </div>
+      <a class="btn-solid theme-primary" href="{% url 'eventi:nuovo' %}">{% icona "plus-lg" %} Nuovo evento</a>
+      <a class="btn-outline theme-primary" href="{% url 'eventi:carica' %}">{% icona "cloud-upload" %} Carica da Excel</a>
     {% endif %}
+  {% endintestazione %}
+  <div class="timone-griglia">
+    {% for n in numeri %}{% numero n.valore n.etichetta n.url n.icona n.tono %}{% endfor %}
   </div>
   <form method="get" class="row g-5 align-items-end mb-7">
     <div class="col-12 md:col-4"><label for="cerca">Cerca</label><input class="form-control" type="search" id="cerca" name="cerca" value="{{ cerca }}" placeholder="Titolo, luogo o codice BuonaCaccia"></div>
@@ -20,10 +21,11 @@
     <div class="col-6 md:col-2"><label for="anno">Anno scout</label>
       <select class="form-control" id="anno" name="anno">
         <option value="">Tutti</option>
-        {% load timone %}{% for a in anni %}<option value="{{ a }}"{% if a == anno %} selected{% endif %}>{{ a|anno_scout }}</option>{% endfor %}
+        {% for a in anni %}<option value="{{ a }}"{% if a == anno %} selected{% endif %}>{{ a|anno_scout }}</option>{% endfor %}
       </select></div>
     <div class="col-12 md:col-2"><button class="btn-solid theme-primary">Filtra</button></div>
   </form>
+  {% if voci %}
   <div class="list-group">
     {% for voce in voci %}
       <a class="list-group-item list-group-item-action" href="{% url 'bilanci:evento' voce.evento.pk %}">
@@ -43,10 +45,16 @@
           {% if voce.corrente and voce.corrente.scadenza %} · scadenza {{ voce.corrente.get_fase_display|lower }}: {{ voce.corrente.scadenza|date:"d/m/Y" }}{% endif %}
         </span>
       </a>
-    {% empty %}
-      <p>Nessun evento trovato.</p>
     {% endfor %}
   </div>
+  {% elif filtrato %}
+    {% vuoto "Nessun evento trovato." icona="search" %}<a class="btn-outline theme-primary" href="{% url 'bilanci:elenco' %}">Mostra tutti</a>{% endvuoto %}
+  {% else %}
+    {% vuoto "Non c'è ancora nessun evento." icona="calendar-event" %}{% if segreteria %}
+      <a class="btn-solid theme-primary" href="{% url 'eventi:nuovo' %}">{% icona "plus-lg" %} Nuovo evento</a>
+      <a class="btn-outline theme-primary" href="{% url 'eventi:carica' %}">{% icona "cloud-upload" %} Carica da Excel</a>
+    {% endif %}{% endvuoto %}
+  {% endif %}
   {% if pagina.has_other_pages %}
     <nav class="d-flex justify-content-between mt-5" aria-label="Pagine">
       {% if pagina.has_previous %}<a href="{% querystring pagina=pagina.previous_page_number %}">Precedenti</a>{% else %}<span></span>{% endif %}
