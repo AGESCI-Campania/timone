@@ -105,5 +105,6 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Andrea le rive
 | D-78 | Account di servizio | Email, liste e Drive devono averne tre diversi; della chiave si conservano solo i campi necessari | `core/forms_configurazione.py`, `core/google.py` |
 | D-78 | Email non partita | Nessun nuovo tentativo da sola, per non spedire doppioni | `core/gmail.py` |
 | D-78 | Password SMTP | Va riscritta se cambia server o utente: quella vecchia non va mai a un altro server | `SmtpForm` in `core/forms_configurazione.py` |
-| Sicurezza | Segreteria e autorizzazione della stessa nota (**da decidere**) | Oggi la segreteria può assegnare a sé stessa l'incarico di Incaricato regionale, e chi impersona può inviare note e bilanci e cambiare l'IBAN; nello storico resta chi ha agito | `anagrafica/incarichi.py`, `accounts/permessi.py` |
+| Sicurezza | Chi assegna gli incarichi che permettono di autorizzare (**deciso da Andrea, 01/01/2027**) | Segreteria e amministratore: per la segreteria, composta da dipendenti, fa parte del mansionario. Nello storico resta chi ha agito | `anagrafica/incarichi.py` |
+| Sicurezza | Azioni sui soldi durante l'impersonificazione (**da confermare**) | Chi impersona può inviare note e bilanci e cambiare l'IBAN; nello storico resta chi ha agito | `accounts/permessi.py` |
 | Sicurezza | Limiti sui file e sulle ricerche | Import dei centri 5 MB (50 una volta aperto), foto 64 megapixel, 30 ricerche di località estere all'ora per persona | `centri/importazione.py`, `note_spese/giustificativi.py`, `note_spese/views.py` |
