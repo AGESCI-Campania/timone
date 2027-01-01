@@ -13,6 +13,14 @@ x-app-env: &app-env
   PRIVATE_MEDIA_ROOT: /app/privati
   LOG_DIR: /app/logs
 
+# Log dei container: al massimo 50 MB ciascuno, poi si cancellano i più vecchi. Quelli di nginx
+# contengono gli indirizzi IP.
+x-log: &log
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
 # Un'unica immagine, costruita dal servizio web e riusata dallo scheduler: mai da un registry.
 x-app: &app
   image: timone:locale
@@ -28,6 +36,7 @@ x-app: &app
     db:
       condition: service_healthy
   restart: unless-stopped
+  logging: *log
 
 services:
   web:
@@ -103,6 +112,7 @@ services:
       timeout: 5s
       retries: 3
     restart: unless-stopped
+    logging: *log
 
   db:
     image: postgres:18.7-trixie
@@ -120,6 +130,7 @@ services:
       retries: 6
       start_period: 30s
     restart: unless-stopped
+    logging: *log
 
 volumes:
   timone_db:

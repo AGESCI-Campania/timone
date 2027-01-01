@@ -348,3 +348,6 @@ docker compose logs --tail 100 web scheduler    # gunicorn e lavori in backgroun
 ls logs/                                        # log Django
 systemctl status timone timone-backup.timer
 ```
+
+I log di ogni container occupano al massimo 50 MB: oltre, si cancellano i più vecchi. Si azzerano anche quando il
+container viene ricreato, per esempio con un aggiornamento.

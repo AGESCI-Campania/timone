@@ -22,6 +22,7 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Quelle in sosp
 | F2 | Richieste di accesso pubbliche | Risposta sempre uguale; la verifica avviene dopo ed elimina quelle sbagliate. 5 l'ora per indirizzo, 300 in tutto | `accounts/richieste.py`, `views_profilo.py` |
 | F2 | Conservazione delle richieste di accesso decise | 12 mesi dalla decisione, con le loro voci dello storico; chi aspetta una risposta resta in coda | `elimina_richieste_vecchie` in `accounts/anonimizzazione.py` |
 | F11 | Account non collegati a un capo | Anonimi 24 mesi dopo l'ultimo accesso, se non hanno ruoli. I ruoli dati da Sestante non contano e si chiudono: Timone li ricalcola solo a un accesso, quindi a chi lascia la segreteria resterebbero per sempre | `account_scaduti` in `accounts/anonimizzazione.py` |
+| F11 | Log dei container | Al massimo 50 MB per container, poi si cancellano i più vecchi: la durata in giorni dipende dal traffico | `x-log` in `docker-compose.yml` |
 | F11 | Durata dello storico | 10 anni scout interi. Le voci di note, anticipi, bilanci, eventi e beneficiari non soci restano finché esiste l'oggetto | `elimina_scaduto` in `core/storico.py` |
 | F2 | Ruolo tolto su Sestante | Vale dal prossimo accesso; per bloccare subito si disattiva l'account | `accounts/adapters.py` |
 | F2 | Email cambiata su Sestante | Si aggiorna anche su Timone, se è libera | `accounts/adapters.py` |
