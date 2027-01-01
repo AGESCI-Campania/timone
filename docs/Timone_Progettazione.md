@@ -12,7 +12,7 @@ accessi e ruoli.
 | Sottodominio | `segreteria.agescicampania.net` |
 | Licenza | MIT, © Andrea Bruno |
 | Archetipo | **A**: Django con interfaccia server-rendered e tema AGESCI |
-| Linee guida | **v1.4** |
+| Linee guida | **v2.0** |
 | Slug su Sestante | `timone` |
 | Chi ha in carico il progetto | Andrea Bruno: approva ogni modifica a questo documento |
 

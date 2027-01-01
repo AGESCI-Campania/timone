@@ -10,7 +10,7 @@ prima di avviare il lavoro e ogni volta che si toccano struttura, stack, autenti
 rilascio (versione sempre aggiornata):
 <https://raw.githubusercontent.com/AGESCI-Campania/agesci-campania-linee-guida/main/docs/LINEE-GUIDA.md>
 
-- **Linee guida: v1.4** — se la versione pubblicata è più recente, leggere le «Azioni per i
+- **Linee guida: v2.0** — se la versione pubblicata è più recente, leggere le «Azioni per i
   progetti» nel suo `CHANGELOG.md` e segnalarle all'utente; non applicarle senza conferma.
 - **Archetipo**: **A**, Django con interfaccia server-rendered e tema AGESCI (§ 5.3).
 - Contratti vincolanti (leggerli prima di toccare compose, nginx, impostazioni HTTP, script, login):
@@ -51,9 +51,6 @@ versioni. Le modifiche alla specifica le approva l'utente.
   riferisci: niente scorciatoie autonome, niente dati finti o risultati scritti a mano.
 - Non modificare altri repo dell'organizzazione (frontend, Sestante, tema, linee guida): prepara
   i contenuti e consegnali all'utente.
-- Le issue si aprono con `gh issue create --project "Segnalazioni AGESCI Campania"` e un'etichetta tra `bug`,
-  `richiesta` e `sicurezza`. I repo sono pubblici: mai dati personali nelle issue; le vulnerabilità si segnalano
-  solo in privato dalla scheda Security.
 - Le proposte P-xx non si implementano e le verifiche V-xx non si chiudono senza conferma di Andrea.
 - Testi per l'utente, nomi di dominio, commenti e docstring in italiano (§ 4); nell'interfaccia
   niente sigle interne né codici di decisione.
@@ -164,6 +161,19 @@ shellcheck -x scripts/*.sh
 Versione in `pyproject.toml`, sezione in `CHANGELOG.md`, commit su `main`, CI verde, poi tag e
 GitHub Release insieme (`gh release create vX.Y.Z`, mai `--prerelease`). Sul server solo
 `scripts/aggiorna.sh`.
+
+## Issue (linee guida § 16)
+
+Obbligatorio dalla messa in produzione, facoltativo prima.
+
+- Una issue per ogni richiesta di modifica o correzione, anche fatta in chat, **prima** di scrivere
+  codice e senza chiedere conferma; se esiste già, usa quella:
+  `gh issue create --project "Segnalazioni AGESCI Campania" --label <bug|richiesta>`, più
+  `sicurezza` se serve.
+- Le issue sono pubbliche: mai dati personali. Vulnerabilità solo in privato, dalla scheda Security.
+- Nei commit `Refs #n`, mai `Fixes #n` o `Closes #n`.
+- Si chiude dopo il rilascio e la verifica di chi l'ha chiesta, con un commento: cosa è cambiato e
+  in quale versione.
 
 ## Cosa NON fare
 
