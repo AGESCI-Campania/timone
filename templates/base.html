@@ -29,6 +29,8 @@
   {% else %}
     {{ block.super }}
   {% endif %}
+  {# Non `breadcrumb_items`: nella testata del tema prende il posto di «Accedi» #}
+  {% block percorso %}{% percorso %}{% endblock %}
 {% endblock %}
 
 {% block header_nav %}<li class="nav-item"><a href="{% url 'home' %}" class="nav-link">Pagina iniziale</a></li>{% endblock %}
@@ -47,8 +49,6 @@
       </form>
     </div>
   {% endif %}
-  {# Non `breadcrumb_items`: il tema lo mette al posto di «Profilo» ed «Esci» #}
-  {% block percorso %}{% percorso %}{% endblock %}
   {{ block.super }}
 {% endblock %}
 

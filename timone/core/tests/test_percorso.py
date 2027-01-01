@@ -77,6 +77,12 @@ def test_tornando_alle_impostazioni_si_riapre_la_sezione(admin):
     ]
 
 
+def test_il_percorso_sta_sotto_la_testata_e_sopra_il_menu(admin):
+    html = admin.get(reverse("anagrafica:capi")).content.decode()
+    testata, percorso = html.index("</header>"), html.index('class="timone-percorso"')
+    assert testata < percorso < html.index('id="agSidebar"') < html.index("<main")
+
+
 def test_scheda_di_un_capo(admin, crea_capo):
     capo = crea_capo(nome="Ada", cognome="<Prova>")
     html = admin.get(reverse("anagrafica:capo", args=[capo.pk])).content.decode()

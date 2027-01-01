@@ -29,7 +29,7 @@ Sta a sinistra e mostra solo le parti che puoi usare. Dal telefono si apre con i
   deleghe e questo manuale, oppure esci.
 
 In cima alle pagine interne leggi dove ti trovi, per esempio «Pagina iniziale › Anagrafica › Capi». Tocca una
-voce per tornare indietro; sul telefono la pagina iniziale è la barchetta.
+voce per tornare indietro; sul telefono vedi la barchetta, che è la pagina iniziale, la pagina superiore e quella attuale.
 
 ## Quando esce una versione nuova
 

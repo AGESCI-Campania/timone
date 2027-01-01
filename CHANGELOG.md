@@ -5,6 +5,11 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 ## Non rilasciato
 
+### Corretto
+
+- Il percorso in cima alle pagine è una fascia a tutta larghezza sotto la testata, sopra il menù. Resta visibile
+  mentre si scorre e sta sempre su una riga; sul telefono mostra la barchetta, la pagina superiore e quella attuale.
+
 ## v1.3.0 — 2027-01-01
 
 Nessuna variabile nuova in `.env` e nessun passo a mano.
