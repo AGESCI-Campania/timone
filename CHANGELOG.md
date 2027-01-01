@@ -9,6 +9,8 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 - Menù: il nome di un modulo apre la sua pagina principale, la freccetta mostra le sottovoci. «Panoramica» non c'è
   più nei sottomenù; con il menù compresso l'icona porta alla pagina del modulo.
+- Pagina di manutenzione e pagina senza rete: pulsante «Riprova ora», utile nell'app installata. La prima riprova
+  anche da sola ogni 10 secondi e quando si torna su Timone.
 
 ## v1.3.1 — 2027-01-01
 

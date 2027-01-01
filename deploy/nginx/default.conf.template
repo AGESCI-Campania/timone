@@ -53,6 +53,12 @@ server {
         add_header Retry-After 120 always;
     }
 
+    # Lo script di quella pagina: qui, perché Django in quel momento non lo serve
+    location = /riprova.js {
+        root /usr/share/nginx/timone;
+        add_header Cache-Control "no-cache" always;
+    }
+
     # Tutto il resto a Django (statici compresi, serviti da WhiteNoise)
     location / {
         set $app http://web:8000;

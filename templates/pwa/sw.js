@@ -1,6 +1,6 @@
 {% load static %}// Service worker di Timone: serve solo per installare l'app e per le notifiche.
 // Timone funziona solo online: in cache c'è solo la pagina che avvisa quando manca la rete.
-const CACHE = "timone-senza-rete-v1";
+const CACHE = "timone-senza-rete-v2";
 const PAGINA = "{% url 'senza_rete' %}";
 
 self.addEventListener("install", (evento) => {

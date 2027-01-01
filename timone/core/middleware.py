@@ -5,7 +5,7 @@ from collections.abc import Callable
 from django.db import DatabaseError
 from django.http import HttpRequest, HttpResponse
 
-from .errori import pagina_statica
+from .errori import pagina_manutenzione
 
 # Le pagine di accesso servono al superutente per entrare durante la manutenzione
 PERCORSI_LIBERI = (
@@ -32,9 +32,7 @@ class ManutenzioneMiddleware:
             except DatabaseError:
                 stato = None  # tabella non ancora creata (prima migrazione): nessun blocco
             if stato and stato.attiva and not request.user.is_superuser:
-                risposta = pagina_statica(
-                    request, "core/manutenzione.html", 503, messaggio=stato.messaggio
-                )
+                risposta = pagina_manutenzione(request, stato.messaggio)
                 risposta["Retry-After"] = "120"
                 risposta["Cache-Control"] = "no-store"
                 return risposta

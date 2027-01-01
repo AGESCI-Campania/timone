@@ -27,6 +27,13 @@ def pagina_statica(
     return HttpResponse(render_to_string(template, contesto), status=stato)
 
 
+@csp_override(CSP_PAGINA_STATICA | {"script-src": [CSP.SELF]})
+def pagina_manutenzione(request: HttpRequest, messaggio: str) -> HttpResponse:
+    """L'unica pagina statica con uno script: riprova da sola (static/timone/js/riprova.js)."""
+    corpo = render_to_string("core/manutenzione.html", {"messaggio": messaggio})
+    return HttpResponse(corpo, status=503)
+
+
 def accesso_negato(request: HttpRequest, exception: Exception) -> HttpResponse:
     return pagina_statica(request, "403.html", 403)
 

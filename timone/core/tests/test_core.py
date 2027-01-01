@@ -14,7 +14,7 @@ from django.core.files.storage import storages
 from django.core.management import call_command
 from django.db import DatabaseError, IntegrityError, connection
 from django.test import RequestFactory, override_settings
-from django.urls import path
+from django.urls import path, reverse
 
 from timone.core import errori
 from timone.core.log import DIMENSIONE_MASSIMA, FiltroSegreti, configurazione, ruota_log
@@ -127,9 +127,20 @@ def test_manutenzione(client, db):
     assert risposta.status_code == 503
     assert risposta.headers["Retry-After"] == "120"
     assert "Torniamo &lt;presto&gt;" in risposta.content.decode()
+    assert '<a class="riprova" href="">Riprova ora</a>' in risposta.content.decode()
+    assert "script-src 'self'" in risposta.headers["Content-Security-Policy"]
     assert client.get("/healthz/").status_code == 200
     assert _manutenzione("disattiva") == "disattiva"
     assert client.get("/").status_code == 200
+
+
+def test_le_pagine_di_attesa_si_possono_riprovare(client, db):
+    nginx = settings.BASE_DIR / "deploy" / "nginx"
+    script = settings.BASE_DIR / "static" / "timone" / "js" / "riprova.js"
+    assert (nginx / "riprova.js").read_text() == script.read_text()
+    bottone = '<a class="riprova" href="">Riprova ora</a>'
+    assert bottone in (nginx / "manutenzione.html").read_text()
+    assert bottone in client.get(reverse("senza_rete")).content.decode()
 
 
 def test_manutenzione_riga_unica(db):

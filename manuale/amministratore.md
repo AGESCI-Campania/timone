@@ -23,7 +23,8 @@ Apri «Impostazioni» → «Aggiornamenti». Vedi la «Versione installata» e l
 ## Manutenzione
 
 Durante un aggiornamento, o quando la attiva chi amministra il server, il sito mostra «Manutenzione in
-corso». La pagina si ricarica da sola ogni 30 secondi. Non c'è un pulsante nel sito per attivarla.
+corso». La pagina riprova da sola ogni pochi secondi e quando torni su Timone; c'è anche «Riprova ora».
+Non c'è un pulsante nel sito per attivarla.
 
 ## Accesso di emergenza
 
