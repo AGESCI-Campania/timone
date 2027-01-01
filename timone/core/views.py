@@ -23,6 +23,8 @@ def home(request: HttpRequest) -> HttpResponse:
         # Un account senza capo è normale per chi ha un ruolo: l'invito è solo per gli altri
         "invito_codice_socio": not (utente.capo_id or utente.is_superuser or ruoli(utente)),
         "avviso_mailpit": e_segreteria(utente) and configurazione.mailpit_attivo(),
+        "suggerisci_app": not utente.suggerimento_app_nascosto
+        and not getattr(utente, "utente_reale", None),
         "puo_leggere_mailpit": e_amministratore(utente)
         and not getattr(utente, "utente_reale", None),
     }

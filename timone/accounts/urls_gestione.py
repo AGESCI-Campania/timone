@@ -10,6 +10,11 @@ urlpatterns = [
     path("profilo/", views_profilo.profilo, name="profilo"),
     path("profilo/collegamento/", views_profilo.collegamento, name="collegamento"),
     path("profilo/deleghe/", views_profilo.deleghe, name="deleghe"),
+    path(
+        "profilo/installazione/nascondi/",
+        views_profilo.nascondi_installazione,
+        name="nascondi_installazione",
+    ),
     path("profilo/notifiche/", views_profilo.push_iscrivi, name="push_iscrivi"),
     path(
         "profilo/notifiche/<int:pk>/elimina/",

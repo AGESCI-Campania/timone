@@ -1,0 +1,12 @@
+{% load timone %}
+{# Nascosto finché pwa.js non riconosce il dispositivo: passaggi su iPhone e iPad, pulsante dove il browser lo permette #}
+<div class="alert theme-info timone-installa" id="installa-app" hidden>
+  <div class="timone-installa__testi">
+    <p><strong>{% icona "phone" %} Usa Timone come app</strong></p>
+    <p data-installa="ios" hidden>Tocca «Condividi» {% icona "box-arrow-up" %} o il menù del browser, poi «Aggiungi alla schermata Home» e «Aggiungi».</p>
+    <p data-installa="pulsante" hidden><button type="button" class="btn-solid theme-primary">Installa Timone</button></p>
+  </div>
+  {% if chiudibile %}
+    <form method="post" action="{% url 'accounts:nascondi_installazione' %}">{% csrf_token %}<button type="submit" class="btn-close" aria-label="Chiudi e non mostrare più"></button></form>
+  {% endif %}
+</div>

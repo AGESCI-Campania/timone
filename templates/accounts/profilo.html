@@ -24,6 +24,7 @@
   </form>
 
   <h2 class="mt-7">Notifiche push</h2>
+  {% include "core/_installa_app.html" %}
   {% if push_configurate %}
     <form method="post">
       {% csrf_token %}

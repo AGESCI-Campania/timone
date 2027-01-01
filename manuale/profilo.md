@@ -25,7 +25,16 @@ Sta a sinistra e mostra solo le parti che puoi usare. Dal telefono si apre con i
 - In fondo c'è il tuo account, con la foto o le iniziali: da lì apri il profilo, gli avvisi, il tuo IBAN, le
   deleghe e questo manuale, oppure esci.
 
-Timone si usa anche dal telefono e si può aggiungere alla schermata Home.
+## Installare Timone come app
+
+Timone si apre così dalla sua icona, a schermo intero. Sono sempre le stesse pagine: serve la rete.
+
+- **iPhone e iPad**: tocca «Condividi», scegli «Aggiungi alla schermata Home» e tocca «Aggiungi».
+- **Android e computer**: premi «Installa Timone» nella pagina iniziale. Se il pulsante non c'è, il browser non
+  lo permette oppure l'app è già installata.
+
+Se chiudi il suggerimento nella pagina iniziale non torna più, su nessun dispositivo. Lo ritrovi nel profilo,
+sotto «Notifiche push».
 
 ## Il tuo profilo
 
@@ -51,7 +60,7 @@ campo vuoto e salva.
 ## Notifiche push
 
 1. Su ogni telefono o computer apri il profilo e premi «Attiva su questo dispositivo».
-2. Su iPhone e iPad prima aggiungi Timone alla schermata Home, poi aprilo da lì.
+2. Su iPhone e iPad prima [installa Timone come app](#installare-timone-come-app), poi aprilo da lì.
 
 Per non riceverle più togli la spunta a «Mandami le notifiche sui dispositivi qui sotto» e premi «Salva la
 preferenza». Con «Togli» elimini un solo dispositivo.

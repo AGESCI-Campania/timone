@@ -45,6 +45,14 @@ a.timone-numero:focus-visible { outline: 3px solid var(--ag-primary); outline-of
 .timone-modulo a:hover { text-decoration: underline; }
 .timone-modulo a:focus-visible { outline: 3px solid var(--ag-primary); outline-offset: -3px; }
 
+/* Messaggi in cima alla pagina: staccati dal titolo che segue */
+main > .alert:not([class*="mb-"]) { margin-bottom: 1.5rem; }
+.timone-installa { align-items: flex-start; }
+.timone-installa__testi { flex: 1; min-width: 0; }
+.timone-installa__testi svg { width: 1.1em; height: 1.1em; vertical-align: -.15em; }
+.timone-installa p { margin: 0; }
+.timone-installa [data-installa="pulsante"] { margin-top: .75rem; }
+
 .timone-emblema { display: block; width: auto; height: 4.5rem; }
 .timone-footer__titolo { margin-bottom: .75rem; color: #fff; font-size: .85rem; letter-spacing: .05em; text-transform: uppercase; }
 

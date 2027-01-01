@@ -51,6 +51,8 @@ class User(AbstractUser):
     email_avvisi = models.EmailField("email per gli avvisi", blank=True)
     email_avvisi_in_attesa = models.EmailField(blank=True, editable=False)
     push_attive = models.BooleanField("notifiche push", default=True)
+    # Qui e non nel browser: sul dispositivo non si salva niente (D-15)
+    suggerimento_app_nascosto = models.BooleanField(default=False, editable=False)
     # Immagine arrivata da Sestante, già ridotta e ricodificata; l'impronta è dell'originale
     foto = models.FileField(upload_to="foto/", blank=True)
     foto_impronta = models.CharField(max_length=64, blank=True, editable=False)

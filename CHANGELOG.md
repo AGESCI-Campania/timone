@@ -5,6 +5,15 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 ## Non rilasciato
 
+### Novità
+
+- La pagina iniziale suggerisce di installare Timone come app: i passaggi su iPhone e iPad, un pulsante su Android
+  e computer. Chi lo chiude non lo vede più; resta nel profilo, sotto «Notifiche push».
+
+### Corretto
+
+- Pagina iniziale: spazio fra i messaggi, per esempio quello dopo l'accesso, e «Da fare».
+
 ## v1.2.0 — 2027-01-01
 
 Nessuna variabile nuova in `.env`. Nel compose c'è un servizio in più, `mailpit`: lo scarica e lo avvia

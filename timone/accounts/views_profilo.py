@@ -171,6 +171,17 @@ def deleghe(request: HttpRequest) -> HttpResponse:
 
 @require_POST
 @login_required
+@non_per_altri
+def nascondi_installazione(request: HttpRequest) -> HttpResponse:
+    """Chiude per sempre, nella pagina iniziale, il suggerimento di installare l'app."""
+    utente = _io(request)
+    utente.suggerimento_app_nascosto = True
+    utente.save(update_fields=["suggerimento_app_nascosto"])
+    return redirect("home")
+
+
+@require_POST
+@login_required
 def push_iscrivi(request: HttpRequest) -> JsonResponse:
     """Chiamata da push.js con l'iscrizione creata dal browser."""
     if getattr(request.user, "utente_reale", None) or not push_configurate():
