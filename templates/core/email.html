@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Invio delle email{% endblock %}
 {% block content %}
-  <p><a href="{% url 'core:impostazioni' %}">Impostazioni</a></p>
-  <h1>Invio delle email</h1>
+  <p><a href="{% url 'core:impostazioni' %}?apri=email#email">Impostazioni</a></p>
+  {% intestazione "Invio delle email" icona="envelope" %}{% endintestazione %}
   {% if problema %}
     <div class="alert theme-danger mb-5" role="alert"><p><strong>Le email non partono.</strong> {{ problema }}</p></div>
   {% elif mailpit %}

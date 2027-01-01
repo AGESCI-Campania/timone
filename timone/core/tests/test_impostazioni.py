@@ -89,6 +89,8 @@ def test_gli_stati(crea_utente, entra, configura):
     informativa.salva_bozza("Testo", crea_utente("ADMIN"))
     corpo = {c: testo for c, (_, testo) in sezioni(client.get(URL)).items()}
     assert "Server SMTP" in corpo["email"]
+    configura(email_modo="MAILPIT")
+    assert "Mailpit: le email non escono" in sezioni(client.get(URL))["email"][1]
 
 
 def test_ogni_codice_e_unico():

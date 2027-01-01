@@ -36,6 +36,8 @@ def _stato_generale() -> Stato:
 def _stato_email() -> Stato:
     if not configurazione.posta_configurata():
         return Stato("Non configurata", "warning")
+    if configurazione.mailpit_attivo():
+        return Stato("Mailpit: le email non escono", "warning")
     return Stato(configurazione.leggi().get_email_modo_display(), "success")
 
 
