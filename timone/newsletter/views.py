@@ -9,9 +9,11 @@ from typing import Any
 from django.contrib import messages
 from django.core.exceptions import RequestDataTooBig, ValidationError
 from django.core.paginator import Paginator
+from django.db.models import Count
 from django.http import HttpRequest, HttpResponse
 from django.http.request import UnreadablePostError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.crypto import constant_time_compare
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
@@ -20,14 +22,15 @@ from django.views.decorators.http import require_POST, require_safe
 from timone.accounts.permessi import e_amministratore, e_segreteria, richiede
 from timone.anagrafica.models import visibili as capi_visibili
 from timone.core.configurazione import segreto_onesignal
-from timone.pubblici.services import gestisce_pubblici
+from timone.pubblici.models import Destinatari
+from timone.pubblici.services import gestisce_pubblici, numero_visibile
 from timone.pubblici.services import visibili as pubblici_visibili
 
 from . import services, statistiche
 from .client import ErroreOneSignal
 from .forms import AppForm
 from .iscritti import escludi_identificativo
-from .models import Allineamento, AppOneSignal, Escluso, Segmento
+from .models import Allineamento, AppOneSignal, Escluso, Iscritto, Segmento
 
 log = logging.getLogger("timone.newsletter")
 
@@ -50,19 +53,70 @@ def _numero(request: HttpRequest, nome: str) -> int:
     return int(valore) if valore.isdecimal() and len(valore) < 19 else 0
 
 
+def _riquadro(
+    valore: object, etichetta: str, url: str, icona: str, tono: str = ""
+) -> dict[str, object]:
+    return {"valore": valore, "etichetta": etichetta, "url": url, "icona": icona, "tono": tono}
+
+
+def _numeri(apps: list[AppOneSignal], utente: Any) -> list[dict[str, object]]:
+    """I riquadri in cima. Capi e Rover e Scolte restano separati: un totale unico farebbe
+    ricavare per differenza il numero di minorenni che non si mostra perché troppo piccolo."""
+    iscritti = dict(
+        Iscritto.objects.filter(app__in=apps, stato=Iscritto.Stato.PRESENTE)
+        .order_by()
+        .values_list("app__destinatari")
+        .annotate(n=Count("pk"))
+    )
+    numeri = []
+    for destinatari, uno, tanti in (
+        (Destinatari.CAPI, "Capo iscritto", "Capi iscritti"),
+        (Destinatari.RS, "Iscritto fra Rover e Scolte", "Iscritti fra Rover e Scolte"),
+    ):
+        if any(app.destinatari == destinatari for app in apps):
+            n = iscritti.get(destinatari, 0)
+            mostrato = numero_visibile(utente, n, minori=destinatari == Destinatari.RS)
+            numeri.append(_riquadro(mostrato, uno if n == 1 else tanti, "", "people"))
+    pubblicati = Segmento.objects.filter(app__in=apps, stato=Segmento.Stato.PUBBLICATO).count()
+    numeri.append(
+        _riquadro(
+            pubblicati,
+            "Segmento pubblicato" if pubblicati == 1 else "Segmenti pubblicati",
+            reverse("newsletter:segmenti"),
+            "tags",
+        )
+    )
+    # Le stesse condizioni delle etichette «Da controllare» e «Aspetta la conferma»
+    fermi = [a for a in apps if a.attiva and a.da_confermare and not a.confermato]
+    controllare = [a for a in apps if a.attiva and (a in fermi or a.problema)]
+    segreteria = e_segreteria(utente)
+    url = ""
+    if segreteria and len(controllare) == 1:
+        url = reverse("newsletter:app", args=[controllare[0].pk])
+    numeri.append(
+        _riquadro(
+            len(controllare),
+            "App da controllare",
+            url,
+            "exclamation-triangle",
+            "urgente" if segreteria and fermi else "",
+        )
+    )
+    return numeri
+
+
 @richiede(gestisce_pubblici)
 @require_safe
 @never_cache
 def panoramica(request: HttpRequest) -> HttpResponse:
-    righe = [
-        {"app": app, "numeri": services.numeri(app, request.user)}
-        for app in services.visibili(request.user)
-    ]
+    apps = list(services.visibili(request.user))
+    righe = [{"app": app, "numeri": services.numeri(app, request.user)} for app in apps]
     return render(
         request,
         "newsletter/panoramica.html",
         {
             "righe": righe,
+            "numeri": _numeri(apps, request.user) if apps else [],
             "segreteria": e_segreteria(request.user),
             "amministratore": e_amministratore(request.user),
         },
@@ -234,7 +288,12 @@ def scelte(request: HttpRequest, pk: int) -> HttpResponse:
 @never_cache
 def segmenti(request: HttpRequest) -> HttpResponse:
     return render(
-        request, "newsletter/segmenti.html", {"righe": services.righe_segmenti(request.user)}
+        request,
+        "newsletter/segmenti.html",
+        {
+            "righe": services.righe_segmenti(request.user),
+            "amministratore": e_amministratore(request.user),
+        },
     )
 
 

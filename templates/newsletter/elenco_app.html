@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}App di OneSignal{% endblock %}
 {% block content %}
-  <h1>App di OneSignal</h1>
-  <p>Una per i capi, una per gli eventi di Rover e Scolte e, se servono, altre. La chiave si inserisce una volta e poi non si vede più.</p>
+  {% intestazione "App di OneSignal" icona="envelope-paper" testo="Una per i capi, una per gli eventi di Rover e Scolte e, se servono, altre. La chiave si inserisce una volta e poi non si vede più." %}
+    <a href="{% url 'newsletter:nuova' %}" class="btn-solid theme-primary">{% icona "plus-lg" %} Aggiungi un'app</a>
+  {% endintestazione %}
   {% if not avvisi_configurati %}<div class="alert theme-warning mb-5" role="alert"><p>Gli avvisi di disiscrizione sono spenti: manca il segreto, che si inserisce in <a href="{% url 'core:collegamento' 'newsletter' %}">Collegamenti</a>. Le disiscrizioni si leggono comunque ogni notte.</p></div>{% endif %}
-  <p><a href="{% url 'newsletter:nuova' %}" class="btn-solid theme-primary">Aggiungi un'app</a></p>
   {% for app in apps %}
     <section class="card mb-5">
       <div class="card-body">
@@ -27,6 +28,6 @@
       </div>
     </section>
   {% empty %}
-    <p>Non c'è ancora nessuna app.</p>
+    {% vuoto "Non c'è ancora nessuna app." icona="envelope-paper" %}<a href="{% url 'newsletter:nuova' %}" class="btn-solid theme-primary">{% icona "plus-lg" %} Aggiungi un'app</a>{% endvuoto %}
   {% endfor %}
 {% endblock %}

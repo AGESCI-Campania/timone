@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Statistiche della newsletter{% endblock %}
 {% block content %}
-  <h1>Statistiche della newsletter</h1>
+  {% intestazione "Statistiche della newsletter" icona="envelope-paper" %}{% endintestazione %}
   <div class="alert theme-info mb-5" role="note"><p>{{ avvertenza }}</p></div>
   {% if apps|length > 1 %}
     <nav aria-label="App" class="d-flex flex-wrap gap-3 mb-5">
@@ -33,6 +34,6 @@
     {% include "newsletter/_riassunto.html" with titolo="Per segmento" colonna="Segmento" righe=dati.segmenti nota="Un invio a più segmenti conta in ognuno: OneSignal non li distingue." %}
     {% include "newsletter/_riassunto.html" with titolo="Per zona" colonna="Zona" righe=dati.zone nota="Arrivano 7 giorni dopo l'invio." %}
   {% else %}
-    <p>Non c'è ancora nessun invio.</p>
+    {% vuoto "Non c'è ancora nessun invio." icona="send" %}{% endvuoto %}
   {% endif %}
 {% endblock %}
