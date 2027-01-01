@@ -30,7 +30,7 @@ class Messaggio:
 MESSAGGI: tuple[Messaggio, ...] = (
     Messaggio(
         "impostazioni-una-pagina",
-        date(2027, 1, 2),
+        date(2027, 1, 1),
         "Le impostazioni ora sono in una pagina sola",
         "Controlla che ci sia l'email della segreteria: compare in fondo a ogni pagina.",
         e_segreteria,

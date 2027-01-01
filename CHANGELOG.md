@@ -5,6 +5,10 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 ## Non rilasciato
 
+## v1.3.0 — 2027-01-01
+
+Nessuna variabile nuova in `.env` e nessun passo a mano.
+
 ### Novità
 
 - La pagina iniziale suggerisce di installare Timone come app: i passaggi su iPhone e iPad, un pulsante su Android
