@@ -83,6 +83,7 @@ centri-di-costo
 
 anagrafica
 utenti-e-ruoli
+account-e-piattaforme
 eventi-segreteria
 mailing-list
 newsletter
