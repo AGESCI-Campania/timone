@@ -62,3 +62,10 @@ def test_chi_non_gestisce_i_pubblici_non_vede_niente(app, crea_utente, entra):
 def test_pagine_vuote(amministratore, entra, nome, testo):
     corpo = entra(amministratore).get(url(nome)).content.decode()
     assert testo in corpo and "timone-vuoto" in corpo and corpo.count("<h1") == 1
+
+
+def test_l_etichetta_non_dice_che_e_uno_solo(crea_app, crea_utente, segretaria, entra):
+    iscrivi(crea_app("RS"), 1)
+    redazione = numeri(entra(crea_utente("REDAZIONE_NEWSLETTER")))
+    assert redazione["Iscritti fra Rover e Scolte"][0] == "meno di 5"
+    assert numeri(entra(segretaria))["Iscritto fra Rover e Scolte"][0] == "1"

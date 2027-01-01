@@ -76,7 +76,9 @@ def _numeri(apps: list[AppOneSignal], utente: Any) -> list[dict[str, object]]:
         if any(app.destinatari == destinatari for app in apps):
             n = iscritti.get(destinatari, 0)
             mostrato = numero_visibile(utente, n, minori=destinatari == Destinatari.RS)
-            numeri.append(_riquadro(mostrato, uno if n == 1 else tanti, "", "people"))
+            # Il singolare accanto a «meno di 5» direbbe che è uno solo
+            etichetta = uno if str(mostrato) == "1" else tanti
+            numeri.append(_riquadro(mostrato, etichetta, "", "people"))
     pubblicati = Segmento.objects.filter(app__in=apps, stato=Segmento.Stato.PUBBLICATO).count()
     numeri.append(
         _riquadro(
