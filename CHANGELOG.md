@@ -5,6 +5,11 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 ## Non rilasciato
 
+### Novità
+
+- Account e piattaforme: chi gestisce gli account di Sestante vede chi può entrare dove e con quali ruoli, in
+  sola lettura. Spenta finché non si configura (variabili facoltative `SESTANTE_ACCOUNT_*` e `RUOLI_*`).
+
 ### Cambiato
 
 - Menù a sinistra, con un gruppo aperto alla volta; sul computer si può comprimere alle sole icone.

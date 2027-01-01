@@ -9,6 +9,7 @@ from collections.abc import Callable
 from functools import wraps
 from typing import Any
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponseBase
@@ -16,6 +17,7 @@ from django.http import HttpRequest, HttpResponseBase
 from .models import Ruolo
 
 T = Ruolo.Tipo
+GRUPPO_GESTIONE_ACCOUNT = "gestione-utenti"  # gruppo di Sestante (D-79)
 
 
 def ruoli(utente: Any) -> frozenset[str]:
@@ -67,6 +69,30 @@ def centri_incaricato(utente: Any) -> frozenset[int]:
     return frozenset(
         utente.ruoli.attivi().filter(tipo=T.INCARICATO_CDC).values_list("centro_id", flat=True)
     )
+
+
+def gestisce_account(utente: Any) -> bool:
+    """Vede gli account di Sestante (D-79): solo chi, all'ultimo accesso, era nel gruppo di Sestante.
+
+    Nessun ruolo di Timone lo sostituisce, nemmeno l'amministratore o il superutente, e non vale
+    entrando al posto di un altro. È il primo filtro: poi decide Sestante, a ogni lettura.
+    """
+    if (
+        not (settings.SESTANTE_ACCOUNT_CLIENT_ID and settings.SESTANTE_ACCOUNT_CLIENT_SECRET)
+        or not getattr(utente, "is_authenticated", False)
+        or not utente.is_active
+        or utente.is_superuser
+        or getattr(utente, "utente_reale", None)
+    ):
+        return False
+    if not hasattr(utente, "_gestisce_account"):
+        from .adapters import SESTANTE, gruppi_ricevuti
+
+        conto = utente.socialaccount_set.filter(provider=SESTANTE).first()
+        utente._gestisce_account = bool(
+            conto and GRUPPO_GESTIONE_ACCOUNT in gruppi_ricevuti(conto.extra_data)
+        )
+    return utente._gestisce_account
 
 
 def richiede(regola: Callable[[Any], bool]) -> Callable:

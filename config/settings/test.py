@@ -13,5 +13,7 @@ STORAGES = {
 # Mai chiamate reali: anche se .env.dev contiene credenziali, qui i servizi esterni sono spenti
 SOCIALACCOUNT_PROVIDERS = {}
 SOCIAL_SESTANTE_CLIENT_ID = SOCIAL_SESTANTE_CLIENT_SECRET = ""
+SESTANTE_ACCOUNT_CLIENT_ID = SESTANTE_ACCOUNT_CLIENT_SECRET = ""
+RUOLI_PIATTAFORME = []
 VAPID_PUBLIC_KEY = VAPID_PRIVATE_KEY = ""
 DEFAULT_FROM_EMAIL = "timone@example.org"

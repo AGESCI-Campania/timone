@@ -35,4 +35,5 @@ urlpatterns = [
     path("pubblici/", include("timone.pubblici.urls")),
     path("newsletter/", include("timone.newsletter.urls")),
     path("mailing-list/", include("timone.gruppi_google.urls")),
+    path("account/", include("timone.gestione_account.urls")),
 ]

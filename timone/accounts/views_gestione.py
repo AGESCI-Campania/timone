@@ -211,6 +211,9 @@ _rilascia = ReleaseUserView.as_view()
 @require_POST
 @richiede(e_segreteria)
 def impersona(request: HttpRequest) -> Any:
+    from timone.gestione_account import sessione
+
+    sessione.chiudi(request)  # il token di Sestante è di chi entra, non passa all'altro
     return _acquisisci(request)
 
 

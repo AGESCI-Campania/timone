@@ -1,0 +1,3 @@
+{% if non_disponibile %}<p><span class="badge theme-warning">Non disponibile</span> In questo momento i ruoli su {{ piattaforma.nome }} non si possono leggere.</p>
+<button type="button" class="btn-outline theme-secondary btn-sm" hx-get="{% url 'gestione_account:ruoli' pk piattaforma.codice %}" hx-target="closest [data-ruoli]" hx-disabled-elt="this">Riprova<span class="visually-hidden"> con {{ piattaforma.nome }}</span></button>
+{% else %}{% include "gestione_account/_esito.html" %}{% endif %}

@@ -48,6 +48,10 @@ Gli Incaricati regionali all'Organizzazione. Se i due posti sono vacanti, i Resp
 - Creare pubblici, pubblicare segmenti e leggere i totali: [Newsletter](newsletter.md).
 - Vedere nomi e numeri delle liste: [Mailing list](mailing-list.md).
 
+## Chi gestisce gli account di Sestante
+
+- Vedere in quali piattaforme entra una persona e con quali ruoli: [Account e piattaforme](account-e-piattaforme.md).
+
 ## Amministratore
 
 - Aggiornare il sito, collegare le app della newsletter, impostare il riepilogo:
