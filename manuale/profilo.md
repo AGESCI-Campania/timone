@@ -7,7 +7,8 @@ Guida per tutti.
 ## La pagina iniziale
 
 In «Da fare» trovi quello che aspetta proprio te, per esempio una nota in bozza o un bilancio da compilare.
-Le voci urgenti sono in cima. Tocca una voce per andare alla pagina giusta. Se non c'è niente leggi «Niente in
+Le voci urgenti sono in cima. Dal
+telefono l'elenco è chiuso: accanto al titolo leggi quante cose ci sono, tocca per aprirlo. Tocca una voce per andare alla pagina giusta. Se non c'è niente leggi «Niente in
 sospeso».
 
 Sotto, in «Tutte le funzioni», ci sono le stesse pagine del menù, divise per argomento.

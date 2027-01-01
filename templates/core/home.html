@@ -7,14 +7,18 @@
     <p>Usa il tuo account SSO AGESCI Campania.</p>
     <p><a href="{% url 'account_login' %}" class="btn-solid theme-primary">Accedi</a></p>
   {% else %}
-    <h1>Da fare</h1>
+    {% if not cose_da_fare %}<h1>Da fare</h1>{% endif %}
     {% if invito_codice_socio %}
       <p>Per note spese e anticipi serve il tuo codice socio. <a href="{% url 'accounts:collegamento' %}">Collega il codice socio</a></p>
     {% endif %}
     {% if cose_da_fare %}
+      {# Sul telefono parte chiuso; sul computer il foglio di stile lo tiene sempre aperto #}
+      <details class="timone-da-fare">
+        <summary><h1>Da fare</h1><span class="timone-da-fare__conteggio"><span class="badge theme-primary">{{ cose_da_fare|length }}</span>{% if urgenti %} <span class="badge theme-danger">{{ urgenti }} urgent{{ urgenti|pluralize:"e,i" }}</span>{% endif %}<span class="timone-da-fare__freccia">{% icona "chevron-down" %}</span></span></summary>
       <div class="timone-griglia">
         {% for cosa, icona in cose_da_fare %}{% if cosa.urgente %}{% numero cosa.numero cosa.etichetta cosa.url icona "urgente" %}{% else %}{% numero cosa.numero cosa.etichetta cosa.url icona %}{% endif %}{% endfor %}
       </div>
+      </details>
     {% else %}
       <p>Niente in sospeso.</p>
     {% endif %}

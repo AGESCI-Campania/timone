@@ -16,8 +16,10 @@ def home(request: HttpRequest) -> HttpResponse:
     utente = request.user
     if not utente.is_authenticated:
         return render(request, "core/home.html")
+    cose = list(cose_da_fare.per(utente))
     contesto = {
-        "cose_da_fare": [(c, icona_della_pagina(c.url)) for c in cose_da_fare.per(utente)],
+        "cose_da_fare": [(c, icona_della_pagina(c.url)) for c in cose],
+        "urgenti": sum(c.urgente for c in cose),
         # Un account senza capo è normale per chi ha un ruolo: l'invito è solo per gli altri
         "invito_codice_socio": not (utente.capo_id or utente.is_superuser or ruoli(utente)),
     }

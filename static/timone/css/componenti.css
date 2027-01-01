@@ -54,3 +54,21 @@ a.timone-numero:focus-visible { outline: 3px solid var(--ag-primary); outline-of
 .timone-sezioni__corpo { padding: 1rem 1.25rem 1.5rem; }
 /* Gruppi di caselle: la casella sta sulla riga del suo testo */
 .timone-sezioni__corpo form div > div > label { display: flex; align-items: center; gap: .5rem; padding-block: .15rem; }
+
+/* «Da fare» nella pagina iniziale: richiudibile sul telefono, sempre aperto sul computer */
+.timone-da-fare summary { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; cursor: pointer; list-style: none; }
+.timone-da-fare summary::-webkit-details-marker { display: none; }
+.timone-da-fare summary h1 { margin: 0; }
+.timone-da-fare summary:focus-visible { outline: 3px solid var(--ag-primary); outline-offset: 3px; }
+.timone-da-fare__conteggio { display: flex; align-items: center; gap: .5rem; }
+.timone-da-fare__freccia { display: flex; }
+.timone-da-fare__freccia svg { width: 1.25rem; height: 1.25rem; }
+.timone-da-fare[open] .timone-da-fare__freccia { rotate: 180deg; }
+/* Dove il browser non conosce ::details-content resta richiudibile anche sul computer */
+@supports selector(::details-content) {
+  @media (min-width: 768px) {
+    .timone-da-fare::details-content { content-visibility: visible; display: block; }
+    .timone-da-fare summary { pointer-events: none; }
+    .timone-da-fare__conteggio { display: none; }
+  }
+}

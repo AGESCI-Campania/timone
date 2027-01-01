@@ -100,3 +100,18 @@ def test_i_componenti_proteggono_il_testo():
 def test_una_sola_icona_valida():
     with pytest.raises(ValueError, match="non valido"):
         Template("{% load timone %}{% icona '../base' %}").render(Context())
+
+
+def test_da_fare_parte_chiuso_ma_dice_quante_cose_ci_sono(crea_utente, entra, monkeypatch):
+    url = reverse("note_spese:lavoro")
+    cose = [CosaDaFare("Una", url, urgente=True), CosaDaFare("Due", url), CosaDaFare("Tre", url)]
+    monkeypatch.setattr(cose_da_fare, "FONTI", [lambda u: cose])
+    corpo = contenuto(pagina(entra(crea_utente())))
+    testata = corpo.split("<summary>")[1].split("</summary>")[0]
+    assert '<details class="timone-da-fare">' in corpo
+    assert ">3</span>" in testata and "1 urgente" in testata
+    assert corpo.count("<h1>") == 1
+
+    monkeypatch.setattr(cose_da_fare, "FONTI", [])
+    corpo = contenuto(pagina(entra(crea_utente())))
+    assert "timone-da-fare" not in corpo and "Niente in sospeso." in corpo
