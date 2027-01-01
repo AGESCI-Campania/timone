@@ -77,12 +77,12 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Andrea le rive
 | F8 | Zone e gruppi sotto i 5 | Si nasconde anche il più piccolo rimasto, se il dato si ricaverebbe per differenza | `newsletter/statistiche.py` |
 | F8 | App sospesa | Le cancellazioni restano in coda finché non si riattiva | `newsletter/sincronizzazione.py` |
 | F8, F9 | Impronte di disiscritti ed esclusi | Dipendono da `TIMONE_CHIAVE_CIFRATURA`: non va mai cambiata | `impronta` in `core/cifratura.py` |
-| F6 | Più note per lo stesso evento (**da confermare**) | La prima approvata scala tutto l'anticipo; ciò che avanza si restituisce, non passa alla nota successiva | `aggancia` in `note_spese/anticipi.py` |
-| F6 | Anno del budget di un anticipo (**da confermare**) | L'anno scout in cui è uscito il denaro, nel centro dell'anticipo; la parte coperta dalla nota la conta la nota | `impegnato_anticipi` in `note_spese/conti.py` |
-| F6 | Anticipo che copre tutte le spese (**da confermare**) | La nota si chiude come «Liquidata» con la sola data, senza riferimento del bonifico | `liquida` in `note_spese/transizioni.py` |
-| F6 | Anticipo autorizzato che non serve più (**da confermare**) | Finché non è versato lo annulla la segreteria, con un motivo | `annulla` in `note_spese/anticipi.py` |
-| F6 | Nota già approvata e anticipo non ancora versato (**da confermare**) | Il versamento è bloccato: si paga la nota e si annulla l'anticipo | `eroga` in `note_spese/anticipi.py` |
-| F6 | Restituzione (**da confermare**) | Solo per intero: niente rate | `registra_restituzione` in `note_spese/anticipi.py` |
+| F6 | Più note per lo stesso evento (**deciso da Andrea, 01/01/2027**) | La prima approvata scala tutto l'anticipo; ciò che avanza si restituisce, non passa alla nota successiva | `aggancia` in `note_spese/anticipi.py` |
+| F6 | Anno del budget di un anticipo (**deciso da Andrea, 01/01/2027**) | L'anno scout in cui è uscito il denaro, nel centro dell'anticipo; la parte coperta dalla nota la conta la nota | `impegnato_anticipi` in `note_spese/conti.py` |
+| F6 | Anticipo che copre tutte le spese (**deciso da Andrea, 01/01/2027**) | La nota si chiude come «Liquidata» con la sola data, senza riferimento del bonifico | `liquida` in `note_spese/transizioni.py` |
+| F6 | Anticipo autorizzato che non serve più (**deciso da Andrea, 01/01/2027**) | Finché non è versato lo annulla la segreteria, con un motivo | `annulla` in `note_spese/anticipi.py` |
+| F6 | Nota già approvata e anticipo non ancora versato (**deciso da Andrea, 01/01/2027**) | Il versamento è bloccato: si paga la nota e si annulla l'anticipo | `eroga` in `note_spese/anticipi.py` |
+| F6 | Restituzione (**deciso da Andrea, 01/01/2027**) | Solo per intero: niente rate | `registra_restituzione` in `note_spese/anticipi.py` |
 | F6 | Anticipi di persone non socie | Non ricevono avvisi: finito l'evento compaiono fra le cose da fare della segreteria | `note_spese/compiti.py` |
 | F7 | Giorni e ora del riepilogo (**da confermare**) | Li cambia solo l'amministratore; all'inizio lunedì e giovedì dalle 8 | `cambia_riepilogo` in `note_spese/promemoria.py` |
 | F7 | Report ed esportazioni (**da confermare**) | Solo segreteria e amministratore; mai IBAN, targhe e passeggeri | `note_spese/views_segreteria.py` |
