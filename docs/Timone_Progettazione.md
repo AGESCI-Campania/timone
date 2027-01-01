@@ -112,6 +112,11 @@ Un nucleo più moduli Django attivabili. Ogni modulo ha una sola voce di primo l
 le funzioni come sottovoci e una pagina di atterraggio. Il menù sta a sinistra, si comprime alle sole icone e
 tiene aperto un gruppo alla volta; in fondo, dall'avatar, si aprono le pagine del proprio account (Andrea, 01/01/2027).
 
+La pagina iniziale mostra «Da fare» e, sotto, «Tutte le funzioni», prese dalle stesse voci del menù. Il piè di
+pagina ha l'emblema, il manuale d'uso, l'informativa e i contatti; l'email della segreteria si scrive nelle
+impostazioni. Un account senza capo collegato è normale se la persona ha un ruolo: nessun avviso. Le pagine
+principali dei moduli aprono con i numeri che contano e con i pulsanti (Andrea, 01/01/2027).
+
 ### D-03 — Nota spese portata da `segreteria-hirpinia`
 Il codice di `apps/note_spese` (riferimento: commit `bcd83fe`) si **copia e si adatta** in Timone.
 Non si estrae ora un pacchetto condiviso e non si tocca `segreteria-hirpinia`. L'estrazione sarà un
@@ -289,6 +294,8 @@ dorato `#FFCC1E`, come nell'icona di Plancia.
   maskable`. iPhone: `apple-touch-icon.png`. Icone PWA e favicon tramite `{% static %}`, con hash.
 - Dashboard di Sestante: `icona-sestante.png` all'URL **senza hash**, stabile tra le release.
 - Notifiche push su Android: `badge-notifiche-96.png` come `badge`.
+- Testata del sito: la sola ruota bianca con il mozzo dorato, `static/timone/img/logo-testata.svg`, generata dallo
+  stesso script. L'emblema sta nel piè di pagina (Andrea, 01/01/2027).
 
 ### D-70 — Colore del sito
 Approvata il 30/12/2026 (era la proposta P-01, che prevedeva il viola dei capi): lo stesso viola dell'icona,
@@ -484,6 +491,11 @@ OpenRouteService, il segreto degli avvisi OneSignal, il token degli inviti di Se
 ricevono gli errori. I segreti sono cifrati nel database e non si mostrano mai più; ogni modifica resta nello
 storico senza il valore. Restano in `.env` database, chiavi interne, indirizzo del sito, backup e il
 collegamento per l'accesso con Sestante: se fosse sbagliato non entrerebbe più nessuno.
+
+«Impostazioni» è una voce di menù sola e una pagina sola, a sezioni richiudibili con il loro stato accanto al
+titolo. Si compilano lì le sezioni brevi (Generale, riepilogo delle note spese) e si controllano gli
+aggiornamenti; le altre hanno «Apri». Ogni sezione si salva da sola. I permessi non cambiano: ognuno vede solo le
+sezioni che può usare. Le impostazioni di un modulo restano nel modulo (Andrea, 01/01/2027).
 
 ### D-18 — Stati
 ```

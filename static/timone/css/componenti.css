@@ -52,3 +52,5 @@ a.timone-numero:focus-visible { outline: 3px solid var(--ag-primary); outline-of
 .timone-sezioni__freccia svg { width: 1rem; height: 1rem; }
 .timone-sezioni details[open] .timone-sezioni__freccia { rotate: 180deg; }
 .timone-sezioni__corpo { padding: 1rem 1.25rem 1.5rem; }
+/* Gruppi di caselle: la casella sta sulla riga del suo testo */
+.timone-sezioni__corpo form div > div > label { display: flex; align-items: center; gap: .5rem; padding-block: .15rem; }

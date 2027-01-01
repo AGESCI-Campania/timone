@@ -2,27 +2,28 @@
 
 Guida per la segreteria e l'amministratore. Tutto parte dal menù «Impostazioni».
 
-![La panoramica delle impostazioni](immagini/impostazioni.png)
+![La pagina delle impostazioni](immagini/impostazioni.png)
 
-## Piattaforma
+## La pagina «Impostazioni»
 
-Nella «Panoramica» del menù «Impostazioni»:
+C'è una sezione per ogni argomento. Accanto al titolo leggi com'è messa: in verde è a posto, in giallo manca
+qualcosa. Tocca il titolo per aprirla.
 
-- «Email della segreteria»: l'indirizzo a cui scrivere per chiedere aiuto. Compare nelle email e nelle
-  pagine.
+- Le sezioni brevi si compilano lì e **si salvano da sole**: «Salva» non tocca le altre.
+- Per le altre premi «Apri».
+- Email, Newsletter, Note spese e Aggiornamenti le vede solo l'amministratore.
+
+## Generale
+
+- «Email della segreteria»: l'indirizzo a cui scrivere per chiedere aiuto. Compare nelle email e in fondo a
+  ogni pagina.
 - «Richieste di accesso aperte»: se togli la spunta, la pagina per chiedere l'accesso non accetta richieste.
-
-Premi «Salva».
-
-«Servizi collegati» dice che cosa è «configurato» e che cosa no. Email e collegamenti li configura
-un amministratore, dal [suo manuale](amministratore.md). In «Altre
-impostazioni» ci sono le pagine qui sotto.
 
 ## Email e Collegamenti
 
-Le vede solo l'amministratore: da dove partono le email e quali servizi esterni usa Timone. La
-[guida è qui](amministratore.md). Se nella panoramica «Invio delle email» è «non configurato», nessuna email
-parte, nemmeno gli inviti: avvisa un amministratore.
+Li configura l'amministratore: da dove partono le email e quali servizi esterni usa Timone. La
+[guida è qui](amministratore.md). In «Collegamenti» anche la segreteria vede quali servizi sono
+«configurato» e quali no. Senza l'invio configurato nessuna email parte, nemmeno gli inviti.
 
 ## Testi delle email
 
@@ -53,7 +54,7 @@ La segreteria prepara la bozza. La pubblica solo un amministratore, dopo l'appro
 
 ## Conservazione dei dati
 
-Da «Conservazione dei dati», in «Altre impostazioni». È una pagina di sola lettura. Una volta al giorno
+Da «Conservazione dei dati». È una pagina di sola lettura. Una volta al giorno
 Timone toglie da solo i dati scaduti. **Non si può annullare.**
 
 | Dati | Quanto durano |

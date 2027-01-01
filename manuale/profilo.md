@@ -6,9 +6,13 @@ Guida per tutti.
 
 ## La pagina iniziale
 
-In «Cose da fare» trovi quello che aspetta proprio te, per esempio una nota in bozza o un bilancio da
-compilare. Le voci urgenti sono in cima. Tocca una voce per andare alla pagina giusta. Se non c'è niente
-leggi «Niente in sospeso».
+In «Da fare» trovi quello che aspetta proprio te, per esempio una nota in bozza o un bilancio da compilare.
+Le voci urgenti sono in cima. Tocca una voce per andare alla pagina giusta. Se non c'è niente leggi «Niente in
+sospeso».
+
+Sotto, in «Tutte le funzioni», ci sono le stesse pagine del menù, divise per argomento.
+
+In fondo a ogni pagina trovi questo manuale, l'informativa sulla privacy e i contatti della segreteria.
 
 ## Il menù
 
@@ -16,8 +20,8 @@ Sta a sinistra e mostra solo le parti che puoi usare. Dal telefono si apre con i
 
 - Tocca un gruppo per vederne le voci: se ne apre uno alla volta.
 - Sul computer, «Menù» in cima lo comprime: restano le icone. Tocca un'icona per riaprirlo.
-- In fondo c'è il tuo account, con la foto o le iniziali: da lì apri il profilo, gli avvisi, il tuo IBAN e le
-  deleghe, oppure esci.
+- In fondo c'è il tuo account, con la foto o le iniziali: da lì apri il profilo, gli avvisi, il tuo IBAN, le
+  deleghe e questo manuale, oppure esci.
 
 Timone si usa anche dal telefono e si può aggiungere alla schermata Home.
 
@@ -29,8 +33,8 @@ Si apre dal tuo account, in fondo al menù. Ci trovi l'email di accesso, il codi
 Password, email di accesso e foto si cambiano su Sestante. I dati anagrafici li corregge il tuo gruppo su
 BuonaStrada.
 
-Se l'account non è collegato a te, usa «Collega l'account al tuo codice socio»: scrivi il codice socio e la
-segreteria controlla.
+Se sei un capo e l'account non è collegato a te, usa «Collega l'account al tuo codice socio»: scrivi il
+codice socio e la segreteria controlla. Gli account d'ufficio non ne hanno bisogno.
 
 ## Avvisi per email
 

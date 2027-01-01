@@ -4,7 +4,7 @@ La pagina «Note spese» → «Da lavorare» mostra le note e gli [anticipi](ant
 che aspettano.
 
 Il lunedì e il giovedì dalle 8 la segreteria e chi autorizza ricevono un riepilogo per email, solo se c'è
-qualcosa da fare. L'amministratore cambia giorni e ora in «Impostazioni» → «Riepilogo delle note
+qualcosa da fare. L'amministratore cambia giorni e ora in «Impostazioni» → «Note
 spese».
 
 ![La pagina «Da lavorare» della segreteria](immagini/da-lavorare.png)

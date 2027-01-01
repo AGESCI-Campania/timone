@@ -80,7 +80,7 @@ Se non confermi entro una settimana l'elenco si cancella e va riletto.
 ### Un indirizzo, più persone
 
 Un indirizzo usato da più persone è un solo iscritto. Se hanno dati diversi, per esempio due gruppi, scegli
-di chi usarli: lo trovi fra le «Cose da fare». Se quell'indirizzo si disiscrive, restano fuori tutte le
+di chi usarli: lo trovi in «Da fare». Se quell'indirizzo si disiscrive, restano fuori tutte le
 persone che lo usano.
 
 ## 5. Quando Timone si ferma

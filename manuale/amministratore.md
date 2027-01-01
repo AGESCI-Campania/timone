@@ -81,7 +81,7 @@ la segreteria fa l'[allineamento](newsletter.md).
 
 ## Note spese
 
-- **Riepilogo per email**: «Impostazioni» → «Riepilogo delle note spese». Scegli i «Giorni» e «Dalle ore».
+- **Riepilogo per email**: «Impostazioni» → «Note spese». Scegli i «Giorni» e «Dalle ore».
   Senza giorni il riepilogo non parte.
 - **Categorie e tariffe**: «Note spese» → «Impostazioni». Vedi la [guida](verifica-note.md).
 
