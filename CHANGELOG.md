@@ -5,6 +5,12 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 ## Non rilasciato
 
+## v1.1.1 — 2027-01-01
+
+### Corretto
+
+- Manuale: la pagina «Account e piattaforme» mancava dall'indice e il manuale nuovo non si pubblicava.
+
 ## v1.1.0 — 2027-01-01
 
 ### Novità
