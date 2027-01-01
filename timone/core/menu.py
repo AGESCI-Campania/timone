@@ -8,9 +8,12 @@ riguardano il proprio account vanno nel menù dell'avatar, con `registra_persona
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
+from urllib.parse import urlsplit
 
 from django.http import HttpRequest
+from django.urls import Resolver404, resolve
 
+ICONA = "grid"
 MANUALE = "https://segreteriacampania.readthedocs.io/it/stable/"
 # Pagine per tutti: il loro indirizzo somiglia a quello di una sezione, ma non ne fanno parte
 FUORI_DAL_MENU = {"core:informativa", "accounts:conferma_email", "accounts:richiesta_accesso"}
@@ -32,7 +35,7 @@ class Sezione:
     visibile: Callable[[Any], bool]
     ordine: int
     voci: tuple[Voce, ...] = field(default_factory=tuple)
-    icona: str = "grid"  # un file di templates/icone, senza estensione
+    icona: str = ICONA  # un file di templates/icone, senza estensione
 
 
 _SEZIONI: dict[str, Sezione] = {}
@@ -65,16 +68,31 @@ def sezione_della_pagina(pagina: str, sezioni: list[tuple[Sezione, list[Voce]]])
     return ""
 
 
-def menu(request: HttpRequest) -> dict[str, Any]:
-    """Context processor: `menu_sezioni` = [(sezione, voci visibili)] e la posizione attuale."""
-    utente = getattr(request, "user", None)
-    if utente is None or not utente.is_authenticated:
-        return {"menu_sezioni": []}
-    sezioni = [
+def sezioni_visibili(utente: Any) -> list[tuple[Sezione, list[Voce]]]:
+    return [
         (s, [v for v in s.voci if v.visibile(utente)])
         for s in sorted(_SEZIONI.values(), key=lambda s: s.ordine)
         if s.visibile(utente)
     ]
+
+
+def icona_della_pagina(percorso: str) -> str:
+    """L'icona del modulo a cui porta un indirizzo interno."""
+    try:
+        pagina = resolve(urlsplit(percorso).path).view_name
+    except Resolver404:
+        return ICONA
+    tutte = [(s, list(s.voci)) for s in _SEZIONI.values()]
+    sezione = _SEZIONI.get(sezione_della_pagina(pagina, tutte))
+    return sezione.icona if sezione else ICONA
+
+
+def menu(request: HttpRequest) -> dict[str, Any]:
+    """Context processor: `menu_sezioni` = [(sezione, voci visibili)] e la posizione attuale."""
+    utente = getattr(request, "user", None)
+    if utente is None or not utente.is_authenticated:
+        return {"menu_sezioni": [], "manuale_url": MANUALE}
+    sezioni = sezioni_visibili(utente)
     pagina = request.resolver_match.view_name if request.resolver_match else ""
     return {
         "menu_sezioni": sezioni,

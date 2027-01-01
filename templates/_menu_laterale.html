@@ -1,5 +1,5 @@
 {% load static agesci_components %}
-{# Markup di agesci_theme/partials/sidebar.html 3.0.0a10: è un include, quindi i suoi blocchi non si sovrascrivono #}
+{# Markup di agesci_theme/partials/sidebar.html 3.0.0a11: è un include, quindi i suoi blocchi non si sovrascrivono #}
 <dialog class="ag-sidebar ag-sidebar--light lg:drawer drawer-start" id="agSidebar" tabindex="-1" aria-label="Menù di Timone">
   <button type="button" class="ag-sidebar__toggle d-none lg:d-flex" id="agSidebarToggle" aria-label="Menù esteso" title="Comprimi o allarga il menù" aria-expanded="true" aria-controls="agSidebar">
     {% include "icone/layout-sidebar.svg" %}<span class="ag-sidebar__toggle-label ms-3">Menù</span>
@@ -27,7 +27,6 @@
           {% endif %}
         {% endwith %}
       {% endfor %}
-      <li><a class="ag-sidebar__nav-link" href="{{ manuale_url }}" target="_blank" rel="noopener" title="Manuale d'uso">{% include "icone/question-circle.svg" %}<span class="ag-sidebar__label">Manuale d'uso</span></a></li>
     </ul>
   </nav>
 
@@ -42,6 +41,7 @@
       {% for voce in menu_personale %}
         {% with "icone/"|add:voce.icona|add:".svg" as icona %}<a class="menu-item" href="{% url voce.url_name %}{% if voce.ancora %}#{{ voce.ancora }}{% endif %}">{% include icona %} {{ voce.etichetta }}</a>{% endwith %}
       {% endfor %}
+      <a class="menu-item" href="{{ manuale_url }}" target="_blank" rel="noopener">{% include "icone/question-circle.svg" %} Manuale d'uso</a>
       <hr class="menu-divider">
       <a class="menu-item" href="{% url 'account_logout' %}">{% include "icone/box-arrow-right.svg" %} Esci</a>
     </div>

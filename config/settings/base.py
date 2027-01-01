@@ -106,6 +106,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "agesci_theme.context_processors.agesci_theme",
+                "timone.core.impostazioni.contatti",
                 "timone.core.menu.menu",
                 "timone.core.impostazioni.contesto",
             ],
@@ -144,6 +145,8 @@ STORAGES = {
 # Viola dell'icona (D-70): lo stesso colore è scritto nelle pagine d'errore statiche e nel manifest
 AGESCI_THEME_BRANCA = "generico2"
 AGESCI_THEME_NOME = "Timone"
+AGESCI_THEME_SOTTOTITOLO = "La piattaforma amministrativa di AGESCI Regione Campania"
+AGESCI_THEME_LOGO_NAVBAR = "timone/img/logo-testata.svg"
 AGESCI_THEME_FAVICON_32 = "timone/img/pwa/icona-32.png"
 AGESCI_THEME_FAVICON_16 = "timone/img/pwa/icona-16.png"
 AGESCI_THEME_AVVISO_BROWSER = True

@@ -4,14 +4,24 @@ from django.shortcuts import render
 from django.templatetags.static import static
 from django.views.decorators.http import require_safe
 
+from timone.accounts.permessi import ruoli
+
 from . import cose_da_fare
 from .errori import pagina_statica
+from .menu import icona_della_pagina
 
 
 @require_safe
 def home(request: HttpRequest) -> HttpResponse:
-    cose = cose_da_fare.per(request.user) if request.user.is_authenticated else []
-    return render(request, "core/home.html", {"cose_da_fare": cose})
+    utente = request.user
+    if not utente.is_authenticated:
+        return render(request, "core/home.html")
+    contesto = {
+        "cose_da_fare": [(c, icona_della_pagina(c.url)) for c in cose_da_fare.per(utente)],
+        # Un account senza capo è normale per chi ha un ruolo: l'invito è solo per gli altri
+        "invito_codice_socio": not (utente.capo_id or utente.is_superuser or ruoli(utente)),
+    }
+    return render(request, "core/home.html", contesto)
 
 
 @require_safe

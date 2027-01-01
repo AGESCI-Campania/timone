@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Timone">
   <meta name="robots" content="noindex">
   <link rel="stylesheet" href="{% static 'timone/css/menu.css' %}">
+  <link rel="stylesheet" href="{% static 'timone/css/componenti.css' %}">
   {# CSP senza eval né stili inline: htmx non deve usarli #}
   <meta name="htmx-config" content='{"allowEval": false, "includeIndicatorStyles": false}'>
   <script src="{% static 'timone/vendor/htmx-2.0.11/htmx.min.js' %}" defer></script>
@@ -21,7 +22,7 @@
   {% if request.user.is_authenticated %}
     <header>
       <div class="ag-header-top px-5 py-3 d-flex align-items-center">
-        <a href="{% url 'home' %}" class="ag-header-brand"><img src="{% static agesci_theme_logo_navbar %}" alt=""><span>{{ agesci_theme_nome }}</span></a>
+        {% url 'home' as home %}{% include "agesci_theme/partials/brand.html" with url=home nome_sempre=True %}
         <button type="button" class="ag-header-toggler lg:d-none ms-auto" data-bs-toggle="drawer" data-bs-target="#agSidebar" aria-controls="agSidebar" aria-label="Apri il menù">{% include "icone/list.svg" %}</button>
       </div>
     </header>
@@ -55,12 +56,25 @@
 {% block footer %}
 <footer class="ag-footer py-7">
   <div class="container">
-    <div class="ag-footer__bottom d-flex flex-column sm:flex-row justify-content-between align-items-center gap-3">
-      <p>© AGESCI Regione Campania</p>
-      <ul>
-        <li><a href="{% url 'core:informativa' %}">Privacy</a></li>
-        <li><a href="https://campania.agesci.it" target="_blank" rel="noopener">campania.agesci.it</a></li>
-      </ul>
+    <div class="row g-7">
+      <div class="col-12 md:col-4">
+        <img src="{% static 'agesci_theme/img/EMBLEMA_CAMPANIA_WHITE.svg' %}" alt="" class="timone-emblema mb-3">
+        <p class="mb-0">© AGESCI Regione Campania</p>
+      </div>
+      <div class="col-6 md:col-3">
+        <h2 class="timone-footer__titolo">Informazioni</h2>
+        <ul class="ag-footer__nav">
+          <li><a href="{{ manuale_url }}" target="_blank" rel="noopener">Manuale d'uso</a></li>
+          <li><a href="{% url 'core:informativa' %}">Privacy</a></li>
+        </ul>
+      </div>
+      <div class="col-6 md:col-5">
+        <h2 class="timone-footer__titolo">Contatti</h2>
+        <ul class="ag-footer__nav">
+          {% if email_segreteria %}<li><a href="mailto:{{ email_segreteria }}">{{ email_segreteria }}</a></li>{% endif %}
+          <li><a href="https://campania.agesci.it" target="_blank" rel="noopener">campania.agesci.it</a></li>
+        </ul>
+      </div>
     </div>
   </div>
 </footer>

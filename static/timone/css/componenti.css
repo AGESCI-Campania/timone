@@ -1,0 +1,41 @@
+/* Componenti comuni delle pagine: tag di timone/core/templatetags/timone.py. Colori solo dal tema. */
+.timone-intestazione { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-bottom: 1.75rem; }
+.timone-intestazione h1,
+.timone-intestazione p { margin: 0; }
+.timone-intestazione__testi { flex: 1 1 16rem; min-width: 0; }
+.timone-intestazione__icona { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: .75rem; background: var(--ag-primary-subtle); color: var(--ag-on-primary-subtle); }
+.timone-intestazione__icona svg { width: 1.5rem; height: 1.5rem; }
+.timone-intestazione__azioni { display: flex; flex-wrap: wrap; gap: .75rem; }
+[class*="btn-"] > svg { flex: none; width: 1.1em; height: 1.1em; }
+
+/* minmax con min(): sugli schermi stretti una colonna sola, senza sbordare */
+.timone-griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin-bottom: 2rem; }
+
+.timone-numero { display: flex; align-items: center; gap: .9rem; padding: 1rem 1.1rem; border: 1px solid var(--bs-border-color, #ced4da); border-inline-start: 5px solid var(--ag-primary); border-radius: .75rem; color: inherit; text-decoration: none; }
+a.timone-numero:hover { background: var(--ag-primary-subtle); color: var(--ag-on-primary-subtle); }
+a.timone-numero:focus-visible { outline: 3px solid var(--ag-primary); outline-offset: 2px; }
+.timone-numero__valore { font-family: Montserrat, sans-serif; font-size: 1.75rem; line-height: 1.1; color: var(--ag-primary); }
+.timone-numero__etichetta { flex: 1; min-width: 0; }
+.timone-numero__icona { display: flex; opacity: .65; }
+.timone-numero__icona svg { width: 1.5rem; height: 1.5rem; }
+.timone-numero--urgente { border-inline-start-color: #b3261e; }
+.timone-numero--urgente .timone-numero__valore { color: #b3261e; }
+.timone-numero--ok { border-inline-start-color: #0a6b35; }
+.timone-numero--ok .timone-numero__valore { color: #0a6b35; }
+
+.timone-vuoto { display: grid; justify-items: center; gap: .75rem; padding: 2rem 1rem; border: 1px dashed var(--bs-border-color, #ced4da); border-radius: .75rem; text-align: center; }
+.timone-vuoto > svg { width: 2.25rem; height: 2.25rem; opacity: .55; }
+.timone-vuoto p { margin: 0; }
+.timone-vuoto__azioni { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+
+.timone-modulo { overflow: hidden; border: 1px solid var(--bs-border-color, #ced4da); border-radius: .75rem; }
+.timone-modulo h3 { margin: 0; font-size: 1rem; }
+.timone-modulo h3 a { display: flex; align-items: center; gap: .6rem; padding: .8rem 1rem; background: var(--ag-primary-subtle); color: var(--ag-on-primary-subtle); text-decoration: none; }
+.timone-modulo ul { list-style: none; margin: 0; padding: 0; }
+.timone-modulo li { border-top: 1px solid var(--bs-border-color, #ced4da); }
+.timone-modulo li a { display: block; padding: .65rem 1rem; text-decoration: none; }
+.timone-modulo a:hover { text-decoration: underline; }
+.timone-modulo a:focus-visible { outline: 3px solid var(--ag-primary); outline-offset: -3px; }
+
+.timone-emblema { display: block; width: auto; height: 4.5rem; }
+.timone-footer__titolo { margin-bottom: .75rem; color: #fff; font-size: .85rem; letter-spacing: .05em; text-transform: uppercase; }

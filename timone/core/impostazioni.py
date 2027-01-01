@@ -5,6 +5,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from django.http import HttpRequest
+from django.utils.functional import SimpleLazyObject
+
+from .models import Impostazioni
 
 
 @dataclass(frozen=True)
@@ -27,6 +30,11 @@ def pannelli(utente: Any) -> list[Pannello]:
     return sorted(
         (p for p in _PANNELLI.values() if p.visibile(utente)), key=lambda p: (p.ordine, p.titolo)
     )
+
+
+def contatti(request: HttpRequest) -> dict[str, Any]:
+    """Context processor: l'indirizzo della segreteria nel piè di pagina, letto solo se serve."""
+    return {"email_segreteria": SimpleLazyObject(lambda: Impostazioni.corrente().email_segreteria)}
 
 
 def contesto(request: HttpRequest) -> dict[str, Any]:

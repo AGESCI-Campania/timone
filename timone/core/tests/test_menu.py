@@ -58,7 +58,7 @@ def test_la_voce_della_pagina_e_segnata(crea_utente, entra):
 def test_menu_dell_avatar(crea_utente, entra):
     profilo, esci = reverse("accounts:profilo"), reverse("account_logout")
     collega, iban = reverse("accounts:collegamento"), reverse("note_spese:profilo")
-    comuni = [profilo, f"{profilo}#avvisi", esci]
+    comuni = [profilo, f"{profilo}#avvisi", menu.MANUALE, esci]
 
     senza_capo = crea_utente("SEGRETERIA")
     senza_capo.capo = None

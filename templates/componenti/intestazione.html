@@ -1,0 +1,5 @@
+{% load timone %}<div class="timone-intestazione">
+  {% if icona %}<span class="timone-intestazione__icona">{% icona icona %}</span>{% endif %}
+  <div class="timone-intestazione__testi"><h1>{{ titolo }}</h1>{% if testo %}<p class="fg-2">{{ testo }}</p>{% endif %}</div>
+  {% if azioni %}<div class="timone-intestazione__azioni">{{ azioni }}</div>{% endif %}
+</div>

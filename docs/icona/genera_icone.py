@@ -66,6 +66,10 @@ def main() -> None:
         "icona-timone-grande.svg": svg(grande, tondo),
         "icona-timone-piccola.svg": svg(piccola, tondo),
     }
+    # Testata: la ruota piccola senza fondo, sulla striscia viola
+    (DESTINAZIONE.parent / "logo-testata.svg").write_text(
+        svg(piccola).replace("0 0 100 100", "5 5 90 90"), encoding="utf-8"
+    )
     for nome, testo in sorgenti.items():
         (QUI / nome).write_text(testo, encoding="utf-8")
     (DESTINAZIONE / "icona.svg").write_text(svg(piccola, tondo), encoding="utf-8")

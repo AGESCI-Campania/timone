@@ -1,0 +1,5 @@
+{% load timone %}{% if url %}<a href="{{ url }}"{% else %}<div{% endif %} class="timone-numero{% if tono %} timone-numero--{{ tono }}{% endif %}">
+  {% if valore is not None %}<strong class="timone-numero__valore">{{ valore }}</strong>{% endif %}
+  <span class="timone-numero__etichetta">{% if tono == "urgente" %}<span class="visually-hidden">Urgente: </span>{% endif %}{{ etichetta }}</span>
+  {% if icona %}<span class="timone-numero__icona">{% icona icona %}</span>{% endif %}
+{% if url %}</a>{% else %}</div>{% endif %}
