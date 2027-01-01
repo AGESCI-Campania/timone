@@ -26,6 +26,25 @@ def _autorizza(utente: Any) -> bool:
     )
 
 
+def aspettano(utente: Any) -> tuple[Q, Q]:
+    """Filtri di note e anticipi che aspettano una mossa di chi guarda, per i numeri della pagina."""
+    note: list[Stato] = []
+    anticipi = Q(pk__in=())
+    if _autorizza(utente):
+        note.append(Stato.APPROVATA)
+        anticipi |= Q(stato=StatoAnticipo.APPROVATO)
+    if piattaforma().e_segreteria(utente):
+        note += [Stato.INVIATA, Stato.IN_VERIFICA, Stato.AUTORIZZATA]
+        anticipi |= Q(
+            stato__in=(
+                StatoAnticipo.RICHIESTO,
+                StatoAnticipo.IN_VERIFICA,
+                StatoAnticipo.AUTORIZZATO,
+            )
+        ) | Q(stato=StatoAnticipo.EROGATO, nota__stato=Stato.LIQUIDATA)
+    return Q(stato__in=note), anticipi
+
+
 def da_lavorare(utente: Any) -> Iterator[CosaDaFare]:
     """Ciò che aspetta chi autorizza e la segreteria: solo numeri, mai nomi."""
     lavoro = reverse("note_spese:lavoro")

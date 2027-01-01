@@ -9,7 +9,7 @@ from django.contrib import messages
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBase
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -36,6 +36,7 @@ from . import (
     ricerca,
     transizioni,
 )
+from .compiti import aspettano
 from .filtri import Filtri
 from .forms import (
     CategoriaForm,
@@ -70,7 +71,15 @@ from .models import (
 )
 from .openrouteservice import ServizioNonDisponibile
 from .segnalazioni import segnalazioni
-from .visibilita import accede, anticipi_visibili, iban_in_chiaro, lavora, vede_iban, visibili
+from .visibilita import (
+    accede,
+    anticipi_visibili,
+    iban_in_chiaro,
+    lavora,
+    vede_iban,
+    vede_oltre_alle_proprie,
+    visibili,
+)
 
 PER_PAGINA = 50
 CON_DATI = ("capo", "esterno", "evento", "centro")
@@ -161,6 +170,83 @@ def _modulo(request: HttpRequest, titolo: str, form: Any, **contesto: Any) -> Ht
 # --- Elenchi ------------------------------------------------------------------------------
 
 
+def _numero(n: int, uno: str, tanti: str, url: str, icona: str, tono: str = "") -> dict[str, Any]:
+    etichetta = uno if n == 1 else tanti
+    return {"valore": n, "etichetta": etichetta, "url": url, "icona": icona, "tono": tono}
+
+
+def _numeri(utente: Any, capo: int | None) -> list[dict[str, Any]]:
+    """I riquadri in cima: le proprie cose e, per chi lavora le note, quelle in attesa."""
+    numeri = []
+    lavora_le_note = lavora(utente)
+    if capo is not None:
+        # L'elenco di chi vede anche le note altrui non corrisponderebbe al numero: niente link
+        solo_proprie = not vede_oltre_alle_proprie(utente)
+
+        def filtrata(pagina: str, stato: str) -> str:
+            return f"{reverse(pagina)}?stato={stato}" if solo_proprie else ""
+
+        per_stato = dict(
+            visibili(utente)
+            .filter(capo=capo)
+            .order_by()
+            .values_list("stato")
+            .annotate(n=Count("pk"))
+        )
+        bozze = per_stato.get(Stato.BOZZA, 0)
+        in_attesa = [s for s in (Stato.DA_INTEGRARE, Stato.DA_CONFERMARE) if s in per_stato]
+        risposte = sum(per_stato[s] for s in in_attesa)
+        numeri += [
+            _numero(
+                bozze,
+                "Tua nota in bozza",
+                "Tue note in bozza",
+                filtrata("note_spese:elenco", Stato.BOZZA),
+                "pencil-square",
+            ),
+            _numero(
+                risposte,
+                "Tua nota che aspetta una risposta",
+                "Tue note che aspettano una risposta",
+                # L'elenco filtra un solo stato alla volta
+                filtrata("note_spese:elenco", in_attesa[0]) if len(in_attesa) == 1 else "",
+                "hourglass-split",
+                "urgente" if risposte else "",
+            ),
+        ]
+        if not lavora_le_note:
+            aperti = anticipi_visibili(utente).filter(capo=capo, stato=StatoAnticipo.EROGATO)
+            numeri.append(
+                _numero(
+                    aperti.count(),
+                    "Tuo anticipo ancora aperto",
+                    "Tuoi anticipi ancora aperti",
+                    filtrata("note_spese:anticipi", StatoAnticipo.EROGATO),
+                    "cash-coin",
+                )
+            )
+    if lavora_le_note:
+        note, anticipi = aspettano(utente)
+        pagina = reverse("note_spese:lavoro")
+        numeri += [
+            _numero(
+                visibili(utente).filter(note).count(),
+                "Nota spese da lavorare",
+                "Note spese da lavorare",
+                pagina,
+                "clipboard-check",
+            ),
+            _numero(
+                anticipi_visibili(utente).filter(anticipi).count(),
+                "Anticipo da lavorare",
+                "Anticipi da lavorare",
+                pagina,
+                "cash-coin",
+            ),
+        ]
+    return numeri
+
+
 @require_safe
 @richiede(accede)
 def panoramica(request: HttpRequest) -> HttpResponse:
@@ -181,6 +267,7 @@ def panoramica(request: HttpRequest) -> HttpResponse:
             "pagina": Paginator(note, PER_PAGINA).get_page(request.GET.get("pagina")),
             "e_capo": capo is not None,
             "lavora": lavora(request.user),
+            "numeri": _numeri(request.user, capo),
             "anticipi": anticipi_visibili(request.user)
             .filter(capo=capo)
             .select_related("evento")[:PER_PAGINA]
@@ -205,6 +292,8 @@ def elenco(request: HttpRequest) -> HttpResponse:
             "pagina": Paginator(note, PER_PAGINA).get_page(request.GET.get("pagina")),
             "parametri": parametri.urlencode(),
             "filtri": filtri,
+            "filtrato": filtri != Filtri(),
+            "e_capo": _e_capo(request.user),
             "stati": Stato.choices,
             "esporta": _e_segreteria(request.user),
             "esportabili": [("note", "Note"), ("righe", "Spese")],

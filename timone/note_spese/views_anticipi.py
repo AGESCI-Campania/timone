@@ -58,6 +58,7 @@ def elenco(request: HttpRequest) -> HttpResponse:
             "pagina": Paginator(trovati, PER_PAGINA).get_page(request.GET.get("pagina")),
             "parametri": parametri.urlencode(),
             "filtri": filtri,
+            "filtrato": filtri != Filtri(),
             "stati": StatoAnticipo.choices,
             "anni": [(str(a), etichetta(a)) for a in range(anno_scout(), anno_scout() - 4, -1)],
             "esporta": _e_segreteria(request.user),

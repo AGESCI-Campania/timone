@@ -2,14 +2,16 @@
 {% load timone %}
 {% block page_title %}Note spese{% endblock %}
 {% block content %}
-  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-5">
-    <h1>Note spese</h1>
-    <div class="d-flex flex-wrap gap-3">
-      {% if lavora %}<a class="btn-outline theme-primary" href="{% url 'note_spese:lavoro' %}">Da lavorare</a>{% endif %}
-      {% if e_capo %}<a class="btn-outline theme-primary" href="{% url 'note_spese:nuovo_anticipo' %}">Chiedi un anticipo</a>
-      <a class="btn-solid theme-primary" href="{% url 'note_spese:nuova' %}">Nuova nota</a>{% endif %}
+  {% intestazione "Note spese" icona="receipt" testo="Rimborsi delle spese e anticipi." %}
+    {% if lavora %}<a class="btn-outline theme-primary" href="{% url 'note_spese:lavoro' %}">{% icona "clipboard-check" %} Da lavorare</a>{% endif %}
+    {% if e_capo %}<a class="btn-outline theme-primary" href="{% url 'note_spese:nuovo_anticipo' %}">{% icona "cash-coin" %} Chiedi un anticipo</a>
+    <a class="btn-solid theme-primary" href="{% url 'note_spese:nuova' %}">{% icona "plus-lg" %} Nuova nota</a>{% endif %}
+  {% endintestazione %}
+  {% if numeri %}
+    <div class="timone-griglia">
+      {% for n in numeri %}{% numero n.valore n.etichetta n.url n.icona n.tono %}{% endfor %}
     </div>
-  </div>
+  {% endif %}
   {% if e_capo %}
     {% if anticipi %}
       <h2>I miei anticipi</h2>
@@ -29,10 +31,10 @@
         </div>
       </div>
     {% empty %}
-      <p>Non hai ancora note spese.</p>
+      {% vuoto "Non hai ancora note spese." icona="receipt" %}<a class="btn-solid theme-primary" href="{% url 'note_spese:nuova' %}">{% icona "plus-lg" %} Nuova nota</a>{% endvuoto %}
     {% endfor %}
     {% include "note_spese/_pagine.html" %}
   {% else %}
-    <p><a href="{% url 'note_spese:elenco' %}">Vai all'elenco delle note</a></p>
+    <p><a class="btn-outline theme-primary" href="{% url 'note_spese:elenco' %}">{% icona "list" %} Vai all'elenco delle note</a></p>
   {% endif %}
 {% endblock %}
