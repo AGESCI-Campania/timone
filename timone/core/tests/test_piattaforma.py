@@ -282,6 +282,7 @@ def test_informativa_bozza_versioni_e_pubblicazione(client, entra, crea_utente):
     segreteria = entra(crea_utente("SEGRETERIA"))
     assert segreteria.post(modifica, {"azione": "pubblica"}).status_code == 403
     admin = entra(crea_utente("ADMIN"))
+    admin.post(modifica, {"azione": "salva", "testo": "[Da completare: recapiti]"})
     admin.post(modifica, {"azione": "pubblica"})
     assert informativa.pubblicata() is None  # ci sono ancora parti da completare
     admin.post(modifica, {"azione": "salva", "testo": "## Uno\n\n<b>testo</b>\n- voce"})
@@ -293,6 +294,14 @@ def test_informativa_bozza_versioni_e_pubblicazione(client, entra, crea_utente):
     admin.post(modifica, {"azione": "salva", "testo": "Versione due"})
     assert "Versione due" not in client.get("/informativa/").content.decode()
     assert VersioneInformativa.objects.count() == 2
+
+
+def test_il_testo_approvato_si_pubblica_senza_modifiche(client, entra, crea_utente):
+    informativa.carica_prima_bozza()
+    entra(crea_utente("ADMIN")).post(reverse("core:informativa_modifica"), {"azione": "pubblica"})
+    pubblicata = informativa.pubblicata()
+    assert pubblicata and pubblicata.testo == informativa.PRIMA_BOZZA
+    assert "Bozza." not in client.get("/informativa/").content.decode()
 
 
 def test_impostazioni(entra, crea_utente):

@@ -191,11 +191,14 @@ Chi è nel gruppo `admin-multipiattaforma` di Sestante è amministratore di Timo
 `segreteria` è segreteria: basta che entrino. Poi, in **Impostazioni**, indicare l'email della
 segreteria, configurare email e collegamenti (§ 7) e controllare che risultino configurati.
 
+In **Informativa** il testo approvato è già caricato come bozza: rileggerlo e premere **Pubblica la bozza**.
+
 ## 9. Verifiche finali
 
 - [ ] `https://segreteria.agescicampania.net` risponde con certificato valido; HTTP reindirizza a HTTPS
 - [ ] `docker compose ps`: tutti i servizi `healthy`
 - [ ] accesso di emergenza con TOTP
+- [ ] `https://segreteria.agescicampania.net/informativa/` non mostra più la scritta «Bozza»
 - [ ] accesso con Sestante di una persona della segreteria, che vede il menù **Accessi**
 - [ ] **Impostazioni → Email → Invia un'email di prova**: il messaggio arriva
 - [ ] un invito di prova arriva e il link apre la pagina di Sestante

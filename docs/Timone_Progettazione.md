@@ -900,7 +900,7 @@ personali che cambiano una regola. Alla fine di ogni fase si aggiornano la tabel
 | V-30 | Il solo ruolo Groups Admin basta per creare, modificare membri e impostazioni? La guida di Hirpinia lo prevede | F9 | prova prima di accendere |
 | V-31 | Casella della segreteria proprietaria dei gruppi | F9 | gruppi spenti |
 | V-32 | htmx, ed eventuale editor di testo, con la CSP senza `eval` | F0 | verificare sulla versione installata |
-| V-33 | Informativa e valutazione d'impatto (DPIA) scritte e approvate | F11 | niente produzione senza |
+| V-33 | Informativa e valutazione d'impatto (DPIA): approvate da Andrea il 01/01/2027, la DPIA la conserva lui. Resta da pubblicare l'informativa dal sito | F11 | la pagina pubblica mostra «Bozza» |
 
 ---
 

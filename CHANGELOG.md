@@ -18,7 +18,7 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
   incarichi regionali, ruoli assegnati dalla segreteria e deleghe a tempo.
 - Richiesta di accesso dei capi, inviti su Sestante, collegamento al codice socio.
 - Profilo con email per gli avvisi e notifiche push; impersonificazione per assistenza.
-- Testi delle email modificabili, informativa con versioni (prima bozza), impostazioni, cose da fare
+- Testi delle email modificabili, informativa con versioni (testo approvato già caricato), impostazioni, cose da fare
   nella pagina iniziale.
 - Aggiornamento dal web per gli amministratori, spento finché non si installa sul server.
 - Centri di costo ad albero, budget per anno scout con speso, impegnato e residuo, import da Excel.
