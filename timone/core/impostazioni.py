@@ -1,29 +1,53 @@
-"""Pagina «Impostazioni»: i moduli vi aggiungono le proprie con `registra_pannello`."""
+"""Pagina «Impostazioni»: una sezione per argomento, registrata dai moduli con `registra_pannello`.
+
+Le sezioni brevi si compilano e si salvano nella pagina (`modulo` e `salva`); le altre mostrano lo
+stato e portano alla propria pagina.
+"""
 
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from django.forms import BaseForm
 from django.http import HttpRequest
 from django.utils.functional import SimpleLazyObject
+from django.utils.text import slugify
 
 from .models import Impostazioni
+
+
+@dataclass(frozen=True)
+class Stato:
+    """L'etichetta accanto al titolo. `tono`: success a posto, warning da completare, secondary il resto."""
+
+    testo: str
+    tono: str = "secondary"
 
 
 @dataclass(frozen=True)
 class Pannello:
     titolo: str
     descrizione: str
-    url_name: str
+    url_name: str  # la pagina propria; per le sezioni che si compilano qui, questa
     visibile: Callable[[Any], bool]
     ordine: int = 100
+    stato: Callable[[], Stato] | None = None
+    modulo: Callable[[Any], BaseForm] | None = None  # riceve i dati inviati, oppure None
+    salva: Callable[[Any, Any], None] | None = None  # riceve il modulo valido e l'utente
+    template: str = ""  # contenuto in più, con ciò che restituisce `contesto`
+    contesto: Callable[[], dict[str, Any]] | None = None
+    apribile: Callable[[Any], bool] | None = None  # chi vede il pulsante «Apri»: di base, tutti
+
+    @property
+    def codice(self) -> str:
+        return slugify(self.titolo)
 
 
 _PANNELLI: dict[str, Pannello] = {}
 
 
 def registra_pannello(pannello: Pannello) -> None:
-    _PANNELLI[pannello.url_name] = pannello
+    _PANNELLI[pannello.codice] = pannello
 
 
 def pannelli(utente: Any) -> list[Pannello]:

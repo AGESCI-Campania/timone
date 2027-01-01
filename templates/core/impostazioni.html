@@ -1,28 +1,27 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Impostazioni{% endblock %}
 {% block content %}
-  <h1>Impostazioni</h1>
-  <div class="row g-7">
-    <div class="col-12 lg:col-7">
-      <h2>Piattaforma</h2>
-      <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn-solid theme-primary">Salva</button>
-      </form>
-      <h2 class="mt-7">Altre impostazioni</h2>
-      <ul>
-        {% for pannello in pannelli %}<li><a href="{% url pannello.url_name %}">{{ pannello.titolo }}</a><br><span class="fg-2">{{ pannello.descrizione }}</span></li>{% endfor %}
-      </ul>
-    </div>
-    <div class="col-12 lg:col-5">
-      <div class="card"><div class="card-body">
-        <h2 class="fs-lg">Servizi collegati</h2>
-        <ul class="list-unstyled">
-          {% for nome, attivo in stato %}<li class="mb-2">{{ nome }}: {% if attivo %}<span class="badge theme-success">configurato</span>{% else %}<span class="badge theme-warning">non configurato</span>{% endif %}</li>{% endfor %}
-        </ul>
-        {% if amministratore %}<p><a href="{% url 'core:email' %}">Email</a> e <a href="{% url 'core:collegamenti' %}">collegamenti</a> si configurano qui; accesso con Sestante, notifiche push e aggiornamento dal web sul server.</p>{% else %}<p class="fg-2">Li configura un amministratore.</p>{% endif %}
-      </div></div>
-    </div>
+  {% intestazione "Impostazioni" icona="gear" testo="Ogni sezione si salva da sola: «Salva» non tocca le altre." %}{% endintestazione %}
+  <div class="timone-sezioni">
+    {% for s in sezioni %}
+      <details id="{{ s.pannello.codice }}"{% if s.pannello.codice == aperta %} open{% endif %}>
+        <summary><h2>{{ s.pannello.titolo }}</h2>{% if s.stato %} <span class="badge theme-{{ s.stato.tono }}">{{ s.stato.testo }}</span>{% endif %}<span class="timone-sezioni__freccia">{% icona "chevron-down" %}</span></summary>
+        <div class="timone-sezioni__corpo">
+          {% if s.pannello.descrizione %}<p>{{ s.pannello.descrizione }}</p>{% endif %}
+          {% if s.pannello.template %}{% include s.pannello.template with extra=s.extra %}{% endif %}
+          {% if s.form %}
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="sezione" value="{{ s.pannello.codice }}">
+              {{ s.form.as_p }}
+              <button type="submit" class="btn-solid theme-primary">Salva</button>
+            </form>
+          {% elif s.apribile %}
+            <a class="btn-solid theme-primary" href="{% url s.pannello.url_name %}">Apri<span class="visually-hidden"> {{ s.pannello.titolo }}</span></a>
+          {% endif %}
+        </div>
+      </details>
+    {% endfor %}
   </div>
 {% endblock %}

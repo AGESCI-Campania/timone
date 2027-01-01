@@ -16,6 +16,7 @@ from django.utils import timezone
 from timone.accounts.permessi import e_amministratore, e_segreteria
 from timone.core.cifratura import cifra
 from timone.core.cose_da_fare import CosaDaFare
+from timone.core.impostazioni import Stato
 from timone.core.storico import registra
 from timone.pubblici.models import Destinatari, Pubblico
 from timone.pubblici.services import (
@@ -331,6 +332,16 @@ def numeri(app: AppOneSignal, utente: Any) -> list[tuple[str, str]]:
     # Anche chi non è più in anagrafica: di loro resta solo l'impronta
     usciti = app.esclusi.values("impronta").distinct().count()
     return [*voci, ("Disiscritti", numero_visibile(utente, usciti, minori=app.minori))]
+
+
+def stato_delle_app() -> Stato:
+    """Per la sezione «Newsletter» di Impostazioni."""
+    attive = list(AppOneSignal.objects.filter(attiva=True))
+    if not attive:
+        return Stato("Nessuna app collegata", "warning")
+    if any(a.problema or (a.da_confermare and not a.confermato) for a in attive):
+        return Stato("Da controllare", "warning")
+    return Stato(f"{len(attive)} app collegat{'a' if len(attive) == 1 else 'e'}", "success")
 
 
 def da_fare(utente: Any) -> Iterator[CosaDaFare]:

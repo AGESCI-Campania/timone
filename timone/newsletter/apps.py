@@ -18,7 +18,7 @@ class NewsletterConfig(AppConfig):
         from timone.pubblici.services import gestisce_pubblici
 
         from .iscritti import dimentica
-        from .services import da_fare
+        from .services import da_fare, stato_delle_app
         from .sincronizzazione import aggiorna_newsletter, pulisci
         from .statistiche import elimina_scaduti
 
@@ -58,6 +58,7 @@ class NewsletterConfig(AppConfig):
                 "newsletter:elenco_app",
                 e_amministratore,
                 50,
+                stato_delle_app,
             )
         )
         cose_da_fare.registra(da_fare)

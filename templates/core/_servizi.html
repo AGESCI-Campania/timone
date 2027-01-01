@@ -1,0 +1,3 @@
+<ul class="list-unstyled">
+  {% for nome, attivo in extra.servizi %}<li class="mb-2">{{ nome }}: {% if attivo %}<span class="badge theme-success">configurato</span>{% else %}<span class="badge theme-warning">non configurato</span>{% endif %}</li>{% endfor %}
+</ul>

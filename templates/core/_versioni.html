@@ -1,0 +1,3 @@
+<p>Versione installata: <strong>{{ extra.installata }}</strong>{% if extra.release.versione %}<br>Ultima pubblicata: <strong>{{ extra.release.versione }}</strong>{% endif %}<br>
+  <span class="fg-2">Ultimo controllo: {% if extra.release.controllata_il %}{{ extra.release.controllata_il|date:"d/m/Y H:i" }}{% else %}mai{% endif %}</span></p>
+<form method="post" action="{% url 'core:aggiornamenti' %}" class="mb-3">{% csrf_token %}<button name="azione" value="controlla" class="btn-outline theme-primary">Controlla ora</button></form>

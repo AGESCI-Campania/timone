@@ -39,3 +39,16 @@ a.timone-numero:focus-visible { outline: 3px solid var(--ag-primary); outline-of
 
 .timone-emblema { display: block; width: auto; height: 4.5rem; }
 .timone-footer__titolo { margin-bottom: .75rem; color: #fff; font-size: .85rem; letter-spacing: .05em; text-transform: uppercase; }
+
+.timone-sezioni { overflow: hidden; border: 1px solid var(--bs-border-color, #ced4da); border-radius: .75rem; }
+.timone-sezioni details + details { border-top: 1px solid var(--bs-border-color, #ced4da); }
+.timone-sezioni summary { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: 1rem 3rem 1rem 1.25rem; position: relative; cursor: pointer; list-style: none; }
+.timone-sezioni summary::-webkit-details-marker { display: none; }
+.timone-sezioni summary h2 { margin: 0; font-size: 1.05rem; }
+.timone-sezioni summary .badge { white-space: normal; text-align: start; }
+.timone-sezioni summary:focus-visible { outline: 3px solid var(--ag-primary); outline-offset: -3px; }
+.timone-sezioni details[open] summary { background: var(--ag-primary-subtle); color: var(--ag-on-primary-subtle); }
+.timone-sezioni__freccia { position: absolute; inset-inline-end: 1.25rem; display: flex; }
+.timone-sezioni__freccia svg { width: 1rem; height: 1rem; }
+.timone-sezioni details[open] .timone-sezioni__freccia { rotate: 180deg; }
+.timone-sezioni__corpo { padding: 1rem 1.25rem 1.5rem; }

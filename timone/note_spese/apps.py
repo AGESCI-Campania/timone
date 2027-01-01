@@ -19,7 +19,16 @@ class NoteSpeseConfig(AppConfig):
         from timone.core.testi import registra_modello
         from timone.eventi.services import UNIONE
 
-        from . import anticipi, caricamento, conservazione, conti, copie, promemoria, visibilita
+        from . import (
+            anticipi,
+            caricamento,
+            conservazione,
+            conti,
+            copie,
+            promemoria,
+            riepilogo,
+            visibilita,
+        )
         from .compiti import da_fare
         from .interfacce import piattaforma
         from .models import Anticipo, NotaSpese
@@ -60,10 +69,15 @@ class NoteSpeseConfig(AppConfig):
 
         registra_pannello(
             Pannello(
-                "Riepilogo delle note spese",
-                "Giorni e ora dell'email con ciò che aspetta la segreteria e chi autorizza.",
+                "Note spese",
+                "Riepilogo delle note spese: un'email alla segreteria e a chi autorizza con ciò che "
+                "aspetta. Parte solo se c'è qualcosa da fare.",
                 "note_spese:riepilogo",
                 p.e_amministratore,
+                60,
+                riepilogo.stato,
+                riepilogo.modulo,
+                riepilogo.salva,
             )
         )
 

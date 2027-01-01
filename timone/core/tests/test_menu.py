@@ -33,8 +33,7 @@ def personale(html):
         ("accounts:utenti", "Accessi"),
         ("accounts:richieste", "Accessi"),
         ("anagrafica:capi", "Anagrafica"),
-        ("core:testi", "Impostazioni"),
-        ("core:conservazione", "Impostazioni"),  # non ha una voce: conta il modulo
+        ("core:testi", None),  # «Impostazioni» è una voce sola, senza gruppo
         ("eventi:carica", "Eventi e bilanci"),
         ("pubblici:giovani", "Mailing list"),
         ("accounts:profilo", None),
@@ -53,6 +52,14 @@ def test_la_voce_della_pagina_e_segnata(crea_utente, entra):
     html = client.get(reverse("accounts:richieste")).content.decode()
     attuali = re.findall(r'href="([^"]+)" aria-current="page"', html)
     assert attuali == [reverse("accounts:richieste")]
+
+
+@pytest.mark.parametrize("pagina", ["core:impostazioni", "core:testi", "core:conservazione"])
+def test_impostazioni_e_una_voce_sola(crea_utente, entra, pagina):
+    html = entra(crea_utente("ADMIN")).get(reverse(pagina)).content.decode()
+    attive = re.findall(r'class="ag-sidebar__nav-link active" href="([^"]+)"', html)
+    assert attive == [reverse("core:impostazioni")]
+    assert reverse("core:email") not in html.split("<main")[0]
 
 
 def test_menu_dell_avatar(crea_utente, entra):

@@ -1,26 +1,22 @@
 """Impostazioni della piattaforma, testi delle email, informativa e aggiornamenti."""
 
-from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_safe
 
 from timone.accounts.permessi import e_amministratore, e_segreteria, richiede
 
 from . import aggiornamenti as aggiorna
-from . import configurazione
 from . import informativa as info
 from . import testi as registro
-from .canali import push_configurate
-from .collegamenti import COLLEGAMENTI
 from .conservazione import regole
-from .forms import ImpostazioniForm, InformativaForm, TestoEmailForm
+from .forms import InformativaForm, TestoEmailForm
 from .impostazioni import pannelli
 from .models import (
-    Impostazioni,
     RegistroConservazione,
     RichiestaAggiornamento,
     TestoEmail,
@@ -34,27 +30,35 @@ leggi_e_invia = require_http_methods(["GET", "HEAD", "POST"])
 @leggi_e_invia
 @richiede(e_segreteria)
 def impostazioni(request: HttpRequest) -> HttpResponse:
-    form = ImpostazioniForm(request.POST or None, instance=Impostazioni.corrente())
-    if request.method == "POST" and form.is_valid():
-        with transaction.atomic():
-            riga = form.save()
-            registra("impostazioni.modificate", riga, utente=request.user, campi=form.changed_data)
-        messages.success(request, "Impostazioni salvate.")
-        return redirect("core:impostazioni")
-    stato = [
-        ("Accesso con Sestante", bool(settings.SOCIALACCOUNT_PROVIDERS)),
-        ("Invio delle email", configurazione.posta_configurata()),
-        *((c.titolo, c.attivo()) for c in COLLEGAMENTI.values()),
-        ("Notifiche push", push_configurate()),
-        ("Aggiornamento dal web", aggiorna.installato()),
-    ]
-    contesto = {
-        "form": form,
-        "pannelli": pannelli(request.user),
-        "stato": stato,
-        "amministratore": e_amministratore(request.user),
-    }
-    return render(request, "core/impostazioni.html", contesto)
+    """Una sezione per argomento. Si invia una sezione alla volta: le altre non cambiano."""
+    visibili = pannelli(request.user)
+    aperta, sbagliato = request.GET.get("apri", ""), None
+    if request.method == "POST":
+        aperta = request.POST.get("sezione", "generale")
+        scelto = next((p for p in visibili if p.codice == aperta), None)
+        if scelto is None or scelto.modulo is None or scelto.salva is None:
+            raise Http404
+        form = scelto.modulo(request.POST)
+        if form.is_valid():
+            scelto.salva(form, request.user)
+            messages.success(request, f"{scelto.titolo}: impostazioni salvate.")
+            return redirect(f"{reverse('core:impostazioni')}?apri={aperta}#{aperta}")
+        sbagliato = form
+    sezioni = []
+    for p in visibili:
+        form_della_sezione = None
+        if p.modulo:
+            form_della_sezione = sbagliato if p.codice == aperta and sbagliato else p.modulo(None)
+        sezioni.append(
+            {
+                "pannello": p,
+                "stato": p.stato() if p.stato else None,
+                "form": form_della_sezione,
+                "apribile": not p.modulo and (p.apribile is None or p.apribile(request.user)),
+                "extra": p.contesto() if p.contesto else {},
+            }
+        )
+    return render(request, "core/impostazioni.html", {"sezioni": sezioni, "aperta": aperta})
 
 
 @require_safe
