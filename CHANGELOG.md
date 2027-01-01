@@ -5,6 +5,10 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 ## Non rilasciato
 
+## v1.3.2 — 2027-01-01
+
+Nessuna variabile nuova in `.env` e nessun passo a mano.
+
 ### Novità
 
 - Menù: il nome di un modulo apre la sua pagina principale, la freccetta mostra le sottovoci. «Panoramica» non c'è
