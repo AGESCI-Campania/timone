@@ -96,7 +96,7 @@ I dubbi risolti da soli vanno nel rapporto: li riporta in `docs/decisioni-in-cor
 | F8 | Newsletter | fatta |
 | F9 | Gruppi Google | fatta |
 | F10 | Conservazione automatica, informativa, manuale completo | fatta |
-| F11 | Prova completa, consegne agli altri repo, `v1.0.0`, produzione | da fare |
+| F11 | Prova completa, consegne agli altri repo, `v1.0.0`, produzione | in corso: manca l'installazione sul server |
 
 Da F1 a F10 si procede senza fermarsi, con commit e push su `main` a controlli locali passati; F11 aspetta il
 via libera di Andrea. Dubbi non risolti dalla specifica: scelta più prudente e reversibile, annotata in

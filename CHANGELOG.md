@@ -5,6 +5,10 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 ## Non rilasciato
 
+## v1.0.0 — 2027-01-01
+
+Prima versione.
+
 ### Novità
 
 - Impianto della piattaforma: impostazioni, utente identificato dall'email, tema regionale, app
