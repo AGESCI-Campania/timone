@@ -11,7 +11,8 @@ occasione serve un'altra nota. Si compila anche dal telefono e si può interromp
 2. Cerca l'evento e sceglilo dall'elenco. Se non c'è, tocca «L'evento non c'è: crealo»: puoi usarlo
    subito, la segreteria lo controllerà dopo.
 3. Scrivi con quale incarico hai partecipato e, se lo sai, scegli il centro di costo.
-4. Inserisci l'«IBAN». La volta dopo lo trovi già scritto; lo puoi cambiare in «Il mio IBAN».
+4. Inserisci l'«IBAN». La volta dopo lo trovi già scritto; lo puoi
+   cambiare in «Il mio IBAN», nel menù del tuo account.
 5. Tocca «Aggiungi una spesa» per ogni spesa.
 
 ## Le spese in auto

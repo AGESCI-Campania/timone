@@ -71,7 +71,8 @@ Ogni agente lavora in un proprio worktree o clone e tocca **solo la propria app*
   sola funzione `visibili(utente)` della sua app; importi con `core.denaro`, anno con `core.anno`;
 - `core.storico.registra` nella stessa transazione, `core.notifiche.avvisa` per gli avvisi,
   `core.cifratura` per IBAN e chiavi, `accounts.inviti.assicura_accesso` per dare l'accesso a un capo;
-- voce di menù con `core.menu.registra_sezione` in `ready()`; URL già previsti in `config/urls.py`;
+- voce di menù con `core.menu.registra_sezione` in `ready()` (pagine del proprio account:
+  `registra_personale`), icona in `templates/icone/`; URL già previsti in `config/urls.py`;
 - `CARICAMENTI` e `LAVORI` si estendono da `ready()` con `.append(...)`, senza modificare i comandi.
 
 Se serve cambiare una parte comune, la modifica è minima, in un commit separato, ed è scritta nel rapporto.

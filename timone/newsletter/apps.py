@@ -48,6 +48,7 @@ class NewsletterConfig(AppConfig):
                     Voce("Statistiche", "newsletter:statistiche", gestisce_pubblici),
                     Voce("Statistiche per persona", "newsletter:persone", e_segreteria),
                 ),
+                icona="envelope-paper",
             )
         )
         registra_pannello(

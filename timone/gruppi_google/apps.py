@@ -51,6 +51,7 @@ class GruppiGoogleConfig(AppConfig):
                     Voce("Pubblici", "pubblici:elenco", gestisce_pubblici),
                     Voce("Rover e Scolte", "pubblici:giovani", e_segreteria),
                 ),
+                icona="at",
             )
         )
         UNIONE.append(sposta_evento)

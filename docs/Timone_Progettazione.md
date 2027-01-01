@@ -109,7 +109,8 @@ configurazione, email o documentazione.
 
 ### D-02 — Piattaforma modulare
 Un nucleo più moduli Django attivabili. Ogni modulo ha una sola voce di primo livello nel menù, con
-le funzioni come sottovoci e una pagina di atterraggio.
+le funzioni come sottovoci e una pagina di atterraggio. Il menù sta a sinistra, si comprime alle sole icone e
+tiene aperto un gruppo alla volta; in fondo, dall'avatar, si aprono le pagine del proprio account (Andrea, 01/01/2027).
 
 ### D-03 — Nota spese portata da `segreteria-hirpinia`
 Il codice di `apps/note_spese` (riferimento: commit `bcd83fe`) si **copia e si adatta** in Timone.

@@ -9,45 +9,32 @@
   <link rel="apple-touch-icon" href="{% static 'timone/img/pwa/apple-touch-icon.png' %}">
   <meta name="apple-mobile-web-app-title" content="Timone">
   <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="{% static 'timone/css/menu.css' %}">
   {# CSP senza eval né stili inline: htmx non deve usarli #}
   <meta name="htmx-config" content='{"allowEval": false, "includeIndicatorStyles": false}'>
   <script src="{% static 'timone/vendor/htmx-2.0.11/htmx.min.js' %}" defer></script>
   <script src="{% static 'timone/js/pwa.js' %}" defer></script>
 {% endblock %}
 
-{% block header_nav %}
-  <li class="nav-item"><a href="{% url 'home' %}" class="nav-link">Pagina iniziale</a></li>
-  {% for sezione, voci in menu_sezioni %}
-    {% if voci %}
-      <li class="nav-item">
-        <button type="button" class="nav-link" data-bs-toggle="menu" aria-expanded="false">{{ sezione.etichetta }}</button>
-        <div class="menu">
-          <a class="menu-item" href="{% url sezione.url_name %}">Panoramica</a>
-          {% for voce in voci %}<a class="menu-item" href="{% url voce.url_name %}">{{ voce.etichetta }}</a>{% endfor %}
-        </div>
-      </li>
-    {% else %}
-      <li class="nav-item"><a href="{% url sezione.url_name %}" class="nav-link">{{ sezione.etichetta }}</a></li>
-    {% endif %}
-  {% endfor %}
-{% endblock %}
-
-{% block offcanvas_nav %}
-  <li><a href="{% url 'home' %}" class="nav-link">Pagina iniziale</a></li>
-  {% for sezione, voci in menu_sezioni %}
-    <li><a href="{% url sezione.url_name %}" class="nav-link">{{ sezione.etichetta }}</a></li>
-    {% for voce in voci %}<li class="ps-4"><a href="{% url voce.url_name %}" class="nav-link">{{ voce.etichetta }}</a></li>{% endfor %}
-  {% endfor %}
-{% endblock %}
-
-{% block header_actions %}
+{# Con l'accesso fatto si naviga dal menù laterale: in alto restano il nome e, sul telefono, il pulsante del menù #}
+{% block header %}
   {% if request.user.is_authenticated %}
-    <a href="{% url 'accounts:profilo' %}" class="nav-link align-self-center">{% if request.user.foto %}{% url 'accounts:foto' request.user.pk as foto %}{% ag_avatar name=request.user.nome_visibile image_url=foto size="sm" %}{% else %}Profilo{% endif %}</a>
-    <a href="{% url 'account_logout' %}" class="btn-outline theme-secondary">Esci</a>
+    <header>
+      <div class="ag-header-top px-5 py-3 d-flex align-items-center">
+        <a href="{% url 'home' %}" class="ag-header-brand"><img src="{% static agesci_theme_logo_navbar %}" alt=""><span>{{ agesci_theme_nome }}</span></a>
+        <button type="button" class="ag-header-toggler lg:d-none ms-auto" data-bs-toggle="drawer" data-bs-target="#agSidebar" aria-controls="agSidebar" aria-label="Apri il menù">{% include "icone/list.svg" %}</button>
+      </div>
+    </header>
   {% else %}
-    <a href="{% url 'account_login' %}" class="btn-solid theme-primary">Accedi</a>
+    {{ block.super }}
   {% endif %}
 {% endblock %}
+
+{% block header_nav %}<li class="nav-item"><a href="{% url 'home' %}" class="nav-link">Pagina iniziale</a></li>{% endblock %}
+{% block offcanvas_nav %}<li><a href="{% url 'home' %}" class="nav-link">Pagina iniziale</a></li>{% endblock %}
+{% block header_actions %}<a href="{% url 'account_login' %}" class="btn-solid theme-primary">Accedi</a>{% endblock %}
+
+{% block sidebar %}{% if request.user.is_authenticated %}{% include "_menu_laterale.html" %}{% endif %}{% endblock %}
 
 {% block messages %}
   {% if utente_reale %}

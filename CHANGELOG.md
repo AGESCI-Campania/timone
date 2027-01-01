@@ -5,6 +5,11 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 ## Non rilasciato
 
+### Cambiato
+
+- Menù a sinistra, con un gruppo aperto alla volta; sul computer si può comprimere alle sole icone.
+- In fondo al menù c'è il proprio account: profilo, avvisi, IBAN, deleghe e uscita.
+
 ## v1.0.0 — 2027-01-01
 
 Prima versione.

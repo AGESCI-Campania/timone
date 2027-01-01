@@ -1,0 +1,39 @@
+/* Menù laterale: si aggiunge alla barra del tema (ag-sidebar). Colori solo dalle variabili del tema. */
+.timone-menu,
+.timone-menu ul { list-style: none; margin: 0; padding: 0; }
+
+.timone-menu summary { cursor: pointer; list-style: none; user-select: none; }
+.timone-menu summary::-webkit-details-marker { display: none; }
+.timone-menu__attuale { font-weight: 600; }
+.timone-menu__freccia { display: flex; margin-inline-start: auto; }
+.timone-menu__freccia svg { width: .75rem; height: .75rem; }
+.timone-menu details[open] .timone-menu__freccia { rotate: 180deg; }
+
+/* Le voci stanno sotto l'etichetta del gruppo, non sotto l'icona; quelle lunghe vanno a capo */
+.timone-menu details .ag-sidebar__nav-link { white-space: normal; }
+.timone-menu details ul .ag-sidebar__nav-link { padding-block: .45rem; padding-inline-start: 3rem; }
+
+.ag-sidebar :is(a, button, summary):focus-visible { outline: 3px solid var(--ag-primary); outline-offset: -3px; }
+
+.timone-account { width: 100%; padding: 0; border: 0; background: none; text-align: start; cursor: pointer; }
+.timone-account .avatar { flex-shrink: 0; }
+.timone-account .ag-sidebar__label { text-overflow: ellipsis; }
+.ag-sidebar__user .menu-item svg { flex-shrink: 0; width: 1rem; height: 1rem; }
+
+@media (min-width: 1024px) {
+  .ag-sidebar--collapsed .ag-sidebar__nav-link { justify-content: center; gap: 0; }
+  .ag-sidebar--collapsed .ag-sidebar__toggle { justify-content: center; }
+  .ag-sidebar--collapsed .timone-account { justify-content: center; gap: 0; }
+  .ag-sidebar--collapsed .timone-menu__attuale { background-color: var(--ag-primary-subtle); color: var(--ag-on-primary-subtle); }
+  .ag-sidebar--collapsed .timone-menu__freccia,
+  .ag-sidebar--collapsed .timone-menu details > ul { display: none; }
+}
+
+/* Sotto 1024px il menù è un pannello intero: la scelta «compresso» vale solo sul computer */
+@media (max-width: 1023.98px) {
+  .ag-sidebar--collapsed .ag-sidebar__label { width: auto; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .timone-menu__freccia { transition: rotate .15s; }
+}

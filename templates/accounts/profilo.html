@@ -14,7 +14,7 @@
   {% endif %}
   {% if puo_delegare %}<p><a href="{% url 'accounts:deleghe' %}" class="btn-outline theme-primary">Le tue deleghe</a></p>{% endif %}
 
-  <h2 class="mt-7">Avvisi per email</h2>
+  <h2 class="mt-7" id="avvisi">Avvisi per email</h2>
   <p>Ora arrivano a: <strong>{{ request.user.indirizzo_avvisi }}</strong></p>
   {% if request.user.email_avvisi_in_attesa %}<div class="alert theme-info"><p>{{ request.user.email_avvisi_in_attesa }} aspetta la conferma: apri il link che abbiamo mandato a quell'indirizzo.</p></div>{% endif %}
   <form method="post">

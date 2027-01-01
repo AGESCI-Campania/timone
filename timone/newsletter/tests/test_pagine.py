@@ -82,10 +82,11 @@ def test_pagine_per_ruolo(app, invio, crea_utente, entra, ruoli, comuni, segrete
 
 
 def test_la_redazione_non_vede_persone(app, invio, crea_utente, entra):
-    client = entra(crea_utente("REDAZIONE_NEWSLETTER"))
+    redattrice = crea_utente("REDAZIONE_NEWSLETTER")
+    client = entra(redattrice)
     for pagina in (url("invio", invio.pk), url("statistiche"), url("panoramica")):
-        testo = html(client.get(pagina))
-        assert "Lettrice" not in testo and "@example" not in testo.replace("utente", "")
+        testo = html(client.get(pagina)).replace(redattrice.email, "")  # la propria, nel menù
+        assert "Lettrice" not in testo and "@example" not in testo
 
 
 def test_avvertenza_sulle_aperture(app, invio, segretaria, entra):

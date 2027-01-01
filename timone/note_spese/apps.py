@@ -14,7 +14,7 @@ class NoteSpeseConfig(AppConfig):
         from timone.core.impostazioni import Pannello, registra_pannello
         from timone.core.management.commands.dati_iniziali import CARICAMENTI
         from timone.core.management.commands.scheduler import LAVORI
-        from timone.core.menu import Sezione, Voce, registra_sezione
+        from timone.core.menu import Sezione, Voce, registra_personale, registra_sezione
         from timone.core.storico import DURANO_QUANTO_L_OGGETTO
         from timone.core.testi import registra_modello
         from timone.eventi.services import UNIONE
@@ -70,6 +70,7 @@ class NoteSpeseConfig(AppConfig):
         def capo(utente) -> bool:
             return p.capo_id(utente) is not None
 
+        registra_personale(40, Voce("Il mio IBAN", "note_spese:profilo", capo, "bank"))
         registra_sezione(
             Sezione(
                 "Note spese",
@@ -79,7 +80,6 @@ class NoteSpeseConfig(AppConfig):
                 (
                     Voce("Nuova nota", "note_spese:nuova", capo),
                     Voce("Anticipi", "note_spese:anticipi", visibilita.accede),
-                    Voce("Il mio IBAN", "note_spese:profilo", capo),
                     Voce("Da lavorare", "note_spese:lavoro", visibilita.lavora),
                     Voce("Tutte le note", "note_spese:elenco", visibilita.vede_oltre_alle_proprie),
                     Voce("Nota per altri", "note_spese:nuova_per_altri", p.e_segreteria),
@@ -89,5 +89,6 @@ class NoteSpeseConfig(AppConfig):
                     Voce("Chiusura dell'anno", "note_spese:chiusura", p.e_segreteria),
                     Voce("Impostazioni", "note_spese:impostazioni", puo_cambiare_regola),
                 ),
+                icona="receipt",
             )
         )

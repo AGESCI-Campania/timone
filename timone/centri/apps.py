@@ -20,5 +20,6 @@ class CentriConfig(AppConfig):
                     Voce("Nuovo centro", "centri:nuovo", gestisce),
                     Voce("Importa da file", "centri:importa", gestisce),
                 ),
+                icona="diagram-3",
             )
         )

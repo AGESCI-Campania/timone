@@ -52,5 +52,6 @@ class AnagraficaConfig(AppConfig):
                 e_segreteria,
                 10,
                 tuple(Voce(etichetta, url, e_segreteria) for etichetta, url in voci),
+                icona="people",
             )
         )

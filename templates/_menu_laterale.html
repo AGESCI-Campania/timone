@@ -1,0 +1,52 @@
+{% load static agesci_components %}
+{# Markup di agesci_theme/partials/sidebar.html 3.0.0a9: è un include, quindi i suoi blocchi non si sovrascrivono #}
+<dialog class="ag-sidebar ag-sidebar--light lg:drawer drawer-start" id="agSidebar" tabindex="-1" aria-label="Menù di Timone">
+  <button type="button" class="ag-sidebar__toggle d-none lg:d-flex" id="agSidebarToggle" aria-label="Menù esteso" title="Comprimi o allarga il menù" aria-expanded="true" aria-controls="agSidebar">
+    {% include "icone/layout-sidebar.svg" %}<span class="ag-sidebar__toggle-label ms-3">Menù</span>
+  </button>
+  <button type="button" class="ag-sidebar__close lg:d-none" data-bs-dismiss="drawer" aria-label="Chiudi il menù">{% include "icone/x-lg.svg" %}</button>
+
+  <nav class="ag-sidebar__nav" aria-label="Menù principale">
+    <ul class="timone-menu">
+      <li><a class="ag-sidebar__nav-link{% if menu_pagina == 'home' %} active{% endif %}" href="{% url 'home' %}" title="Pagina iniziale"{% if menu_pagina == 'home' %} aria-current="page"{% endif %}>{% include "icone/house.svg" %}<span class="ag-sidebar__label">Pagina iniziale</span></a></li>
+      {% for sezione, voci in menu_sezioni %}
+        {% with "icone/"|add:sezione.icona|add:".svg" as icona %}
+          {% if voci %}
+            <li>
+              {# Lo stesso `name` per tutti: il browser ne tiene aperto uno solo #}
+              <details class="timone-menu__gruppo" name="timone-menu"{% if sezione.url_name == menu_aperta %} open{% endif %}>
+                <summary class="ag-sidebar__nav-link{% if sezione.url_name == menu_aperta %} timone-menu__attuale{% endif %}" title="{{ sezione.etichetta }}">{% include icona %}<span class="ag-sidebar__label">{{ sezione.etichetta }}</span><span class="timone-menu__freccia">{% include "icone/chevron-down.svg" %}</span></summary>
+                <ul>
+                  <li><a class="ag-sidebar__nav-link{% if menu_pagina == sezione.url_name %} active{% endif %}" href="{% url sezione.url_name %}"{% if menu_pagina == sezione.url_name %} aria-current="page"{% endif %}>Panoramica</a></li>
+                  {% for voce in voci %}<li><a class="ag-sidebar__nav-link{% if menu_pagina == voce.url_name %} active{% endif %}" href="{% url voce.url_name %}"{% if menu_pagina == voce.url_name %} aria-current="page"{% endif %}>{{ voce.etichetta }}</a></li>{% endfor %}
+                </ul>
+              </details>
+            </li>
+          {% else %}
+            <li><a class="ag-sidebar__nav-link{% if sezione.url_name == menu_aperta %} active{% endif %}" href="{% url sezione.url_name %}" title="{{ sezione.etichetta }}"{% if menu_pagina == sezione.url_name %} aria-current="page"{% endif %}>{% include icona %}<span class="ag-sidebar__label">{{ sezione.etichetta }}</span></a></li>
+          {% endif %}
+        {% endwith %}
+      {% endfor %}
+      <li><a class="ag-sidebar__nav-link" href="{{ manuale_url }}" target="_blank" rel="noopener" title="Manuale d'uso">{% include "icone/question-circle.svg" %}<span class="ag-sidebar__label">Manuale d'uso</span></a></li>
+    </ul>
+  </nav>
+
+  <div class="ag-sidebar__user">
+    <button type="button" class="ag-sidebar__user-toggle timone-account" data-bs-toggle="menu" data-bs-placement="top-start" data-bs-strategy="fixed" aria-expanded="false" aria-label="Il tuo account: {{ request.user.nome_visibile }}" title="Il tuo account">
+      {% if request.user.foto %}{% url 'accounts:foto' request.user.pk as foto %}{% ag_avatar name=request.user.nome_visibile image_url=foto size="sm" %}{% else %}{% ag_avatar name=request.user.nome_visibile size="sm" %}{% endif %}
+      <span class="ag-sidebar__label">{{ request.user.nome_visibile }}</span>
+    </button>
+    <div class="menu shadow">
+      <span class="menu-text"><strong>{{ request.user.nome_visibile }}</strong><br><small class="fg-2">{{ request.user.email }}</small></span>
+      <hr class="menu-divider">
+      {% for voce in menu_personale %}
+        {% with "icone/"|add:voce.icona|add:".svg" as icona %}<a class="menu-item" href="{% url voce.url_name %}{% if voce.ancora %}#{{ voce.ancora }}{% endif %}">{% include icona %} {{ voce.etichetta }}</a>{% endwith %}
+      {% endfor %}
+      <hr class="menu-divider">
+      <a class="menu-item" href="{% url 'account_logout' %}">{% include "icone/box-arrow-right.svg" %} Esci</a>
+    </div>
+  </div>
+</dialog>
+{# Senza defer: legge la scelta «compresso» prima che la pagina si disegni #}
+<script src="{% static 'agesci_theme/js/sidebar.js' %}"></script>
+<script src="{% static 'timone/js/menu.js' %}" defer></script>

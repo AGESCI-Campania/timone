@@ -52,5 +52,6 @@ class BilanciConfig(AppConfig):
                     Voce("Fondo gestione", "bilanci:fondi", e_segreteria),
                     Voce("Impostazioni", "eventi:impostazioni", e_segreteria),
                 ),
+                icona="calendar-event",
             )
         )

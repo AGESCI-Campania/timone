@@ -116,5 +116,6 @@ class CoreConfig(AppConfig):
                     Voce("Informativa", "core:informativa_modifica", e_segreteria),
                     Voce("Aggiornamenti", "core:aggiornamenti", e_amministratore),
                 ),
+                icona="gear",
             )
         )

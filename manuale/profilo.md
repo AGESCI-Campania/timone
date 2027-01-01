@@ -10,13 +10,20 @@ In «Cose da fare» trovi quello che aspetta proprio te, per esempio una nota in
 compilare. Le voci urgenti sono in cima. Tocca una voce per andare alla pagina giusta. Se non c'è niente
 leggi «Niente in sospeso».
 
-Il menù mostra solo le parti che puoi usare.
+## Il menù
+
+Sta a sinistra e mostra solo le parti che puoi usare. Dal telefono si apre con il pulsante in alto a destra.
+
+- Tocca un gruppo per vederne le voci: se ne apre uno alla volta.
+- Sul computer, «Menù» in cima lo comprime: restano le icone. Tocca un'icona per riaprirlo.
+- In fondo c'è il tuo account, con la foto o le iniziali: da lì apri il profilo, gli avvisi, il tuo IBAN e le
+  deleghe, oppure esci.
 
 Timone si usa anche dal telefono e si può aggiungere alla schermata Home.
 
 ## Il tuo profilo
 
-Si apre in alto a destra, con «Profilo» o con la tua foto. Ci trovi l'email di accesso, il codice socio e
+Si apre dal tuo account, in fondo al menù. Ci trovi l'email di accesso, il codice socio e
 «I tuoi ruoli».
 
 Password, email di accesso e foto si cambiano su Sestante. I dati anagrafici li corregge il tuo gruppo su
