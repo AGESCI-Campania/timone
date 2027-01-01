@@ -38,6 +38,8 @@ server {
     location /protetti/ {
         internal;
         alias /srv/privati/;
+        # Con X-Accel-Redirect nginx non riporta questa intestazione di Django
+        add_header X-Content-Type-Options nosniff always;
     }
 
     # Django non risponde (aggiornamento non riuscito, servizio fermo): pagina statica di

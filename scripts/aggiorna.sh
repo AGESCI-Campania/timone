@@ -163,7 +163,7 @@ mancanti="$(comm -23 \
 	<(git show "$VERSIONE:.env.template" | sed -n 's/^\([A-Z0-9_]*\)=.*/\1/p' | sort -u) \
 	<(sed -n 's/^\([A-Z0-9_]*\)=.*/\1/p' .env | sort -u))"
 if [[ -n "$mancanti" ]]; then
-	avviso "La $VERSIONE richiede variabili nuove in .env (vedi i commenti in .env.template):"
+	avviso "La $VERSIONE richiede variabili nuove in .env (commenti: git show $VERSIONE:.env.template):"
 	# shellcheck disable=SC2001
 	sed 's/^/      /' <<<"$mancanti" >&2
 	fallisci "Aggiungere a .env: $(tr '\n' ' ' <<<"$mancanti")e rilanciare l'aggiornamento."
@@ -234,7 +234,8 @@ if servizi_sani 600 "${SERVIZI_SALUTE[@]}"; then
 	manage dati_iniziali | tail -n 1 \
 		|| avviso "Dati iniziali non aggiornati: rilancia docker compose exec web uv run python manage.py dati_iniziali"
 	togli_manutenzione
-	docker image prune -f >/dev/null || true
+	# Solo le immagini di questo progetto: sul server ci sono anche quelle delle altre piattaforme
+	docker image prune -f --filter "label=com.docker.compose.project=${COMPOSE_PROJECT_NAME:-$(basename "$RADICE")}" >/dev/null || true
 	# Unit systemd: idempotenti, senza sudo stampano il comando per l'amministratore
 	installa_servizio_systemd timone "$UNIT_PROXY"
 	installa_backup_systemd

@@ -179,6 +179,7 @@ possono rileggere.
 - I container `web` e `scheduler` devono poter uscire verso `oauth2.googleapis.com`,
   `gmail.googleapis.com`, `admin.googleapis.com`, `www.googleapis.com`, `api.openrouteservice.org`,
   `api.onesignal.com`, `auth.agescicampania.net` o il server SMTP, secondo i servizi usati.
+  Sempre, una volta al giorno, verso `api.github.com` (controllo dell'ultima release).
 
 ## 8. Primo accesso
 
@@ -212,13 +213,16 @@ cd /opt/timone && scripts/aggiorna.sh v0.2.0     # una release precisa
 ```
 
 Rifiuta di partire con modifiche locali, mostra le novità del `CHANGELOG.md`, si ferma se la release
-chiede variabili nuove in `.env` (aggiungerle seguendo i commenti di `.env.template`), mette Timone
+chiede variabili nuove in `.env` (aggiungerle seguendo i commenti della versione nuova:
+`git show vX.Y.Z:.env.template`), mette Timone
 in manutenzione, fa il backup del database in `backups/timone-db-*.sql.gz` (ultimi 10), costruisce le
 immagini tenendo quelle in uso come "precedenti", riavvia e attende `healthy`, poi lancia
 `manage.py dati_iniziali` e toglie la manutenzione. Con `--si` non chiede conferme, e passa solo a
 versioni successive.
 
-- Se la versione nuova non risponde **torna da sola** alla precedente.
+- Di norma Timone resta in manutenzione uno o due minuti.
+- Se la versione nuova non risponde **torna da sola** alla precedente. Può richiedere più di dieci
+  minuti: non interrompere lo script.
 - Se nel frattempo il database era già stato migrato **resta in manutenzione** e indica il backup da
   ripristinare (vedi sotto).
 
@@ -307,6 +311,8 @@ docker compose up -d --wait
 rm -rf "$R"
 ```
 
+I file privati aggiunti dopo il backup restano nel volume: il ripristino non li cancella.
+
 `.env` resta quello del server. Se è andato perso o è cambiato, rimettere quello del backup
 (`cp "$R/env" .env && chmod 600 .env`, prima di `docker compose up`): senza la stessa
 `TIMONE_CHIAVE_CIFRATURA` gli IBAN e le chiavi dei servizi non si leggono.
@@ -314,8 +320,15 @@ rm -rf "$R"
 ### Ripristino su un server nuovo
 
 1. Prerequisiti, DNS e codice (§ 1–3), con la versione indicata in `versione` o una successiva.
-2. **Prima di installare**, copiare `env` dell'archivio in `/opt/timone/.env` (`chmod 600`): così il
+2. **Prima di installare**, copiare l'archivio in `/opt/timone/backups/` e da lì prendere `.env`: così il
    database nasce con la stessa password e la chiave di cifratura è quella dei dati.
+
+   ```bash
+   cd /opt/timone
+   mkdir -p backups
+   cp /percorso/<archivio> backups/
+   (umask 077; tar -xzOf backups/<archivio> env > .env)
+   ```
 3. `scripts/installa.sh`. Se chiede l'email del superutente, indicarne una qualsiasi: il ripristino
    del database sostituisce gli utenti con quelli del backup, e con loro la password appena mostrata.
 4. Ripristino come sopra.

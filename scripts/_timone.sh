@@ -162,13 +162,27 @@ ripristina_immagini() {
 # Come attendi_salute di _comune.sh, ma restituisce 1 invece di uscire (serve al rollback)
 servizi_sani() {
 	local timeout="$1"; shift
-	local fine=$((SECONDS + timeout)) servizio id stato tutti_ok
+	local fine=$((SECONDS + timeout)) servizio id stato tutti_ok riavvii
+	local -A riavvii_iniziali=()
 	info "Attendo che i servizi siano healthy: $*"
 	while (( SECONDS < fine )); do
 		tutti_ok=1
 		for servizio in "$@"; do
 			id="$(docker compose ps -q "$servizio")"
 			stato="$( [[ -n "$id" ]] && docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$id" || echo assente)"
+			# Un processo che muore all'avvio riparte di continuo e torna ogni volta "starting":
+			# non diventa mai "unhealthy". Si contano i riavvii dall'inizio dell'attesa.
+			riavvii=0
+			if [[ -n "$id" ]]; then
+				riavvii="$(docker inspect -f '{{.RestartCount}}' "$id")"
+				[[ -n "${riavvii_iniziali[$id]:-}" ]] || riavvii_iniziali[$id]="$riavvii"
+				riavvii=$((riavvii - riavvii_iniziali[$id]))
+			fi
+			if (( riavvii >= 5 )); then
+				avviso "Il servizio $servizio continua a riavviarsi."
+				docker compose ps >&2
+				return 1
+			fi
 			if [[ "$stato" == "unhealthy" ]]; then
 				# Docker lo dichiara solo dopo start_period e i tentativi del healthcheck: inutile aspettare
 				avviso "Il servizio $servizio è unhealthy."
