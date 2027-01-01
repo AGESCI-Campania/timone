@@ -31,7 +31,14 @@ a.timone-numero:focus-visible { outline: 3px solid var(--ag-primary); outline-of
 
 .timone-modulo { overflow: hidden; border: 1px solid var(--bs-border-color, #ced4da); border-radius: .75rem; }
 .timone-modulo h3 { margin: 0; font-size: 1rem; }
-.timone-modulo h3 a { display: flex; align-items: center; gap: .6rem; padding: .8rem 1rem; background: var(--ag-primary-subtle); color: var(--ag-on-primary-subtle); text-decoration: none; }
+.timone-modulo h3 a,
+.timone-modulo summary { display: flex; align-items: center; gap: .6rem; padding: .8rem 1rem; background: var(--ag-primary-subtle); color: var(--ag-on-primary-subtle); text-decoration: none; }
+.timone-modulo summary { justify-content: space-between; cursor: pointer; list-style: none; }
+.timone-modulo summary::-webkit-details-marker { display: none; }
+.timone-modulo summary h3 { display: flex; align-items: center; gap: .6rem; }
+.timone-modulo summary:focus-visible { outline: 3px solid var(--ag-primary); outline-offset: -3px; }
+.timone-modulo__freccia { display: flex; }
+.timone-modulo[open] .timone-modulo__freccia { rotate: 180deg; }
 .timone-modulo ul { list-style: none; margin: 0; padding: 0; }
 .timone-modulo li { border-top: 1px solid var(--bs-border-color, #ced4da); }
 .timone-modulo li a { display: block; padding: .65rem 1rem; text-decoration: none; }
@@ -56,7 +63,7 @@ a.timone-numero:focus-visible { outline: 3px solid var(--ag-primary); outline-of
 /* Gruppi di caselle: la casella sta sulla riga del suo testo */
 .timone-sezioni__corpo form div > div > label { display: flex; align-items: center; gap: .5rem; padding-block: .15rem; }
 
-/* «Da fare» nella pagina iniziale: richiudibile sul telefono, sempre aperto sul computer */
+/* Pagina iniziale: sul telefono «Da fare» e i moduli si aprono e chiudono, sul computer sono sempre aperti */
 .timone-da-fare summary { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; cursor: pointer; list-style: none; }
 .timone-da-fare summary::-webkit-details-marker { display: none; }
 .timone-da-fare summary h1 { margin: 0; }
@@ -68,9 +75,10 @@ a.timone-numero:focus-visible { outline: 3px solid var(--ag-primary); outline-of
 /* Dove il browser non conosce ::details-content resta richiudibile anche sul computer */
 @supports selector(::details-content) {
   @media (min-width: 768px) {
-    .timone-da-fare::details-content { content-visibility: visible; display: block; }
-    .timone-da-fare summary { pointer-events: none; }
-    .timone-da-fare__conteggio { display: none; }
+    :is(.timone-da-fare, .timone-modulo)::details-content { content-visibility: visible; display: block; }
+    :is(.timone-da-fare, .timone-modulo) summary { pointer-events: none; }
+    .timone-da-fare__conteggio,
+    .timone-modulo__freccia { display: none; }
   }
 }
 
@@ -86,3 +94,7 @@ a.timone-numero:focus-visible { outline: 3px solid var(--ag-primary); outline-of
 
 /* Il nome resta anche sul telefono e senza accesso, dove il tema lascia solo il logo */
 .ag-header-brand__testi > span:first-child { display: inline !important; }
+
+@media (max-width: 767.98px) {
+  .timone-griglia:has(> .timone-modulo) { gap: .6rem; }
+}

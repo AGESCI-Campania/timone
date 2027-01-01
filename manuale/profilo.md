@@ -11,7 +11,8 @@ Le voci urgenti sono in cima. Dal
 telefono l'elenco è chiuso: accanto al titolo leggi quante cose ci sono, tocca per aprirlo. Tocca una voce per andare alla pagina giusta. Se non c'è niente leggi «Niente in
 sospeso».
 
-Sotto, in «Tutte le funzioni», ci sono le stesse pagine del menù, divise per argomento.
+Sotto, in «Tutte le funzioni», ci sono le stesse pagine del menù, divise per argomento. Dal
+telefono è aperto solo il primo: tocca un altro argomento per vederne le voci, e quello di prima si chiude.
 
 In fondo a ogni pagina trovi questo manuale, l'informativa sulla privacy e i contatti della segreteria.
 

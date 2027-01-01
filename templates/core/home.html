@@ -15,7 +15,7 @@
       <p>Per note spese e anticipi serve il tuo codice socio. <a href="{% url 'accounts:collegamento' %}">Collega il codice socio</a></p>
     {% endif %}
     {% if cose_da_fare %}
-      {# Sul telefono parte chiuso; sul computer il foglio di stile lo tiene sempre aperto #}
+      {# Sul telefono parte chiuso e dei moduli se ne apre uno alla volta; sul computer il foglio di stile li tiene tutti aperti #}
       <details class="timone-da-fare">
         <summary><h1>Da fare</h1><span class="timone-da-fare__conteggio"><span class="badge theme-primary">{{ cose_da_fare|length }}</span>{% if urgenti %} <span class="badge theme-danger">{{ urgenti }} urgent{{ urgenti|pluralize:"e,i" }}</span>{% endif %}<span class="timone-da-fare__freccia">{% icona "chevron-down" %}</span></span></summary>
       <div class="timone-griglia">
@@ -32,10 +32,14 @@
       <h2 class="mt-7">Tutte le funzioni</h2>
       <div class="timone-griglia">
         {% for sezione, voci in menu_sezioni %}
-          <section class="timone-modulo">
-            <h3><a href="{% url sezione.url_name %}">{% icona sezione.icona %} {{ sezione.etichetta }}</a></h3>
-            {% if voci %}<ul>{% for voce in voci %}<li><a href="{% url voce.url_name %}">{{ voce.etichetta }}</a></li>{% endfor %}</ul>{% endif %}
-          </section>
+          {% if voci %}
+            <details class="timone-modulo" name="funzioni"{% if forloop.first %} open{% endif %}>
+              <summary><h3>{% icona sezione.icona %} {{ sezione.etichetta }}</h3><span class="timone-modulo__freccia">{% icona "chevron-down" %}</span></summary>
+              <ul><li><a href="{% url sezione.url_name %}">Panoramica</a></li>{% for voce in voci %}<li><a href="{% url voce.url_name %}">{{ voce.etichetta }}</a></li>{% endfor %}</ul>
+            </details>
+          {% else %}
+            <section class="timone-modulo"><h3><a href="{% url sezione.url_name %}">{% icona sezione.icona %} {{ sezione.etichetta }}</a></h3></section>
+          {% endif %}
         {% endfor %}
       </div>
     {% endif %}

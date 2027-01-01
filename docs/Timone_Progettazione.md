@@ -113,7 +113,8 @@ le funzioni come sottovoci e una pagina di atterraggio. Il menù sta a sinistra,
 tiene aperto un gruppo alla volta; in fondo, dall'avatar, si aprono le pagine del proprio account (Andrea, 01/01/2027).
 
 La pagina iniziale mostra «Da fare» e, sotto, «Tutte le funzioni», prese dalle stesse voci del menù. Sul
-telefono «Da fare» parte chiuso, con il numero di cose e di urgenze accanto al titolo. Il piè di
+telefono «Da fare» parte chiuso, con accanto il numero di cose e le urgenze; dei moduli è aperto il primo e se ne
+apre al più uno alla volta. Il piè di
 pagina ha l'emblema, il manuale d'uso, l'informativa e i contatti; l'email della segreteria si scrive nelle
 impostazioni. Un account senza capo collegato è normale se la persona ha un ruolo: nessun avviso. Le pagine
 principali dei moduli aprono con i numeri che contano e con i pulsanti (Andrea, 01/01/2027).

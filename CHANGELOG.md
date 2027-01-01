@@ -16,7 +16,7 @@ Nessuna variabile nuova in `.env`. Nel compose c'è un servizio in più, `mailpi
   gli amministratori. Un avviso nella pagina iniziale lo ricorda ad amministratori e segreteria; per tornare
   all'invio vero serve una conferma.
 - Pagina iniziale: «Da fare» con numeri e urgenze e «Tutte le funzioni», divise per argomento. Sul telefono
-  «Da fare» parte chiuso.
+  «Da fare» parte chiuso e si apre un argomento alla volta.
 - Le pagine principali dei moduli aprono con i numeri che contano, pulsanti con icona e messaggi più chiari
   quando un elenco è vuoto.
 - Account e piattaforme: un riquadro per ogni piattaforma, con icona, accesso e ruoli.

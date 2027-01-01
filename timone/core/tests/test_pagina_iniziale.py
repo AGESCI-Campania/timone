@@ -115,3 +115,13 @@ def test_da_fare_parte_chiuso_ma_dice_quante_cose_ci_sono(crea_utente, entra, mo
     monkeypatch.setattr(cose_da_fare, "FONTI", [])
     corpo = contenuto(pagina(entra(crea_utente())))
     assert "timone-da-fare" not in corpo and "Niente in sospeso." in corpo
+
+
+def test_dei_moduli_e_aperto_solo_il_primo_e_uno_alla_volta(crea_utente, entra):
+    corpo = contenuto(pagina(entra(crea_utente("SEGRETERIA"))))
+    # Lo stesso `name` fa chiudere al browser il modulo aperto prima
+    moduli = re.findall(r'<details class="timone-modulo" name="funzioni"( open)?>', corpo)
+    assert len(moduli) >= 5 and moduli[0] and not any(moduli[1:])
+    assert f'<li><a href="{reverse("note_spese:panoramica")}">Panoramica</a></li>' in corpo
+    # Senza sottovoci non c'è niente da aprire: resta un collegamento
+    assert f'<h3><a href="{reverse("core:impostazioni")}">' in corpo
