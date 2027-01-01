@@ -8,7 +8,7 @@
 [![uv](https://img.shields.io/badge/packaged%20with-uv-DE5FE9.svg?logo=uv&logoColor=white)](https://github.com/astral-sh/uv)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![Linee guida](https://img.shields.io/badge/linee%20guida-v2.2-6F2C91.svg)](https://github.com/AGESCI-Campania/agesci-campania-linee-guida)
-[![Stato](https://img.shields.io/badge/stato-in%20avvio-blue.svg)](docs/Timone_Progettazione.md)
+[![Stato](https://img.shields.io/badge/stato-in%20produzione-brightgreen.svg)](https://segreteria.agescicampania.net)
 
 Piattaforma amministrativa di **AGESCI Regione Campania**: bilancio degli eventi, note spese, newsletter e
 gruppi Google, sopra un'unica anagrafica con incarichi, ruoli e accessi.
@@ -16,7 +16,7 @@ gruppi Google, sopra un'unica anagrafica con incarichi, ruoli e accessi.
 La usano i capi della Campania, i capicampo, la segreteria regionale, gli incaricati regionali e la
 redazione della newsletter. Si entra con l'account SSO AGESCI Campania.
 
-> **Stato**: prima versione, in fase di messa online.
+> **Stato**: in produzione dal 1° gennaio 2027 su <https://segreteria.agescicampania.net>.
 
 ## Stack
 
@@ -41,7 +41,7 @@ Senza mise i comandi equivalenti sono in [`mise.toml`](mise.toml).
 
 ## Documentazione
 
-- [Manuale d'uso](https://segreteriacampania.readthedocs.io/it/latest/)
+- [Manuale d'uso](https://segreteriacampania.readthedocs.io/it/stable/)
 - [Specifica](docs/Timone_Progettazione.md)
 - [Installazione e aggiornamento sul server](docs/installazione.md)
 - [Guida per gli agenti](CLAUDE.md)

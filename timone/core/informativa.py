@@ -1,7 +1,7 @@
 """Informativa sulla privacy, con le versioni (D-75).
 
-La segreteria scrive le bozze; le pubblica solo l'amministratore, dopo l'approvazione della Regione
-(V-33). Finché nessuna versione è pubblicata la pagina mostra la prima bozza, segnalata come tale.
+La segreteria scrive le bozze; le pubblica solo l'amministratore, dopo l'approvazione della Regione.
+Finché nessuna versione è pubblicata la pagina mostra la prima bozza, segnalata come tale.
 """
 
 import re
@@ -16,7 +16,7 @@ from django.utils.safestring import SafeString, mark_safe
 from .models import VersioneInformativa
 from .storico import registra
 
-# Testo approvato da Andrea Bruno il 01/01/2027 (V-33). Si carica come bozza: la pubblica
+# Testo approvato da Andrea Bruno il 01/01/2027. Si carica come bozza: la pubblica
 # l'amministratore dal sito
 PRIMA_BOZZA = """\
 ## Chi tratta i dati

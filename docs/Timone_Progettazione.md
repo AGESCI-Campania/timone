@@ -71,7 +71,7 @@ Nell'interfaccia i ruoli si scrivono per esteso, mai con le sigle.
 
 ### 1.2 Rapporto con gli altri progetti
 
-Nessuno di questi repo va modificato: si leggono e si preparano consegne (A-07).
+Nessuno di questi repo va modificato: si leggono, e le modifiche si chiedono con una issue (A-07).
 
 | Progetto | Rapporto |
 |---|---|
@@ -298,7 +298,8 @@ di manutenzione e il `theme_color` del manifest.
 Approvata il 30/12/2026 (P-02, P-13).
 - Testi delle email modificabili dalla segreteria, con anteprima e ritorno al testo originale.
 - Informativa modificabile dal sito, con le versioni. La prima bozza la scrive chi sviluppa; la approva la
-  Regione prima della produzione (V-33).
+  Regione prima della produzione. Approvata da Andrea il 01/01/2027 e pubblicata lo stesso giorno; la
+  valutazione d'impatto la conserva lui.
 - L'amministratore può avviare l'aggiornamento da una pagina, come in Plancia e Tana.
 
 ### D-26 — Titolari del trattamento
@@ -787,8 +788,9 @@ gli IBAN: va protetto come un segreto. Ripristino descritto in `docs/installazio
 Giustificativi e PDF in uno storage separato, serviti solo dopo il controllo dei permessi con
 `X-Accel-Redirect`. Mai link pubblici.
 
-### A-07 — Consegne agli altri repo
-Si preparano in Timone e si consegnano ad Andrea, senza modificare i repo:
+### A-07 — Richieste agli altri repo
+Si chiedono con una issue nel repo interessato, con il testo già pronto, senza modificarlo (linee guida § 16).
+Per la messa in produzione sono servite:
 
 - `caddy/sites/timone.caddy` e riga del registro del frontend, con orario di backup;
 - blueprint `provider-timone.yaml` con `policy_engine_mode: all`, binding
@@ -866,7 +868,7 @@ Tutti i moduli vanno in produzione **insieme**, con l'ultima fase.
 | **F8** | Newsletter: prova su un'app di test, allineamento iniziale, iscritti, pubblici, statistiche |
 | **F9** | Gruppi Google: prova del collegamento, accensione, adozione, aggiornamento, R/S, modello e liste temporanee E/G |
 | **F10** | Conservazione automatica, pagina dell'informativa, manuale completo |
-| **F11** | Prova completa di installazione, aggiornamento, backup e ripristino; consegne A-07; release `v1.0.0`; produzione |
+| **F11** | Prova completa di installazione, aggiornamento, backup e ripristino; richieste A-07; release `v1.0.0`; produzione |
 
 Da F1 a F10 si procede senza fermarsi (Andrea, 30/12/2026); F11 aspetta il suo via libera. I dubbi non
 risolti dalla specifica si risolvono con la scelta più prudente e reversibile, annotata in
@@ -899,7 +901,6 @@ personali che cambiano una regola. Alla fine di ogni fase si aggiornano la tabel
 | V-30 | Il solo ruolo Groups Admin basta per creare, modificare membri e impostazioni? La guida di Hirpinia lo prevede | F9 | prova prima di accendere |
 | V-31 | Casella della segreteria proprietaria dei gruppi | F9 | gruppi spenti |
 | V-32 | htmx, ed eventuale editor di testo, con la CSP senza `eval` | F0 | verificare sulla versione installata |
-| V-33 | Informativa e valutazione d'impatto (DPIA): approvate da Andrea il 01/01/2027, la DPIA la conserva lui. Resta da pubblicare l'informativa dal sito | F11 | la pagina pubblica mostra «Bozza» |
 
 ---
 

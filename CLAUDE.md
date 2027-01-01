@@ -39,7 +39,7 @@ capicampo, segreteria, incaricati regionali e redazione della newsletter.
 
 **`docs/Timone_Progettazione.md`** è la specifica completa e autorevole (decisioni D-xx/A-xx,
 proposte P-xx, verifiche aperte V-xx). In caso di dubbio prevale quella. Se è incompleta o
-contraddittoria **fermati e chiedi** (fino a F10 vale la regola in «Stato e fasi»): non decidere da solo e non inventare regole, importi o
+contraddittoria **fermati e chiedi**: non decidere da solo e non inventare regole, importi o
 versioni. Le modifiche alla specifica le approva l'utente.
 
 ## Regole di lavoro (anti-confabulazione)
@@ -95,14 +95,12 @@ I dubbi risolti da soli vanno nel rapporto: li riporta in `docs/decisioni-in-cor
 | F8 | Newsletter | fatta |
 | F9 | Gruppi Google | fatta |
 | F10 | Conservazione automatica, informativa, manuale completo | fatta |
-| F11 | Prova completa, consegne agli altri repo, `v1.0.0`, produzione | in corso: manca l'installazione sul server |
+| F11 | Prova completa, consegne agli altri repo, `v1.0.0`, produzione | fatta: `v1.0.0` in produzione dal 01/01/2027 |
 
-Da F1 a F10 si procede senza fermarsi, con commit e push su `main` a controlli locali passati; F11 aspetta il
-via libera di Andrea. Dubbi non risolti dalla specifica: scelta più prudente e reversibile, annotata in
-`docs/decisioni-in-corso.md`. Ci si ferma solo per deroghe, scelte irreversibili e dubbi su soldi, permessi o
-dati personali che cambiano una regola.
-
-Aggiorna questa tabella e `CHANGELOG.md` alla fine di ogni fase.
+Le fasi sono concluse. Ogni modifica parte da una issue (vedi «Issue») e si annota in `CHANGELOG.md`, sotto
+«Non rilasciato», se cambia qualcosa per chi usa o installa Timone. Commit su `main` a controlli locali
+passati; push, tag e release solo con il sì di Andrea. Le scelte fatte durante le fasi sono in
+`docs/decisioni-in-corso.md`.
 
 ## Stack
 
@@ -119,7 +117,7 @@ templates/     base.html (estende agesci_theme/base.html)
 deploy/        entrypoint.sh, nginx/ (nginx interno, solo HTTP)
 scripts/       installa.sh, aggiorna.sh, backup.sh, _comune.sh (copia identica dal frontend), _timone.sh
 docs/          Timone_Progettazione.md, installazione.md
-manuale/       manuale d'uso per ruolo, su <https://segreteriacampania.readthedocs.io/it/latest/>
+manuale/       manuale d'uso per ruolo, su <https://segreteriacampania.readthedocs.io/it/stable/>
 note/          appunti privati, esclusi da git
 ```
 
