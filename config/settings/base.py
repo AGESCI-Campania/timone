@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import environ
 from django.utils.csp import CSP
@@ -75,7 +76,7 @@ MIDDLEWARE = [
 # Bootstrap 6 e i font li carica il base.html del tema; di jsDelivr è ammessa solo la cartella
 # della versione usata dal tema (un test lo controlla quando il tema si aggiorna).
 BOOTSTRAP_CDN = "https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/"
-SECURE_CSP = {
+SECURE_CSP: dict[str, list[str]] = {
     "default-src": [CSP.NONE],
     "script-src": [CSP.SELF, BOOTSTRAP_CDN],
     "style-src": [CSP.SELF, BOOTSTRAP_CDN, "https://fonts.googleapis.com"],
@@ -188,6 +189,10 @@ SOCIAL_SESTANTE_CLIENT_SECRET = env.str("SOCIAL_SESTANTE_CLIENT_SECRET", default
 SOCIAL_SESTANTE_SERVER_URL = env.str(
     "SOCIAL_SESTANTE_SERVER_URL", default="https://auth.agescicampania.net/application/o/timone/"
 )
+_indirizzo = urlsplit(SOCIAL_SESTANTE_SERVER_URL)
+SESTANTE_ORIGINE = f"{_indirizzo.scheme}://{_indirizzo.netloc}"
+# I browser controllano anche i redirect dopo l'invio di un modulo (linee guida § 6.1)
+SECURE_CSP["form-action"].append(SESTANTE_ORIGINE)
 SOCIALACCOUNT_PROVIDERS: dict = {}
 if SOCIAL_SESTANTE_CLIENT_ID and SOCIAL_SESTANTE_CLIENT_SECRET:
     SOCIALACCOUNT_PROVIDERS["openid_connect"] = {

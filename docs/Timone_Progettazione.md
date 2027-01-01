@@ -12,7 +12,7 @@ accessi e ruoli.
 | Sottodominio | `timone.agescicampania.net` |
 | Licenza | MIT, © Andrea Bruno |
 | Archetipo | **A**: Django con interfaccia server-rendered e tema AGESCI |
-| Linee guida | **v1.1** |
+| Linee guida | **v1.3** |
 | Slug su Sestante | `timone` |
 | Chi ha in carico il progetto | Andrea Bruno: approva ogni modifica a questo documento |
 

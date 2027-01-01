@@ -55,6 +55,12 @@ def test_csp_senza_eval_blob_e_inline(client, db):
         assert vietato not in csp
 
 
+def test_csp_ammette_i_moduli_verso_sestante(client, db):
+    regole = client.get("/").headers["Content-Security-Policy"].split("; ")
+    moduli = next(r for r in regole if r.startswith("form-action"))
+    assert moduli == f"form-action 'self' {settings.SESTANTE_ORIGINE}"
+
+
 @pytest.mark.parametrize("pagina", ["/", "/accounts/login/", "/accesso-emergenza/"])
 def test_csp_ammette_tutto_cio_che_la_pagina_carica(client, db, pagina):
     """Se il tema cambia versione di Bootstrap o aggiunge codice inline, qui si vede."""
