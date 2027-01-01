@@ -30,6 +30,39 @@ def _testo(errore: ValidationError) -> str:
     return " ".join(errore.messages)
 
 
+def _numeri_degli_accessi() -> list[tuple[int, str, str, str, str]]:
+    """Riquadri di «Utenti e ruoli»: (numero, etichetta, indirizzo, icona, tono)."""
+    richieste_aperte = RichiestaAccesso.objects.filter(stato="APERTA").count()
+    da_invitare = inviti_da_sistemare().count()
+    con_ruolo = User.objects.filter(pk__in=Ruolo.objects.attivi().values("utente")).count()
+    elenco = reverse("accounts:utenti")
+    return [
+        (
+            richieste_aperte,
+            "Richiesta di accesso da controllare"
+            if richieste_aperte == 1
+            else "Richieste di accesso da controllare",
+            reverse("accounts:richieste"),
+            "inbox",
+            "",
+        ),
+        (
+            da_invitare,
+            "Invito non partito o scaduto" if da_invitare == 1 else "Inviti non partiti o scaduti",
+            elenco + "?mostra=inviti",
+            "envelope",
+            "",
+        ),
+        (
+            con_ruolo,
+            "Persona con un ruolo" if con_ruolo == 1 else "Persone con un ruolo",
+            elenco + "?mostra=ruoli",
+            "person-check",
+            "",
+        ),
+    ]
+
+
 @require_safe
 @richiede(e_segreteria)
 def utenti(request: HttpRequest) -> HttpResponse:
@@ -56,7 +89,13 @@ def utenti(request: HttpRequest) -> HttpResponse:
     ):
         attivi.setdefault(ruolo.utente_id, []).append(ruolo)
     righe = [(u, attivi.get(u.pk, [])) for u in pagina]
-    contesto = {"righe": righe, "pagina": pagina, "q": q, "mostra": mostra}
+    contesto = {
+        "righe": righe,
+        "pagina": pagina,
+        "q": q,
+        "mostra": mostra,
+        "numeri": _numeri_degli_accessi(),
+    }
     return render(request, "accounts/utenti.html", contesto)
 
 

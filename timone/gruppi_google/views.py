@@ -7,10 +7,12 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_safe
 
 from timone.accounts.permessi import e_segreteria, richiede
+from timone.pubblici import services as servizi_pubblici
 from timone.pubblici.services import numero_visibile
 
 from . import ragazzi_xlsx, services, temporanee
@@ -32,6 +34,43 @@ def _lista(request: HttpRequest, pk: int) -> MailingList:
     return get_object_or_404(services.visibili(request.user), pk=pk)
 
 
+def _numeri(utente: Any, liste: list[MailingList]) -> list[tuple[int, str, str, str, str]]:
+    """Riquadri dell'elenco: (numero, etichetta, indirizzo, icona, tono).
+
+    Lo stato delle liste si conta solo per chi lo vede nella tabella: segreteria e amministratore.
+    """
+    totale = len(liste)
+    numeri = [(totale, "Mailing list", "", "at", "")]
+    if e_segreteria(utente):
+        accese = sum(1 for x in liste if x.accesa and not x.in_distruzione_dal)
+        # Gli stessi casi del segnale «da controllare» o «aspetta la tua conferma» della tabella
+        ferme = sum(
+            1 for x in liste if not x.in_distruzione_dal and (x.da_riconfermare or x.problema)
+        )
+        numeri += [
+            (accese, "Lista accesa" if accese == 1 else "Liste accese", "", "check-circle", ""),
+            (
+                ferme,
+                "Lista da controllare" if ferme == 1 else "Liste da controllare",
+                "",
+                "exclamation-triangle",
+                "urgente" if ferme else "",
+            ),
+        ]
+    if servizi_pubblici.gestisce_pubblici(utente):
+        pubblici = servizi_pubblici.visibili(utente).count()
+        numeri.append(
+            (
+                pubblici,
+                "Pubblico" if pubblici == 1 else "Pubblici",
+                reverse("pubblici:elenco"),
+                "people",
+                "",
+            )
+        )
+    return numeri
+
+
 @richiede(services.vede_liste)
 @require_safe
 @never_cache
@@ -47,6 +86,7 @@ def elenco(request: HttpRequest) -> HttpResponse:
         "gruppi_google/elenco.html",
         {
             "righe": righe,
+            "numeri": _numeri(request.user, [riga["lista"] for riga in righe]),
             "segreteria": segreteria,
             "mancanze": mancanze() if segreteria else [],
             "distrutte": ListaDistrutta.objects.all()[:ESITI_MOSTRATI] if segreteria else [],

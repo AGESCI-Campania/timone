@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Membri di {{ lista.nome }}{% endblock %}
 {% block content %}
-  <h1>Membri di «{{ lista.nome }}»</h1>
+  {% with inizio="Membri di «"|add:lista.nome %}{% with titolo=inizio|add:"»" %}{% intestazione titolo icona="people" %}{% endintestazione %}{% endwith %}{% endwith %}
   <p>Persone: {{ righe|length }}. Chi è stato aggiunto a mano su Google non compare qui e Timone non lo tocca.</p>
   {% if righe %}
     <div class="table-responsive">
@@ -35,7 +36,7 @@
     </div>
     <p>Escludendo una persona resta fuori anche il suo indirizzo, quindi anche chi lo usa insieme a lei.</p>
   {% else %}
-    <p>La lista non ha membri.</p>
+    {% vuoto "La lista non ha membri." icona="people" %}{% endvuoto %}
   {% endif %}
   {% if senza_email %}
     <h2>Senza email</h2>

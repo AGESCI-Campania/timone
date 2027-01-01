@@ -1,12 +1,12 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Pubblici{% endblock %}
 {% block content %}
-  <h1>Pubblici</h1>
-  <p>Un pubblico è un insieme di persone scelto con dei criteri. Si aggiorna da solo e si può usare per una mailing list o per la newsletter.</p>
-  <p class="d-flex flex-wrap gap-3">
-    <a href="{% url 'pubblici:nuovo' %}" class="btn-solid theme-primary">Nuovo pubblico</a>
-    {% if segreteria %}<a href="{% url 'pubblici:giovani' %}" class="btn-outline theme-primary">Rover e Scolte</a>{% endif %}
-  </p>
+  {% intestazione "Pubblici" icona="at" testo="Un pubblico è un insieme di persone scelto con dei criteri. Si aggiorna da solo e si può usare per una mailing list o per la newsletter." %}
+    <a href="{% url 'pubblici:nuovo' %}" class="btn-solid theme-primary">{% icona "plus-lg" %} Nuovo pubblico</a>
+    {% if segreteria %}<a href="{% url 'pubblici:giovani' %}" class="btn-outline theme-primary">{% icona "people" %} Rover e Scolte</a>{% endif %}
+  {% endintestazione %}
+  <div class="timone-griglia">{% for r in numeri %}{% numero r.0 r.1 r.2 r.3 r.4 %}{% endfor %}</div>
   {% if righe %}
     <div class="table-responsive">
       <table class="table">
@@ -24,6 +24,8 @@
       </table>
     </div>
   {% else %}
-    <p>Non c'è ancora nessun pubblico.</p>
+    {% vuoto "Non c'è ancora nessun pubblico." icona="people" %}
+      <a href="{% url 'pubblici:nuovo' %}" class="btn-solid theme-primary">{% icona "plus-lg" %} Nuovo pubblico</a>
+    {% endvuoto %}
   {% endif %}
 {% endblock %}

@@ -2,8 +2,7 @@
 {% load timone %}
 {% block page_title %}Rover e Scolte{% endblock %}
 {% block content %}
-  <h1>Rover e Scolte</h1>
-  <p>Servono per le mailing list e la newsletter. Si caricano solo Rover e Scolte di almeno 16 anni con il consenso per iscrizione e attività. Fra loro ci sono minorenni: li vedono solo segreteria e amministratore.</p>
+  {% intestazione "Rover e Scolte" icona="people" testo="Servono per le mailing list e la newsletter. Si caricano solo Rover e Scolte di almeno 16 anni con il consenso per iscrizione e attività. Fra loro ci sono minorenni: li vedono solo segreteria e amministratore." %}{% endintestazione %}
   {% if in_sospeso %}<div class="alert theme-warning" role="alert"><p>C'è un import da confermare. <a href="{% url 'pubblici:import' in_sospeso.pk %}">Aprilo</a>. Caricando un altro file si annulla.</p></div>{% endif %}
   <h2>Carica un file</h2>
   {% if ultimo %}<p>Ultimo import: {{ ultimo.concluso_il|date:"d/m/Y H:i" }}, anno scout {{ ultimo.anno_scout|anno_scout }}.</p>{% endif %}
@@ -39,6 +38,6 @@
     </div>
     {% include "pubblici/_pagine.html" %}
   {% else %}
-    <p>Nessuna persona trovata.</p>
+    {% vuoto "Nessuna persona trovata." icona="search" %}{% endvuoto %}
   {% endif %}
 {% endblock %}

@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Richieste di accesso{% endblock %}
 {% block content %}
   <p><a href="{% url 'accounts:utenti' %}">Utenti e ruoli</a></p>
-  <h1>Richieste di accesso</h1>
+  {% intestazione "Richieste di accesso" icona="inbox" %}{% endintestazione %}
   {% for r, controllo in aperte %}
     <div class="card mb-5"><div class="card-body">
       <h2 class="fs-lg">{% if r.capo %}{{ r.capo.nome_completo }}{% elif r.utente %}{{ r.utente.nome_visibile }}{% endif %}</h2>
@@ -28,7 +29,7 @@
         <button type="submit" name="azione" value="rifiuta" class="btn-outline theme-danger">Rifiuta</button>
       </form>
     </div></div>
-  {% empty %}<p>Nessuna richiesta in attesa.</p>{% endfor %}
+  {% empty %}{% vuoto "Nessuna richiesta in attesa." icona="check-circle" %}{% endvuoto %}{% endfor %}
 
   <h2 class="mt-7">Ultime decisioni</h2>
   <ul>

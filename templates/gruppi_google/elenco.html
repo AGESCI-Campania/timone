@@ -1,20 +1,21 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Mailing list{% endblock %}
 {% block content %}
-  <h1>Mailing list</h1>
-  {% for problema in mancanze %}<div class="alert theme-warning" role="alert"><p>{{ problema }} Finché manca, nessuna lista si può accendere.</p></div>{% endfor %}
-  {% if segreteria %}
-    <div class="d-flex flex-wrap gap-3 mb-5">
-      <a href="{% url 'gruppi_google:nuova' %}" class="btn-solid theme-primary">Nuova lista</a>
-      <a href="{% url 'gruppi_google:temporanea' %}" class="btn-outline theme-primary">Nuova lista temporanea per Esploratori e Guide</a>
-      <a href="{% url 'gruppi_google:collega' %}" class="btn-outline theme-primary">Collega un gruppo esistente</a>
-      <a href="{% url 'gruppi_google:modello' %}" class="btn-outline theme-secondary">Scarica il modello per Esploratori e Guide</a>
+  {% intestazione "Mailing list" icona="at" testo="I gruppi Google della regione, aggiornati da Timone." %}
+    {% if segreteria %}
+      <a href="{% url 'gruppi_google:nuova' %}" class="btn-solid theme-primary">{% icona "plus-lg" %} Nuova lista</a>
+      <a href="{% url 'gruppi_google:temporanea' %}" class="btn-outline theme-primary text-wrap">{% icona "clock-history" %} Nuova lista temporanea per Esploratori e Guide</a>
+      <a href="{% url 'gruppi_google:collega' %}" class="btn-outline theme-primary">{% icona "link-45deg" %} Collega un gruppo esistente</a>
+      <a href="{% url 'gruppi_google:modello' %}" class="btn-outline theme-secondary text-wrap">{% icona "download" %} Scarica il modello per Esploratori e Guide</a>
       <form method="post" action="{% url 'gruppi_google:collegamento' %}">
         {% csrf_token %}
-        <button type="submit" class="btn-outline theme-secondary">Controlla il collegamento</button>
+        <button type="submit" class="btn-outline theme-secondary">{% icona "arrow-clockwise" %} Controlla il collegamento</button>
       </form>
-    </div>
-  {% endif %}
+    {% endif %}
+  {% endintestazione %}
+  {% for problema in mancanze %}<div class="alert theme-warning mb-5" role="alert"><p>{{ problema }} Finché manca, nessuna lista si può accendere.</p></div>{% endfor %}
+  <div class="timone-griglia">{% for r in numeri %}{% numero r.0 r.1 r.2 r.3 r.4 %}{% endfor %}</div>
   {% if righe %}
     <div class="table-responsive">
       <table class="table">
@@ -40,7 +41,9 @@
       </table>
     </div>
   {% else %}
-    <p>Non c'è ancora nessuna mailing list.</p>
+    {% vuoto "Non c'è ancora nessuna mailing list." icona="at" %}
+      {% if segreteria %}<a href="{% url 'gruppi_google:nuova' %}" class="btn-solid theme-primary">{% icona "plus-lg" %} Nuova lista</a>{% endif %}
+    {% endvuoto %}
   {% endif %}
   {% if distrutte %}
     <h2 class="mt-7">Liste temporanee distrutte</h2>

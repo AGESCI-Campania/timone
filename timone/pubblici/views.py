@@ -5,6 +5,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_safe
 
@@ -41,8 +42,29 @@ def elenco(request: HttpRequest) -> HttpResponse:
         }
         for p in services.visibili(request.user)
     ]
+    segreteria = e_segreteria(request.user)
+    totale = len(righe)
+    usati = sum(1 for riga in righe if riga["in_uso"])
+    # Riquadri: (numero, etichetta, indirizzo, icona, tono)
+    numeri = [
+        (totale, "Pubblico" if totale == 1 else "Pubblici", "", "people", ""),
+        (usati, "Pubblico in uso" if usati == 1 else "Pubblici in uso", "", "check-circle", ""),
+    ]
+    if segreteria:
+        giovani = services.giovani_visibili(request.user).filter(attivo=True).count()
+        numeri.append(
+            (
+                giovani,
+                "Rover o Scolta nell'elenco" if giovani == 1 else "Rover e Scolte nell'elenco",
+                reverse("pubblici:giovani"),
+                "person-badge",
+                "",
+            )
+        )
     return render(
-        request, "pubblici/elenco.html", {"righe": righe, "segreteria": e_segreteria(request.user)}
+        request,
+        "pubblici/elenco.html",
+        {"righe": righe, "numeri": numeri, "segreteria": segreteria},
     )
 
 

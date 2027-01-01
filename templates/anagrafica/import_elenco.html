@@ -2,7 +2,7 @@
 {% load timone %}
 {% block page_title %}Import da BuonaStrada{% endblock %}
 {% block content %}
-  <h1>Import da BuonaStrada</h1>
+  {% intestazione "Import da BuonaStrada" icona="cloud-upload" %}{% endintestazione %}
   {% if in_attesa %}
     <div class="alert theme-warning"><p class="mb-0">C'è già un import in attesa. <a href="{% url 'anagrafica:import' in_attesa.pk %}">Aprilo</a> per confermarlo o annullarlo, poi potrai caricarne un altro.</p></div>
   {% else %}
@@ -14,15 +14,19 @@
     </form>
   {% endif %}
   <h2 class="fs-xl mt-7">Import precedenti</h2>
+  {% if pagina.object_list %}
   <div class="contains-inline">
     <table class="table sm:table-stacked">
       <thead><tr><th scope="col">Caricato</th><th scope="col">Anno scout</th><th scope="col">Stato</th><th scope="col">Da</th></tr></thead>
       <tbody>
         {% for i in pagina %}
           <tr><td><a href="{% url 'anagrafica:import' i.pk %}">{{ i.caricato_il|date:"d/m/Y H:i" }}</a></td><td data-cell="Anno scout">{{ i.anno_scout|anno_scout }}</td><td data-cell="Stato">{{ i.get_stato_display }}</td><td data-cell="Da">{{ i.caricato_da|default:"–" }}</td></tr>
-        {% empty %}<tr><td colspan="4">Nessun import finora.</td></tr>{% endfor %}
+        {% endfor %}
       </tbody>
     </table>
   </div>
+  {% else %}
+    {% vuoto "Nessun import finora." icona="clock-history" %}{% endvuoto %}
+  {% endif %}
   {% include "anagrafica/_pagine.html" %}
 {% endblock %}

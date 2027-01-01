@@ -5,10 +5,12 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils import timezone
+from django.urls import reverse
+from django.utils import formats, timezone
 from django.views.decorators.http import require_POST
 
 from timone.accounts.permessi import e_segreteria, richiede
+from timone.core.anno import etichetta as anno_in_lettere
 from timone.core.models import Storico
 from timone.core.storico import di as storico_di
 from timone.core.storico import registra
@@ -39,16 +41,56 @@ PER_PAGINA = 50
 
 @richiede(e_segreteria)
 def panoramica(request: HttpRequest) -> HttpResponse:
+    attivi = visibili(request.user).attivi().count()
+    vacanti = sum(q.vacanti for q in incarichi.quadro())
+    da_controllare = doppioni.da_controllare().count()
+    ultimo = (
+        ImportAnagrafica.objects.filter(stato=ImportAnagrafica.Stato.CONFERMATO)
+        .order_by("-concluso_il")
+        .first()
+    )
+    if ultimo:
+        quando = formats.date_format(timezone.localtime(ultimo.concluso_il), "d/m/Y")
+        anno = anno_in_lettere(ultimo.anno_scout) if ultimo.anno_scout else ""
+        testo_import = f"Ultimo: {quando}" + (f", anno scout {anno}" if anno else "")
+    else:
+        testo_import = "Nessun import finora"
+    # Riquadri: (numero, etichetta, indirizzo, icona, tono)
+    numeri = (
+        (attivi, "Capo attivo" if attivi == 1 else "Capi attivi", "anagrafica:capi", "people"),
+        (
+            vacanti,
+            "Posto vacante negli incarichi regionali"
+            if vacanti == 1
+            else "Posti vacanti negli incarichi regionali",
+            "anagrafica:incarichi",
+            "person-badge",
+        ),
+        (
+            da_controllare,
+            "Possibile doppione da controllare"
+            if da_controllare == 1
+            else "Possibili doppioni da controllare",
+            "anagrafica:doppioni",
+            "search",
+        ),
+    )
+    pagine = (
+        ("Zone", "organizzazione:zone", "geo-alt"),
+        ("Gruppi", "organizzazione:gruppi", "diagram-3"),
+        (
+            "Beneficiari esterni: persone non socie a cui si rimborsano le spese",
+            "anagrafica:esterni",
+            "person-circle",
+        ),
+        (f"Import da BuonaStrada. {testo_import}", "anagrafica:import_elenco", "cloud-upload"),
+    )
     contesto = {
-        "capi_attivi": visibili(request.user).attivi().count(),
-        "doppioni": doppioni.da_controllare().count(),
-        "vacanti": sum(q.vacanti for q in incarichi.quadro()),
+        "numeri": [(n, testo, reverse(url), icona, "") for n, testo, url, icona in numeri],
+        "pagine": [(None, testo, reverse(url), icona, "") for testo, url, icona in pagine],
         "in_attesa": ImportAnagrafica.objects.filter(
             stato=ImportAnagrafica.Stato.ANTEPRIMA
         ).first(),
-        "ultimo": ImportAnagrafica.objects.filter(stato=ImportAnagrafica.Stato.CONFERMATO)
-        .order_by("-concluso_il")
-        .first(),
     }
     return render(request, "anagrafica/panoramica.html", contesto)
 
