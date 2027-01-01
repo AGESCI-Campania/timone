@@ -17,7 +17,7 @@ from timone.core.anno import anno_scout, etichetta
 from timone.core.forms import chiave
 
 from . import importazione, services
-from .budget import situazione, situazioni
+from .budget import Situazione, situazione, situazioni
 from .forms import BudgetForm, CentroForm, ImportForm, IncaricatoForm, scelte_anno
 from .models import CentroDiCosto
 
@@ -34,6 +34,42 @@ def _anno(request: HttpRequest) -> int:
 def _percorso(*voci: tuple[str, str]) -> list[dict[str, str]]:
     percorso = [{"label": "Centri di costo", "url": reverse("centri:panoramica")}]
     return percorso + [{"label": e, "url": u} for e, u in voci]
+
+
+def _numero(n: int, uno: str, tanti: str, icona: str, tono: str = "") -> dict[str, Any]:
+    etichetta = uno if n == 1 else tanti
+    return {"valore": n, "etichetta": etichetta, "url": "", "icona": icona, "tono": tono}
+
+
+def _numeri(centri: list[CentroDiCosto], conti: dict[int, Situazione]) -> list[dict[str, Any]]:
+    """Solo conteggi: gli importi di un centro padre e dei figli non si sommano.
+
+    Chi non è più attivo non ha bisogno di un budget, ma se ha sforato resta da vedere.
+    """
+    attivi = [c for c in centri if c.attivo]
+    sforati = sum(conti[c.pk].sforato for c in centri)
+    return [
+        _numero(len(attivi), "Centro attivo", "Centri attivi", "diagram-3"),
+        _numero(
+            sforati,
+            "Centro sforato",
+            "Centri sforati",
+            "exclamation-triangle",
+            "urgente" if sforati else "",
+        ),
+        _numero(
+            sum(conti[c.pk].a_rischio for c in centri),
+            "Centro a rischio",
+            "Centri a rischio",
+            "graph-up",
+        ),
+        _numero(
+            sum(conti[c.pk].budget is None for c in attivi),
+            "Centro senza budget",
+            "Centri senza budget",
+            "piggy-bank",
+        ),
+    ]
 
 
 @require_safe
@@ -62,6 +98,7 @@ def panoramica(request: HttpRequest) -> HttpResponse:
                 }
                 for c, livello in albero
             ],
+            "numeri": _numeri([c for c, _ in albero], conti) if albero else [],
             "anno": anno,
             "anni": scelte_anno(),
             "gestisce": services.gestisce(request.user),
