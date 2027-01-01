@@ -23,7 +23,7 @@ quale email c'è su BuonaStrada e riprova. Si possono fare 5 richieste all'ora.
 
 ## Entrare
 
-Apri <https://timone.agescicampania.net>, scegli «Accedi» e poi «Accedi con SSO AGESCI Campania».
+Apri <https://segreteria.agescicampania.net>, scegli «Accedi» e poi «Accedi con SSO AGESCI Campania».
 
 Se è la prima volta e hai già un account per un'altra piattaforma, Timone ti riconosce dall'email.
 Se non ci riesce ti chiede il codice socio, e la segreteria completa il collegamento.

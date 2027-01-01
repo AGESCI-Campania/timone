@@ -81,7 +81,7 @@ un'altra.
 | Server | solo il nome, per esempio `smtp.example.org` |
 | Porta e sicurezza | di solito **587 con STARTTLS** oppure **465 con SSL/TLS** |
 | Utente e password | quelli della casella o del servizio; vuoti se il server non chiede l'accesso |
-| Nome con cui Timone si presenta | di solito vuoto. Alcuni server (relay) vogliono un nome di dominio completo: `timone.agescicampania.net` |
+| Nome con cui Timone si presenta | di solito vuoto. Alcuni server (relay) vogliono un nome di dominio completo: `segreteria.agescicampania.net` |
 | Indirizzo del mittente | un indirizzo che il server permette di usare |
 
 - **Sicurezza «Nessuna»**: messaggi e password viaggiano in chiaro. Solo per un server sulla stessa macchina

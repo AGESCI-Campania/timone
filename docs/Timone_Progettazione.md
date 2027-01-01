@@ -9,7 +9,7 @@ accessi e ruoli.
 | Stato | Specifica del 30/12/2026, sviluppo non iniziato |
 | Nome | **Timone** |
 | Repository | `AGESCI-Campania/timone`, sul server `/opt/timone` |
-| Sottodominio | `timone.agescicampania.net` |
+| Sottodominio | `segreteria.agescicampania.net` |
 | Licenza | MIT, © Andrea Bruno |
 | Archetipo | **A**: Django con interfaccia server-rendered e tema AGESCI |
 | Linee guida | **v1.3** |
@@ -105,7 +105,7 @@ Non sono deroghe ma decisioni esplicite richieste dalle regole:
 ## 3. Decisioni: nucleo
 
 ### D-01 — Nome, dominio, licenza
-Timone, `timone.agescicampania.net`, MIT. Nessun riferimento a `agescicampania.org` in codice,
+Timone, `segreteria.agescicampania.net`, MIT. Nessun riferimento a `agescicampania.org` in codice,
 configurazione, email o documentazione.
 
 ### D-02 — Piattaforma modulare

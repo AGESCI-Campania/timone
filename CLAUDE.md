@@ -154,7 +154,7 @@ shellcheck -x scripts/*.sh
 
 ## Server e deploy
 
-- Repo in `/opt/timone`, utente `agesci`, sottodominio `timone.agescicampania.net`,
+- Repo in `/opt/timone`, utente `agesci`, sottodominio `segreteria.agescicampania.net`,
   alias su `agesci-proxy`: `timone-nginx`.
 - Vedi contratto del frontend; `docs/installazione.md` si aggiorna nello stesso commit di ogni
   modifica a script, variabili, servizi o passi manuali.

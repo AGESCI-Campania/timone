@@ -15,7 +15,7 @@ e [`INTEGRAZIONE-SSO.md` di Sestante](https://raw.githubusercontent.com/AGESCI-C
 | | |
 | --- | --- |
 | Repo sul server | `/opt/timone`, proprietario `agesci` (gruppo `docker`, senza sudo) |
-| Indirizzo | `https://timone.agescicampania.net` |
+| Indirizzo | `https://segreteria.agescicampania.net` |
 | Ingresso | servizio `nginx` sulla rete `agesci-proxy`, alias `timone-nginx:80`; nessuna porta pubblicata |
 | Servizi | `web` (Django + gunicorn), `scheduler` (lavori in background), `nginx`, `db` (PostgreSQL 18) |
 | Variabili | `/opt/timone/.env` (da `.env.template`, `chmod 600`) |
@@ -35,11 +35,12 @@ e [`INTEGRAZIONE-SSO.md` di Sestante](https://raw.githubusercontent.com/AGESCI-C
 
 ## 2. DNS
 
-Creare il record di `timone.agescicampania.net` verso l'IP del server (A/AAAA, oppure CNAME verso
-il nome del server). Verifica, da un computer qualsiasi:
+Creare il record di `segreteria.agescicampania.net` verso l'IP del server (A/AAAA, oppure CNAME verso
+il nome del server). Dal 01/01/2027 il record esiste già e punta al server di Plancia e Sestante.
+Verifica, da un computer qualsiasi:
 
 ```bash
-dig +short timone.agescicampania.net
+dig +short segreteria.agescicampania.net
 ```
 
 Finché il DNS non punta al server Caddy non può ottenere il certificato.
@@ -72,7 +73,7 @@ TIMONE_ADMIN_EMAIL=<email-del-superutente> scripts/installa.sh
 ```
 
 Senza `TIMONE_ADMIN_EMAIL` lo script la chiede. Per un indirizzo diverso da
-`timone.agescicampania.net`, prima preparare `.env` (`cp .env.template .env && chmod 600 .env`) e
+`segreteria.agescicampania.net`, prima preparare `.env` (`cp .env.template .env && chmod 600 .env`) e
 correggere `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` e `BASE_URL`.
 
 Lo script:
@@ -121,7 +122,7 @@ Nel repo `agesci-campania-web-frontend` aggiungere `caddy/sites/timone.caddy`:
 ```caddy
 # Timone — piattaforma amministrativa di AGESCI Regione Campania
 # Repo: https://github.com/AGESCI-Campania/timone
-timone.agescicampania.net {
+segreteria.agescicampania.net {
 	import comune
 	reverse_proxy timone-nginx:80
 }
@@ -130,14 +131,14 @@ timone.agescicampania.net {
 e la riga del registro progetti in `docs/INTEGRAZIONE.md`:
 
 ```
-| Timone | `timone.agescicampania.net` | `timone-nginx:80` | — | 04:00 |
+| Timone | `segreteria.agescicampania.net` | `timone-nginx:80` | — | 04:00 |
 ```
 
 Poi commit, push e, sul server, `/opt/agesci-campania-web-frontend/scripts/aggiorna.sh`. Verifica:
 
 ```bash
-curl -I https://timone.agescicampania.net/healthz/   # 200
-curl -I http://timone.agescicampania.net/            # redirect a https
+curl -I https://segreteria.agescicampania.net/healthz/   # 200
+curl -I http://segreteria.agescicampania.net/            # redirect a https
 ```
 
 ## 7. SSO Sestante, email e altri servizi
@@ -181,7 +182,7 @@ possono rileggere.
 
 ## 8. Primo accesso
 
-`https://timone.agescicampania.net/accesso-emergenza/` con il superutente di emergenza. La pagina
+`https://segreteria.agescicampania.net/accesso-emergenza/` con il superutente di emergenza. La pagina
 non è collegata da nessuna parte; al primo accesso va configurato il TOTP, obbligatorio. Serve
 quando Sestante non risponde: tutti gli altri utenti entrano con Sestante.
 
@@ -191,7 +192,7 @@ segreteria, configurare email e collegamenti (§ 7) e controllare che risultino 
 
 ## 9. Verifiche finali
 
-- [ ] `https://timone.agescicampania.net` risponde con certificato valido; HTTP reindirizza a HTTPS
+- [ ] `https://segreteria.agescicampania.net` risponde con certificato valido; HTTP reindirizza a HTTPS
 - [ ] `docker compose ps`: tutti i servizi `healthy`
 - [ ] accesso di emergenza con TOTP
 - [ ] accesso con Sestante di una persona della segreteria, che vede il menù **Accessi**

@@ -26,7 +26,7 @@ Authentik.
 ## 2. Riga del registro (§ 9 del contratto)
 
 ```
-| Timone – Amministrazione regionale | `timone` | `https://timone.agescicampania.net/accounts/oidc/sestante/login/callback/` | `provider-timone.yaml` | in sviluppo; immagine del profilo (scope `avatar`); inviti (§ 10): con l'account `svc-timone` |
+| Timone – Amministrazione regionale | `timone` | `https://segreteria.agescicampania.net/accounts/oidc/sestante/login/callback/` | `provider-timone.yaml` | in sviluppo; immagine del profilo (scope `avatar`); inviti (§ 10): con l'account `svc-timone` |
 ```
 
 ## Token degli inviti fuori da `.env`

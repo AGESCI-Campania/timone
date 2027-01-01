@@ -16,7 +16,7 @@ entries:
         - authorization_code
       sub_mode: hashed_user_id
       redirect_uris:
-        - url: "https://timone.agescicampania.net/accounts/oidc/sestante/login/callback/"
+        - url: "https://segreteria.agescicampania.net/accounts/oidc/sestante/login/callback/"
           matching_mode: strict
       property_mappings:
         - !Find [authentik_providers_oauth2.scopemapping, [name, "authentik default OAuth Mapping: OpenID 'openid'"]]
@@ -39,9 +39,9 @@ entries:
       # all: ogni binding deve passare, compreso sestante-accesso-piattaforme (con any un altro
       # binding che passa farebbe entrare anche gli invitati di altre piattaforme)
       policy_engine_mode: all
-      meta_launch_url: "https://timone.agescicampania.net/accounts/oidc/sestante/login/?next=/"
+      meta_launch_url: "https://segreteria.agescicampania.net/accounts/oidc/sestante/login/?next=/"
       # Icona nel dashboard: pubblicata da Timone (INTEGRAZIONE-SSO.md § 4)
-      meta_icon: "https://timone.agescicampania.net/static/timone/img/pwa/icona-sestante.png"
+      meta_icon: "https://segreteria.agescicampania.net/static/timone/img/pwa/icona-sestante.png"
 
   # Utenti invitati da un'altra piattaforma: niente accesso (inviti-piattaforme.yaml)
   - model: authentik_policies.policybinding

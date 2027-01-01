@@ -48,9 +48,9 @@ jobs:
       - name: Controlli di produzione
         env:
           DJANGO_SETTINGS_MODULE: config.settings.prod
-          ALLOWED_HOSTS: timone.agescicampania.net
-          CSRF_TRUSTED_ORIGINS: https://timone.agescicampania.net
-          BASE_URL: https://timone.agescicampania.net
+          ALLOWED_HOSTS: segreteria.agescicampania.net
+          CSRF_TRUSTED_ORIGINS: https://segreteria.agescicampania.net
+          BASE_URL: https://segreteria.agescicampania.net
           LOG_DIR: /tmp/logs
         # Chiave casuale lunga solo per questo passo (security.W009)
         run: DJANGO_SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(50))')" uv run --no-sync python manage.py check --deploy --fail-level WARNING
