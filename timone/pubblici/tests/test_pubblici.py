@@ -283,7 +283,8 @@ def test_la_redazione_vede_numeri_e_mai_persone(
     Pubblico.objects.create(nome="Capi tutti")
     Pubblico.objects.create(nome="Giovani tutti", destinatari="RS")
     client = entra(crea_utente("REDAZIONE_NEWSLETTER"))
-    testo = client.get(reverse("pubblici:elenco")).content.decode()
+    # Solo il contenuto: nel menù c'è il nome di chi è entrato, per esempio «Nome12»
+    testo = client.get(reverse("pubblici:elenco")).content.decode().split("<main")[1]
     assert "meno di 5" in testo  # due minorenni: il numero esatto non si mostra
     for vietato in ("Riservata", "riservata@", "Nome1", "rs1@"):
         assert vietato not in testo
@@ -333,7 +334,7 @@ def test_import_dalle_pagine(entra, segretaria, struttura):
     contenuto = csv(corrente(1), corrente(2, CONSENSO_2A="NO"))
     risposta = client.post(url, {"file": SimpleUploadedFile("x.csv", contenuto)})
     pagina = client.get(risposta.url)
-    testo = pagina.content.decode()
+    testo = pagina.content.decode().split("<main")[1]
     assert "Nome1" in testo and "Nome2" not in testo and "consenso" in testo
     assert "no-store" in pagina["Cache-Control"]
     client.post(risposta.url, {"conferma": "1"})

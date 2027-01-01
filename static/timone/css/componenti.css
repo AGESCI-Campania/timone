@@ -6,6 +6,7 @@
 .timone-intestazione__icona { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: .75rem; background: var(--ag-primary-subtle); color: var(--ag-on-primary-subtle); }
 .timone-intestazione__icona svg { width: 1.5rem; height: 1.5rem; }
 .timone-intestazione__azioni { display: flex; flex-wrap: wrap; gap: .75rem; }
+.timone-intestazione__azioni :is(a, button) { white-space: normal; }
 [class*="btn-"] > svg { flex: none; width: 1.1em; height: 1.1em; }
 
 /* minmax con min(): sugli schermi stretti una colonna sola, senza sbordare */
