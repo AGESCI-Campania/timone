@@ -2,7 +2,7 @@
 {% load timone %}
 {% block page_title %}Capi{% endblock %}
 {% block content %}
-  <h1>Capi</h1>
+  {% intestazione "Capi" icona="people" %}{% endintestazione %}
   <form method="get" class="row g-5 mb-5" hx-get="{% url 'anagrafica:capi' %}" hx-trigger="input delay:400ms, submit" hx-target="#risultati" hx-select="#risultati" hx-swap="outerHTML" hx-push-url="true">
     <div class="col-12 md:col-6"><div class="form-field">
       <label for="q">Nome, cognome o codice socio</label>
@@ -43,7 +43,9 @@
       </table>
       {% include "anagrafica/_pagine.html" %}
     {% else %}
-      <p>Nessun capo trovato.</p>
+      {% vuoto "Nessun capo trovato." icona="search" %}
+        {% if not q and not zona_scelta and stato_scelto == "attivi" %}<a href="{% url 'anagrafica:import_elenco' %}" class="btn-solid theme-primary">{% icona "cloud-upload" %} Importa da BuonaStrada</a>{% endif %}
+      {% endvuoto %}
     {% endif %}
   </div>
 {% endblock %}

@@ -1,18 +1,24 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Le tue deleghe{% endblock %}
 {% block content %}
   <p><a href="{% url 'accounts:profilo' %}">Il tuo profilo</a></p>
-  <h1>Le tue deleghe</h1>
-  <p>Chi riceve la delega può fare le stesse cose che fai tu con quel ruolo, fino al giorno indicato. Se il tuo ruolo finisce prima, finisce anche la delega.</p>
+  {% intestazione "Le tue deleghe" icona="person-check" testo="Chi riceve la delega può fare le stesse cose che fai tu con quel ruolo, fino al giorno indicato. Se il tuo ruolo finisce prima, finisce anche la delega." %}{% endintestazione %}
   <h2>Deleghe attive</h2>
+  {% if deleghe %}
   <ul>
     {% for d in deleghe %}
       <li>{{ d.utente.nome_visibile }}: {{ d.get_tipo_display }}{% if d.centro %}, {{ d.centro }}{% endif %}, fino al {{ d.al|date:"d/m/Y" }}
         <form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="ruolo" value="{{ d.pk }}"><button type="submit" name="azione" value="revoca" class="btn-outline theme-danger btn-sm">Revoca</button></form></li>
-    {% empty %}<li>Nessuna.</li>{% endfor %}
+    {% endfor %}
   </ul>
+  {% else %}
+    {% vuoto "Nessuna delega attiva." icona="person-check" %}
+      {% if delegabili %}<a href="#nuova-delega" class="btn-solid theme-primary">{% icona "plus-lg" %} Dai una delega</a>{% endif %}
+    {% endvuoto %}
+  {% endif %}
   {% if delegabili %}
-    <h2 class="mt-7">Nuova delega</h2>
+    <h2 class="mt-7" id="nuova-delega">Nuova delega</h2>
     <form method="post">
       {% csrf_token %}
       {{ form.as_p }}

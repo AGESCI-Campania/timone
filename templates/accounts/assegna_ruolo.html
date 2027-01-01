@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Assegna un ruolo{% endblock %}
 {% block content %}
   <p><a href="{% url 'accounts:cerca_capo' %}">Scegli un altro capo</a></p>
-  <h1>Assegna un ruolo a {{ capo.nome_completo }}</h1>
+  {% with titolo="Assegna un ruolo a "|add:capo.nome_completo %}{% intestazione titolo icona="person-plus" %}{% endintestazione %}{% endwith %}
   {% if form.fields.email %}<p>Non ha ancora un account: riceverà un invito all'email indicata.</p>{% endif %}
   <form method="post">
     {% csrf_token %}

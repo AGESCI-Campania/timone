@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}{{ persona.nome_visibile }}{% endblock %}
 {% block content %}
   <p><a href="{% url 'accounts:utenti' %}">Utenti e ruoli</a></p>
-  <h1>{{ persona.nome_visibile }}</h1>
+  {% intestazione persona.nome_visibile icona="person-circle" %}{% endintestazione %}
   {% if not persona.is_active %}<div class="alert theme-danger"><p>Account disattivato.</p></div>{% endif %}
   <p>Email di accesso: {{ persona.email }}<br>
     Ultimo accesso: {% if persona.last_login %}{{ persona.last_login|date:"d/m/Y H:i" }}{% else %}mai{% endif %}<br>

@@ -1,8 +1,11 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Incarichi regionali{% endblock %}
 {% block content %}
-  <h1>Incarichi regionali</h1>
-  <p>In carica oggi, {{ oggi|date:"d/m/Y" }}. <a href="{% url 'anagrafica:tipi' %}">Modifica i tipi di incarico</a></p>
+  {% intestazione "Incarichi regionali" icona="person-badge" %}
+    <a href="{% url 'anagrafica:tipi' %}" class="btn-outline theme-primary">{% icona "sliders" %} Modifica i tipi di incarico</a>
+  {% endintestazione %}
+  <p>In carica oggi, {{ oggi|date:"d/m/Y" }}.</p>
   {% for q in quadri %}
     <section class="mt-5">
       <h2 class="fs-lg">{{ q.tipo }}</h2>
@@ -26,7 +29,11 @@
       </ul>
       {% if q.tipo.attivo and not q.vacanti and q.posti.0.incarichi %}<p><a href="{% url 'anagrafica:incarico_assegna' q.tipo.pk %}" aria-label="Aggiungi: {{ q.tipo }}">{% if q.tipo.posti == "LIBERO" %}Aggiungi{% else %}Assegna per un altro periodo{% endif %}</a></p>{% endif %}
     </section>
-  {% empty %}<p>Non ci sono tipi di incarico: aggiungili dalla pagina dei tipi.</p>{% endfor %}
+  {% empty %}
+    {% vuoto "Non ci sono tipi di incarico." icona="person-badge" %}
+      <a href="{% url 'anagrafica:tipo_nuovo' %}" class="btn-solid theme-primary">{% icona "plus-lg" %} Aggiungi un tipo</a>
+    {% endvuoto %}
+  {% endfor %}
   {% if futuri %}
     <h2 class="fs-xl mt-7">Non ancora iniziati</h2>
     <ul>{% for i in futuri %}<li><a href="{% url 'anagrafica:incarico' i.pk %}">{{ i.tipo }}: {{ i.capo.nome_completo }}</a>, dal {{ i.dal|date:"d/m/Y" }}{% if i.al %} al {{ i.al|date:"d/m/Y" }}{% endif %}</li>{% endfor %}</ul>

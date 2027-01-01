@@ -1,8 +1,8 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Possibili doppioni{% endblock %}
 {% block content %}
-  <h1>Possibili doppioni</h1>
-  <p>Coppie di codici socio che potrebbero essere della stessa persona. Decidi tu: Timone non collega niente da solo.</p>
+  {% intestazione "Possibili doppioni" icona="search" testo="Coppie di codici socio che potrebbero essere della stessa persona. Decidi tu: Timone non collega niente da solo." %}{% endintestazione %}
   {% if aperti %}
     <ul class="list-group">
       {% for d in aperti %}
@@ -10,7 +10,7 @@
           <small class="d-block fg-2">{% if d.stesso_codice_fiscale %}Stesso codice fiscale{% else %}Dati simili, codice fiscale diverso o mancante{% endif %}</small></li>
       {% endfor %}
     </ul>
-  {% else %}<p>Niente da controllare.</p>{% endif %}
+  {% else %}{% vuoto "Niente da controllare." icona="check-circle" %}{% endvuoto %}{% endif %}
   {% if pagina.object_list %}
     <h2 class="fs-xl mt-7">Già decisi</h2>
     <ul class="list-group">

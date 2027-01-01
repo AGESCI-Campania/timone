@@ -1,8 +1,12 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Utenti e ruoli{% endblock %}
 {% block content %}
-  <h1>Utenti e ruoli</h1>
-  <p><a href="{% url 'accounts:cerca_capo' %}" class="btn-solid theme-primary">Assegna un ruolo</a> <a href="{% url 'accounts:richieste' %}" class="btn-outline theme-primary">Richieste di accesso</a></p>
+  {% intestazione "Utenti e ruoli" icona="person-lock" testo="Chi entra in Timone e che cosa può fare." %}
+    <a href="{% url 'accounts:cerca_capo' %}" class="btn-solid theme-primary">{% icona "person-plus" %} Assegna un ruolo</a>
+    <a href="{% url 'accounts:richieste' %}" class="btn-outline theme-primary">{% icona "inbox" %} Richieste di accesso</a>
+  {% endintestazione %}
+  <div class="timone-griglia">{% for r in numeri %}{% numero r.0 r.1 r.2 r.3 r.4 %}{% endfor %}</div>
   <form method="get" class="mb-5">
     <p><label for="q">Nome, cognome o email</label> <input type="search" id="q" name="q" value="{{ q }}" class="form-control"></p>
     <p><label for="mostra">Mostra</label>
@@ -13,6 +17,7 @@
       </select></p>
     <button type="submit" class="btn-outline theme-secondary">Cerca</button>
   </form>
+  {% if righe %}
   <div class="table-responsive">
     <table class="table">
       <thead><tr><th scope="col">Persona</th><th scope="col">Email</th><th scope="col">Ruoli</th><th scope="col">Stato</th></tr></thead>
@@ -24,10 +29,13 @@
             <td>{% for r in ruoli %}{{ r.get_tipo_display }}{% if r.centro %} ({{ r.centro }}){% endif %}{% if r.origine == "DELEGA" %}, delega{% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
             <td>{% if not u.is_active %}<span class="badge theme-danger">Disattivato</span>{% elif u.is_superuser %}Account di emergenza{% elif u.last_login %}Ultimo accesso {{ u.last_login|date:"d/m/Y" }}{% elif u.invito %}{% if u.invito.da_sistemare %}<span class="badge theme-warning">{% if u.invito.stato == "INVIATO" %}Invito scaduto{% else %}{{ u.invito }}{% endif %}</span>{% else %}Invito: {{ u.invito|lower }}{% endif %}{% else %}Mai entrato{% endif %}</td>
           </tr>
-        {% empty %}<tr><td colspan="4">Nessun utente.</td></tr>{% endfor %}
+        {% endfor %}
       </tbody>
     </table>
   </div>
+  {% else %}
+    {% vuoto "Nessun utente." icona="search" %}{% endvuoto %}
+  {% endif %}
   {% if pagina.paginator.num_pages > 1 %}
     <nav aria-label="Pagine"><p>
       {% if pagina.has_previous %}<a href="{% querystring pagina=pagina.previous_page_number %}">Precedente</a>{% endif %}

@@ -1,22 +1,29 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Gruppi{% endblock %}
 {% block content %}
-  <h1>Gruppi</h1>
+  {% intestazione "Gruppi" icona="diagram-3" %}{% endintestazione %}
   <form method="get" class="row g-5 mb-5">
     <div class="col-12 md:col-6"><div class="form-field"><label for="q">Nome o ordinale</label><input class="form-control" type="search" id="q" name="q" value="{{ q }}"></div></div>
     <div class="col-12 md:col-6"><div class="form-field"><label for="zona">Zona</label>
       <select class="form-control" id="zona" name="zona"><option value="">Tutte</option>{% for z in zone %}{% with id=z.pk|stringformat:"d" %}<option value="{{ id }}"{% if id == zona_scelta %} selected{% endif %}>{{ z }}</option>{% endwith %}{% endfor %}</select></div></div>
     <div class="col-12"><button type="submit" class="btn-solid theme-primary">Cerca</button></div>
   </form>
+  {% if pagina.object_list %}
   <div class="contains-inline">
     <table class="table sm:table-stacked">
       <thead><tr><th scope="col">Gruppo</th><th scope="col">Ordinale</th><th scope="col">Zona</th><th scope="col">Tipo</th></tr></thead>
       <tbody>
         {% for g in pagina %}
           <tr><td><a href="{% url 'organizzazione:gruppo' g.pk %}">{{ g }}</a>{% if not g.attivo %} <span class="badge theme-secondary">Non in uso</span>{% endif %}</td><td data-cell="Ordinale">{{ g.ordinale }}</td><td data-cell="Zona">{{ g.zona|default:"–" }}</td><td data-cell="Tipo">{{ g.get_tipo_display }}</td></tr>
-        {% empty %}<tr><td colspan="4">Nessun gruppo trovato.</td></tr>{% endfor %}
+        {% endfor %}
       </tbody>
     </table>
   </div>
+  {% else %}
+    {% vuoto "Nessun gruppo trovato." icona="diagram-3" %}
+      {% if not q and not zona_scelta %}<a href="{% url 'anagrafica:import_elenco' %}" class="btn-solid theme-primary">{% icona "cloud-upload" %} Importa da BuonaStrada</a>{% endif %}
+    {% endvuoto %}
+  {% endif %}
   {% include "anagrafica/_pagine.html" %}
 {% endblock %}
