@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Collegamenti{% endblock %}
 {% block content %}
-  <p><a href="{% url 'core:impostazioni' %}">Impostazioni</a></p>
-  <h1>Collegamenti</h1>
+  <p><a href="{% url 'core:impostazioni' %}?apri=collegamenti#collegamenti">Impostazioni</a></p>
+  {% intestazione "Collegamenti" icona="gear" %}{% endintestazione %}
   <p>I servizi esterni usati da Timone. Chiavi e segreti si conservano cifrati e, una volta inseriti, non si vedono più.</p>
   <ul class="list-unstyled">
     {% for voce, attivo in collegamenti %}

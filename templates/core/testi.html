@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load timone %}
 {% block page_title %}Testi delle email{% endblock %}
 {% block content %}
-  <p><a href="{% url 'core:impostazioni' %}">Impostazioni</a></p>
-  <h1>Testi delle email</h1>
+  <p><a href="{% url 'core:impostazioni' %}?apri=testi-delle-email#testi-delle-email">Impostazioni</a></p>
+  {% intestazione "Testi delle email" icona="pencil-square" %}{% endintestazione %}
   <ul>
     {% for modello, cambiato in testi %}<li><a href="{% url 'core:testo' modello.codice %}">{{ modello.nome }}</a>{% if cambiato %} <span class="badge theme-primary">modificato</span>{% endif %}</li>{% endfor %}
   </ul>

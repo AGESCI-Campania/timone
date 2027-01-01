@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static timone %}
 {% block page_title %}Aggiornamenti{% endblock %}
 {% block content %}
-  <p><a href="{% url 'core:impostazioni' %}">Impostazioni</a></p>
-  <h1>Aggiornamenti</h1>
+  <p><a href="{% url 'core:impostazioni' %}?apri=aggiornamenti#aggiornamenti">Impostazioni</a></p>
+  {% intestazione "Aggiornamenti" icona="cloud-upload" %}{% endintestazione %}
   <p>Versione installata: <strong>{{ installata }}</strong></p>
   {% if release.versione %}
     <p>Ultima versione pubblicata: <strong>{{ release.versione }}</strong>{% if release.pubblicata_il %} del {{ release.pubblicata_il|date:"d/m/Y" }}{% endif %}{% if release.url %} · <a href="{{ release.url }}" rel="noopener">note su GitHub</a>{% endif %}</p>
