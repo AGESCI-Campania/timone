@@ -185,9 +185,9 @@ def rimanda[D: (NotaSpese, Anticipo)](documento: D, utente: Any, motivo: str) ->
         utente=utente,
         descrizione=f"Ritorno in verifica: {documento.motivo_rinvio}",
     )
-    if documento.approvata_da:
+    if chi := documento.approvata_da:
         p.avvisa(
-            [documento.approvata_da],
+            [chi] if p.riceve_avvisi_di_segreteria(chi) else p.utenti_segreteria(),
             f"{documento}: di nuovo in verifica",
             f"Motivo: {documento.motivo_rinvio}",
             documento.percorso,

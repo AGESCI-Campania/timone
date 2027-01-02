@@ -250,7 +250,7 @@ def revoca(utente: User, *, revocato_da: Any) -> None:
 def revoca_se_per_ruolo(utente: User, *, revocato_da: Any) -> None:
     """Tolto l'ultimo ruolo prima dell'iscrizione: l'invito nato per quel ruolo non serve più."""
     invito = InvitoSestante.objects.filter(utente=utente, motivo=Motivo.RUOLO).first()
-    if invito and mai_entrato(utente) and not utente.ruoli.attivi().exists():
+    if invito and mai_entrato(utente) and not utente.ruoli.anche_sospesi().exists():
         revoca(utente, revocato_da=revocato_da)
 
 

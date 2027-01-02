@@ -21,6 +21,7 @@ from timone.core.storico import registra
 
 from . import collegamenti, inviti
 from .models import RichiestaAccesso, User
+from .permessi import puo_gestire
 
 Tipo = RichiestaAccesso.Tipo
 Stato = RichiestaAccesso.Stato
@@ -206,8 +207,10 @@ def annulla(richiesta: RichiestaAccesso, *, da: Any) -> None:
     utente = richiesta.utente
     if richiesta.tipo == Tipo.COLLEGAMENTO or utente is None or not inviti.mai_entrato(utente):
         raise ValidationError("La persona è già entrata: usa la scheda del suo account.")
-    if utente.ruoli.attivi().exclude(origine="INCARICO").exists():
+    if utente.ruoli.anche_sospesi().exclude(origine="INCARICO").exists():
         raise ValidationError("L'account ha dei ruoli assegnati: toglili prima di annullare.")
+    if not puo_gestire(da, utente):
+        raise ValidationError("Questo account lo può cambiare solo un amministratore.")
     inviti.revoca(utente, revocato_da=da)
     if utente.capo_id:
         collegamenti.scollega(utente, da=da)

@@ -3,17 +3,20 @@ aggiornamenti; e le protezioni dell'account, che non si sospendono mai (D-82).""
 
 import datetime
 import time
+from urllib.parse import quote
 
 import pytest
 from django.core.exceptions import ValidationError
+from django.test import RequestFactory
 from django.urls import reverse
 from django.utils import timezone
 
 from timone.accounts import collegamenti, inviti, permessi
 from timone.accounts.anonimizzazione import ha_ruoli
 from timone.accounts.middleware import TOTP_ATTIVATO_QUI
-from timone.accounts.models import User
+from timone.accounts.models import InvitoSestante, RichiestaAccesso, User
 from timone.accounts.ruoli import allinea_ruoli_globali
+from timone.core.impostazioni import conferma_ruoli
 from timone.core.models import ReleaseGitHub, RichiestaAggiornamento
 from timone.piattaforme import avvisi
 
@@ -109,9 +112,17 @@ def test_scaduto_lo_dice_e_riporta_a_sestante(crea_utente, entra, settings):
     settings.SOCIALACCOUNT_PROVIDERS = {"openid_connect": {"APPS": []}}
     pagina = pagina_di("SEGRETERIA")
     client = entra(crea_utente("SEGRETERIA"), secondi=ORE_4 + 1)
-    for indirizzo in (pagina, "/"):
-        testo = client.get(indirizzo).content.decode()
-        assert "Segreteria" in testo and "/accounts/oidc/sestante/login/?next=" in testo
+    for indirizzo, stato in ((pagina, 403), ("/", 200), ("/non-esiste/", 404)):
+        risposta = client.get(indirizzo)
+        testo = risposta.content.decode()
+        assert risposta.status_code == stato and "tuo ruolo (Segreteria)" in testo
+        assert f"/accounts/oidc/sestante/login/?next={quote(indirizzo, safe='')}" in testo
+    testo = client.post(reverse("note_spese:nuovo_esterno"), {"nome": "A"}).content.decode()
+    assert "non è stato salvato" in testo and 'login/?next=%2F" target="_blank"' in testo
+    richiesta = RequestFactory().get("/")
+    richiesta.path = "//evil.example/x"
+    richiesta.user = User.objects.filter(ruoli__tipo="SEGRETERIA").first()
+    assert conferma_ruoli(richiesta)["indirizzo"].endswith("?next=%2F")
     client = entra(crea_utente("SEGRETERIA"))
     assert "/accounts/oidc/sestante/login/" not in client.get("/").content.decode()
     client = entra(crea_utente(), secondi=ORE_4 + 1)
@@ -187,6 +198,7 @@ def admin_debole(request, crea_utente) -> User:
 
 def test_la_segreteria_non_entra_al_suo_posto(crea_utente, entra, admin_debole):
     segreteria = crea_utente("SEGRETERIA")
+    assert permessi.rango_da_proteggere(admin_debole) > permessi.rango(segreteria)
     assert not permessi.puo_impersonare(segreteria, admin_debole)
     client = entra(segreteria)
     assert client.post(IMPERSONA, {"user_pk": admin_debole.pk}).status_code == 403
@@ -216,6 +228,34 @@ def test_la_segreteria_non_ne_sposta_il_capo_ne_usa_l_email(crea_utente, crea_ca
     User.objects.filter(pk=admin_debole.pk).update(capo=None)
     with pytest.raises(inviti.EmailGiaUsata):
         inviti.assicura_accesso(crea_capo(), admin_debole.email, richiesto_da=segreteria)
+
+
+def test_la_segreteria_non_annulla_l_approvazione_di_un_amministratore(
+    crea_utente, entra, admin_debole
+):
+    """Anche se l'account Sestante è stato dimenticato, e quindi risulta «mai entrato»."""
+    richiesta = RichiestaAccesso.objects.create(
+        tipo="ACCESSO",
+        stato="APPROVATA",
+        capo=admin_debole.capo,
+        utente=admin_debole,
+        email_accesso=admin_debole.email,
+    )
+    entra(crea_utente("SEGRETERIA")).post(
+        reverse("accounts:richieste"), {"richiesta": richiesta.pk, "azione": "annulla"}
+    )
+    richiesta.refresh_from_db()
+    assert richiesta.stato == "APPROVATA"
+    assert User.objects.get(pk=admin_debole.pk).capo_id == admin_debole.capo_id
+
+
+def test_togliere_un_ruolo_locale_non_revoca_l_invito_di_un_amministratore(
+    crea_utente, admin_debole
+):
+    invito = InvitoSestante.objects.create(utente=admin_debole, motivo="RUOLO", stato="INVIATO")
+    inviti.revoca_se_per_ruolo(admin_debole, revocato_da=crea_utente("SEGRETERIA"))
+    invito.refresh_from_db()
+    assert invito.stato == "INVIATO"
 
 
 @pytest.mark.parametrize("tipo", ["TECNICO", "ADMIN"])
@@ -267,6 +307,17 @@ def test_impersonando_chi_ha_il_ruolo_sospeso_non_lo_si_usa(crea_utente, entra):
     client.post(IMPERSONA, {"user_pk": sospesa.pk})
     assert client.get("/").status_code == 200
     assert client.get(reverse("accounts:utenti")).status_code == 403
+
+
+def test_il_superutente_usa_i_ruoli_altrui_e_torna(client, crea_utente, superutente_con_totp):
+    client.force_login(superutente_con_totp, backend="timone.accounts.backends.EmergenzaBackend")
+    sessione = client.session
+    sessione[TOTP_ATTIVATO_QUI] = True
+    sessione.save()
+    client.post(IMPERSONA, {"user_pk": crea_utente("SEGRETERIA").pk})
+    assert client.get(reverse("accounts:utenti")).status_code == 200
+    client.post(FINE)
+    assert client.get(AGGIORNAMENTI).status_code == 200
 
 
 def test_la_lettura_conservata_vale_solo_per_chi_l_ha_fatta(crea_utente, entra):

@@ -17,6 +17,10 @@
   <main>
     <h1>Pagina non trovata</h1>
     <p>L'indirizzo è sbagliato, oppure la pagina è stata spostata.</p>
+    {% if conferma %}
+    <p>Se questa pagina fa parte del tuo ruolo ({{ conferma.ruoli }}), conferma di nuovo l'accesso.</p>
+    <p><a href="{{ conferma.indirizzo }}">Conferma con SSO AGESCI Campania</a></p>
+    {% endif %}
     <p><a href="/">Vai alla pagina iniziale</a></p>
   </main>
 </body>

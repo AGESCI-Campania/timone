@@ -206,6 +206,11 @@ class PiattaformaTimone:
     def utenti_segreteria(self) -> list[Any]:
         return [permessi.fuori_sessione(u) for u in self._con_ruolo(Ruolo.Tipo.SEGRETERIA)]
 
+    def riceve_avvisi_di_segreteria(self, utente: Any) -> bool:
+        """Chi ha lasciato la segreteria o ha il ruolo sospeso non riceve più email di gestione."""
+        riletto = User.objects.filter(pk=utente.pk).first()
+        return riletto is not None and permessi.e_segreteria(permessi.fuori_sessione(riletto))
+
     def utenti_che_autorizzano(self) -> list[Any]:
         collegio = self.collegio()
         if not collegio.titolari:

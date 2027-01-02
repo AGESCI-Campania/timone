@@ -17,8 +17,9 @@
   <main>
     <h1>Accesso non consentito</h1>
     {% if conferma %}
-    <p>Per usare i permessi del tuo ruolo ({{ conferma.ruoli }}) devi confermare di nuovo l'accesso.</p>
-    <p><a href="{{ conferma.indirizzo }}">Conferma con SSO AGESCI Campania</a></p>
+    <p>Se questa pagina fa parte del tuo ruolo ({{ conferma.ruoli }}), conferma di nuovo l'accesso.</p>
+    {% if inviato %}<p>Quello che hai inviato non è stato salvato. Conferma in un'altra scheda, poi torna indietro qui e invia di nuovo.</p>{% endif %}
+    <p><a href="{{ conferma.indirizzo }}"{% if inviato %} target="_blank" rel="noopener"{% endif %}>Conferma con SSO AGESCI Campania</a></p>
     {% else %}
     <p>Il tuo account non può aprire questa pagina.</p>
     {% endif %}

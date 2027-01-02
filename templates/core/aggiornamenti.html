@@ -19,7 +19,7 @@
       <form method="post" class="mt-5">{% csrf_token %}<input type="hidden" name="versione" value="{{ release.versione }}"><button name="azione" value="aggiorna" class="btn-solid theme-primary">Aggiorna a {{ release.versione }}</button></form>
       <p class="fg-2">Timone resta fermo per qualche minuto. Il server salva prima il database e, se qualcosa non va, torna alla versione di adesso.</p>
     {% else %}
-      <p class="mt-5">Per aggiornare devi essere entrato da meno di 5 minuti: <a href="{% url 'account_logout' %}">esci</a> e rientra.</p>
+      <p class="mt-5">Per aggiornare devi essere entrato da meno di 5 minuti: {% if conferma %}<a href="{{ conferma }}">conferma con SSO AGESCI Campania</a>{% else %}<a href="{% url 'account_logout' %}">esci</a> e rientra{% endif %}.</p>
     {% endif %}
   {% endif %}
   <div id="riavvio" class="alert theme-info mt-5" role="status" hidden><p>Timone si sta riavviando: questa pagina riprende da sola.</p></div>
@@ -29,7 +29,7 @@
         <h2 class="fs-lg">{{ ultima.versione }}: {{ ultima.get_stato_display }}</h2>
         {% if ultima.percentuale is not None %}<progress class="w-100" max="100" value="{{ ultima.percentuale }}">{{ ultima.percentuale }}%</progress>{% endif %}
         <p>{{ ultima.messaggio }}</p>
-        {% if in_corso.stato == "IN_ATTESA" %}{% if recente %}<form method="post">{% csrf_token %}<button name="azione" value="annulla" class="btn-outline theme-danger">Annulla la richiesta</button></form>{% else %}<p>Per annullare devi essere entrato da meno di 5 minuti: <a href="{% url 'account_logout' %}">esci</a> e rientra.</p>{% endif %}{% endif %}
+        {% if in_corso.stato == "IN_ATTESA" %}{% if recente %}<form method="post">{% csrf_token %}<button name="azione" value="annulla" class="btn-outline theme-danger">Annulla la richiesta</button></form>{% else %}<p>Per annullare devi essere entrato da meno di 5 minuti: {% if conferma %}<a href="{{ conferma }}">conferma con SSO AGESCI Campania</a>{% else %}<a href="{% url 'account_logout' %}">esci</a> e rientra{% endif %}.</p>{% endif %}{% endif %}
         {% if ultima.log %}<details><summary>Registro</summary><pre>{{ ultima.log }}</pre></details>{% endif %}
       </div></div>
     {% endif %}

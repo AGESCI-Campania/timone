@@ -304,3 +304,14 @@ def test_ripassando_da_sestante_la_sessione_resta_e_si_rinnova():
     assert risposta.headers["Location"] == "/"
     assert lettura_gruppi(richiesta, utente) >= prima.timestamp()
     assert tipi(utente) == {"SEGRETERIA"}
+
+
+def test_rientrando_con_un_altro_account_non_resta_niente_del_primo():
+    richiesta, _ = accedi("anna@example.org", uid="a", gruppi=["segreteria"])
+    anna, chiave = User.objects.get(), richiesta.session.session_key
+    richiesta.session["lettura_gruppi"] = [anna.pk, timezone.now().timestamp()]
+    accedi("bea@example.org", uid="b", richiesta=richiesta)
+    bea = User.objects.get(email="bea@example.org")
+    assert richiesta.session["_auth_user_id"] == str(bea.pk)
+    assert richiesta.session.session_key != chiave and "lettura_gruppi" not in richiesta.session
+    assert lettura_gruppi(richiesta, anna) is None

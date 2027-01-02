@@ -9,8 +9,8 @@ Apri «Impostazioni» → «Aggiornamenti». Vedi la «Versione installata» e l
 «Novità».
 
 1. Premi «Controlla ora».
-2. Se c'è una versione nuova premi «Aggiorna a…». Devi essere entrato da meno di 5 minuti: altrimenti esci e
-   rientra.
+2. Se c'è una versione nuova premi «Aggiorna a…». Devi essere entrato da meno di 5 minuti: altrimenti premi
+   «conferma con SSO AGESCI Campania» e torni qui.
 3. Lascia la pagina aperta. Timone resta fermo per qualche minuto e la pagina riprende da sola.
 4. Controlla l'esito. Il dettaglio è in «Registro».
 

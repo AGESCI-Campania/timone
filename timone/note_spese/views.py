@@ -514,6 +514,9 @@ def nuovo_esterno(request: HttpRequest) -> HttpResponse:
 @richiede(_compila)
 def nuovo_evento(request: HttpRequest) -> HttpResponse:
     """L'evento creato da un capo si usa subito; la segreteria lo convalida dopo."""
+    if "altri" in request.GET and not _e_segreteria(request.user):
+        # Ruolo scaduto mentre si compilava: l'evento non deve nascere come quello di un capo
+        raise PermissionDenied
     form = EventoForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         try:
@@ -525,11 +528,11 @@ def nuovo_evento(request: HttpRequest) -> HttpResponse:
             if nota.isdecimal() and len(nota) < 18:
                 ritorno = reverse("note_spese:testata", args=[int(nota)])
             elif "anticipo" in request.GET:
-                per_altri = "altri" in request.GET and _e_segreteria(request.user)
+                per_altri = "altri" in request.GET
                 ritorno = reverse(
                     "note_spese:anticipo_per_altri" if per_altri else "note_spese:nuovo_anticipo"
                 )
-            elif "altri" in request.GET and _e_segreteria(request.user):
+            elif "altri" in request.GET:
                 ritorno = reverse("note_spese:nuova_per_altri")
             elif _e_capo(request.user):
                 ritorno = reverse("note_spese:nuova")

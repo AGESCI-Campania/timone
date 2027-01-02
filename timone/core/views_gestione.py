@@ -12,6 +12,7 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 
 from timone.accounts.middleware import non_per_altri
 from timone.accounts.permessi import e_amministratore, e_segreteria, e_tecnico, richiede
+from timone.accounts.views import collegamento_sestante
 
 from . import aggiornamenti as aggiorna
 from . import da_sapere
@@ -199,6 +200,10 @@ def aggiornamenti(request: HttpRequest) -> HttpResponse:
         "disponibile": aggiorna.disponibile(),
         "installato": aggiorna.installato(),
         "recente": recente,
+        # Il superutente di emergenza non passa da Sestante: esce e rientra
+        "conferma": ""
+        if request.user.is_superuser
+        else collegamento_sestante(request, request.path),
         "ultima": ultima,
         "in_corso": ultima if ultima and ultima.aperta else None,
         "mostra_chi": e_amministratore(request.user),  # il ruolo tecnico non vede dati di persone

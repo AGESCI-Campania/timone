@@ -37,7 +37,7 @@ Se non ci riesce ti chiede il codice socio, e la segreteria completa il collegam
 ## Segreteria, amministratori e tecnici
 
 Questi ruoli arrivano da Sestante e valgono **4 ore** da quando sei entrato. Poi in alto compare «conferma con SSO
-AGESCI Campania»: premilo e riprendi da dove eri. Se stai scrivendo un testo lungo, salvalo prima.
+AGESCI Campania»: premilo e riprendi da dove eri. Se il tempo finisce mentre compili un modulo, conferma in un'altra scheda, torna indietro e invia di nuovo.
 
 Se non entri da **30 giorni** non ricevi più le email di gestione: ricominciano quando rientri. Gli altri ruoli, come
 quelli da incaricato, non cambiano.

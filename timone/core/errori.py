@@ -4,6 +4,7 @@ I template si leggono senza richiesta, così non girano i context processor. Han
 (sono autonome), quindi portano una CSP propria che ammette solo quello.
 """
 
+from contextlib import suppress
 from typing import Any
 
 from django.http import HttpRequest, HttpResponse
@@ -34,11 +35,20 @@ def pagina_manutenzione(request: HttpRequest, messaggio: str) -> HttpResponse:
     return HttpResponse(corpo, status=503)
 
 
-def accesso_negato(request: HttpRequest, exception: Exception) -> HttpResponse:
-    """A chi ha un ruolo globale non più valido nella sessione dice come riaverlo (D-82)."""
+def _conferma(request: HttpRequest) -> dict[str, Any]:
+    """Legge sessione e ruoli: se il database è fermo la pagina d'errore esce lo stesso."""
     from .impostazioni import conferma_ruoli
 
-    return pagina_statica(request, "403.html", 403, conferma=conferma_ruoli(request))
+    with suppress(Exception):
+        return conferma_ruoli(request)
+    return {}
+
+
+def accesso_negato(request: HttpRequest, exception: Exception) -> HttpResponse:
+    """A chi ha un ruolo globale non più valido nella sessione dice come riaverlo (D-82)."""
+    return pagina_statica(
+        request, "403.html", 403, conferma=_conferma(request), inviato=request.method == "POST"
+    )
 
 
 def csrf_non_valido(request: HttpRequest, reason: str = "") -> HttpResponse:
@@ -47,7 +57,9 @@ def csrf_non_valido(request: HttpRequest, reason: str = "") -> HttpResponse:
 
 
 def pagina_non_trovata(request: HttpRequest, exception: Exception) -> HttpResponse:
-    return pagina_statica(request, "404.html", 404)
+    """Ciò che non si può vedere risponde 404: anche qui si propone di confermare il ruolo, qualunque
+    sia l'indirizzo, così non si capisce se la pagina esiste."""
+    return pagina_statica(request, "404.html", 404, conferma=_conferma(request))
 
 
 def errore_interno(request: HttpRequest) -> HttpResponse:
