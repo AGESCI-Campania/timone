@@ -71,6 +71,12 @@
       <div class="col-12 md:col-4">
         <img src="{% static 'agesci_theme/img/EMBLEMA_CAMPANIA_WHITE.svg' %}" alt="" class="timone-emblema mb-3">
         <p class="mb-0">© AGESCI Regione Campania</p>
+        {% if request.user.is_authenticated %}
+          <p class="timone-footer__versioni">
+            <span class="badge theme-secondary" title="Versione di questa pagina">App v{{ versione_in_uso }}</span>
+            <span class="badge theme-secondary" id="versione-server" title="Versione installata sul server">Server v{{ versione_in_uso }}</span>
+          </p>
+        {% endif %}
       </div>
       <div class="col-5 md:col-3">
         <h2 class="timone-footer__titolo">Informazioni</h2>

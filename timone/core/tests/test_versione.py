@@ -45,7 +45,16 @@ def test_la_pagina_e_il_server_dicono_la_stessa_versione(crea_utente, entra):
 def test_senza_accesso_la_versione_non_si_dice(client, db):
     risposta = client.get(VERSIONE)
     assert risposta.status_code == 403 and risposta.json() == {}
-    assert "versione-nuova" not in _home(client)
+    html = _home(client)
+    assert "versione-nuova" not in html and "versione-server" not in html
+
+
+def test_le_versioni_nel_pie_di_pagina(crea_utente, entra):
+    """Issue 31."""
+    versione = aggiornamenti.versione_installata()
+    piede = _home(entra(crea_utente())).split("<footer", 1)[1]
+    assert f"App v{versione}<" in piede
+    assert f"Server v{versione}<" in piede and 'id="versione-server"' in piede
 
 
 def test_il_risultato_di_un_invio_non_si_ricarica_da_solo(crea_utente, entra):

@@ -41,7 +41,10 @@
     } catch {
       return; // senza rete
     }
-    if (!attuale || attuale === versione) return;
+    if (!attuale) return;
+    const server = document.getElementById("versione-server"); // nel piè di pagina
+    if (server) server.textContent = `Server v${attuale}`;
+    if (attuale === versione) return;
     // Il segno sta nella cronologia della scheda, non sul dispositivo: un solo tentativo per versione
     if (inUso() || history.state?.timoneRicaricata === attuale) {
       avviso.hidden = false;
