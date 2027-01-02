@@ -6,7 +6,12 @@
   <link rel="stylesheet" href="{% static 'timone/css/piattaforme.css' %}">
 {% endblock %}
 {% block content %}
-  {% intestazione "Stato delle piattaforme" icona="clipboard-check" %}{% guida "manuale:stato-piattaforme" %}{% endintestazione %}
+  {% intestazione "Stato delle piattaforme" icona="clipboard-check" %}{% guida "manuale:stato-piattaforme" %}<form method="post">{% csrf_token %}<button name="azione" value="controlla" class="btn-outline theme-primary">{% icona "arrow-clockwise" %} Controlla ora</button></form>{% endintestazione %}
+  <p id="lettura" role="status"{% if lettura != "attesa" %} hidden{% endif %}>{% if lettura == "attesa" %}Il server sta rileggendo le piattaforme: la pagina si aggiorna da sola.{% endif %}</p>
+  <div id="quadro"{% if lettura == "attesa" %} data-in-attesa{% endif %}>
+  {% if lettura == "scaduta" %}
+    <div class="alert theme-warning mb-5" data-scaduta><p>Il server non ha risposto: i dati sono quelli di prima. Riprova, o avvisa chi lo amministra.</p></div>
+  {% endif %}
   {% if not quadro.lettura.letta_il %}
     <div class="alert theme-warning mb-5" role="status"><p>Il server non ha ancora mandato lo stato delle piattaforme: lo deve attivare chi lo amministra.</p></div>
   {% elif not quadro.lettura.fresca %}
@@ -41,7 +46,9 @@
   </table>
   </div>
   <p class="fg-2">{% if quadro.lettura.letta_il %}Server letto il {{ quadro.lettura.letta_il|date:"d/m/Y H:i" }}. {% endif %}Ultime versioni controllate{% if quadro.controllo.controllato_il %} il {{ quadro.controllo.controllato_il|date:"d/m/Y H:i" }}{% else %}: mai{% endif %}.</p>
+  </div>
   <h2 class="fs-xl mt-7">I tuoi avvisi</h2>
   <p>{% if avvisi_accesi %}Ricevi un'email il sabato mattina se c'è qualcosa di nuovo, e subito se manca un backup da più di 2 giorni.{% else %}Non ricevi avvisi sullo stato delle piattaforme.{% endif %}</p>
   <form method="post">{% csrf_token %}{% if avvisi_accesi %}<button name="avvisi" value="spenti" class="btn-outline theme-secondary">Spegni gli avvisi</button>{% else %}<button name="avvisi" value="accesi" class="btn-outline theme-primary">Accendi gli avvisi</button>{% endif %}</form>
 {% endblock %}
+{% block extra_js %}{{ block.super }}<script src="{% static 'timone/js/piattaforme.js' %}" defer></script>{% endblock %}

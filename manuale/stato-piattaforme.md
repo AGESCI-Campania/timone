@@ -16,7 +16,8 @@ Apri «Piattaforme». Ogni riga è una piattaforma; in cima ci sono quelle che c
 | Non disponibile | il dato non si legge: **non** vuol dire che è aggiornato |
 | Backup da controllare | l'ultimo backup ha più di 2 giorni |
 
-Il server si legge ogni ora, le ultime versioni una volta al giorno. Dopo un aggiornamento aspetta fino a un'ora. Sul
+Il server si legge da solo ogni ora, le ultime versioni una volta al giorno. Dopo un aggiornamento premi **«Controlla
+ora»**: in pochi secondi la pagina mostra i dati nuovi. Le ultime versioni si ricontrollano al massimo ogni 10 minuti. Sul
 telefono si vede solo ciò che chiede attenzione: il resto è nella pagina della piattaforma.
 
 ## Occuparsi di una voce

@@ -377,8 +377,12 @@ Il timer lo installa un amministratore (§ 5); `installa.sh` e `aggiorna.sh` sta
 
 ```bash
 sudo bash -c 'cd /opt/timone && source scripts/_comune.sh && source scripts/_timone.sh && installa_stato_systemd'
-systemctl status timone-stato.timer
+systemctl status timone-stato.timer timone-stato.path
 ```
+
+Lo stesso comando installa `timone-stato.path`, per il pulsante «Controlla ora» della pagina «Piattaforme»: Timone
+crea il file vuoto `aggiornamenti/leggi-stato` e il server avvia lo stesso script, che lo toglie. Il contenuto non
+si legge mai. `aggiornamenti/lettura-installata` dice a Timone che il pulsante è attivo.
 
 Per provarlo, come `agesci`:
 

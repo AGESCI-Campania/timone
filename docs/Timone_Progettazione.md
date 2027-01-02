@@ -372,6 +372,10 @@ soltanto. Timone non ha accesso a Docker né alle cartelle delle altre piattafor
 file contiene solo versioni e date, mai variabili o segreti. I cinque progetti stanno in `/opt` e `agesci` li
 legge: confermato da Andrea in produzione il 02/01/2027.
 
+Con «Controlla ora» (approvato da Andrea il 02/01/2027, timone#33) Timone rilegge le ultime versioni pubblicate, al massimo
+ogni 10 minuti, e chiede al server una lettura immediata creando un file vuoto. Il server guarda solo se il file c'è: dal
+web non arriva nessun comando.
+
 **Il ruolo.** `TECNICO` arriva dal gruppo `tecnici` di Sestante, si somma agli altri e non apre soci, note spese, bilanci,
 ruoli né impersonificazione. Timone non lo assegna. Vede il quadro e può avviare gli aggiornamenti; l'amministratore può
 fare le stesse cose, la segreteria no.

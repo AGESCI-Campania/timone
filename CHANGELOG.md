@@ -5,6 +5,13 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 ## Non rilasciato
 
+Nessuna variabile nuova in `.env`. **Un passo a mano**, per un utente sudoer: attivare «Controlla ora» con il comando
+stampato da `aggiorna.sh` (se si aggiorna dal web è nel registro; vedi `docs/installazione.md` § 13).
+
+### Novità
+
+- «Piattaforme»: il pulsante «Controlla ora» rilegge subito il server e le ultime versioni pubblicate.
+
 ## v1.4.1 — 2027-01-02
 
 Nessuna variabile nuova in `.env`. Chi non ha ancora installato la v1.4.0 segua anche il suo passo a mano.

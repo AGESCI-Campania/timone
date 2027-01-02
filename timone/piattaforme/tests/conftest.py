@@ -38,6 +38,7 @@ def server(settings, tmp_path):
     """server(timone={"versione": "v1.0.0"}, ore=30) -> riscrive il file del server. Di base è tutto
     aggiornato; `ore` è l'età della lettura."""
     settings.STATO_PIATTAFORME_FILE = tmp_path / "stato.json"
+    settings.AGGIORNAMENTI_DIR = tmp_path
 
     def scrivi(ore=0, **cambi):
         adesso = timezone.now()

@@ -8,6 +8,7 @@ import datetime
 import logging
 import re
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from typing import Any
 
@@ -28,6 +29,8 @@ LINEE_GUIDA = (
     f"https://raw.githubusercontent.com/{ORGANIZZAZIONE}/agesci-campania-linee-guida/main/docs"
 )
 OGNI = datetime.timedelta(hours=24)
+# A richiesta: GitHub accetta 60 letture all'ora senza token, e ogni controllo ne fa sei
+A_RICHIESTA_OGNI = datetime.timedelta(minutes=10)
 VALE = datetime.timedelta(days=7)
 MASSIMO = 8 * 1024 * 1024
 _COMMIT = re.compile(r"[0-9a-f]{40}")
@@ -165,9 +168,13 @@ def controlla() -> Controllo:
     """Rilegge tutte le fonti. Non solleva: gli errori si mostrano nella pagina."""
     adesso = timezone.now()
     nuove, errori = {}, []
-    for codice, (nome, leggi) in _fonti().items():
+    fonti = _fonti()
+    # Insieme, perché una pagina web aspetta la risposta. Le fonti non usano il database
+    with ThreadPoolExecutor(max_workers=len(fonti)) as gruppo:
+        letture = {codice: gruppo.submit(leggi) for codice, (_, leggi) in fonti.items()}
+    for codice, (nome, _) in fonti.items():
         try:
-            nuove[codice] = {"dati": leggi(), "letta_il": adesso.isoformat()}
+            nuove[codice] = {"dati": letture[codice].result(), "letta_il": adesso.isoformat()}
         except (httpx.HTTPError, FonteNonValida, ValueError, AttributeError, TypeError) as errore:
             log.warning("Versione di %s non letta: %s", codice, type(errore).__name__)
             errori.append(nome)
@@ -188,6 +195,15 @@ def controllo_periodico() -> None:
     controllato = Controllo.corrente().controllato_il
     if controllato is None or timezone.now() - controllato > OGNI:
         controlla()
+
+
+def controlla_a_richiesta() -> bool:
+    """Falso se l'ultimo controllo è troppo recente per rifarlo."""
+    controllato = Controllo.corrente().controllato_il
+    if controllato is not None and timezone.now() - controllato < A_RICHIESTA_OGNI:
+        return False
+    controlla()
+    return True
 
 
 def dati(riga: Controllo, codice: str) -> Any:

@@ -56,6 +56,51 @@ installa_backup_systemd() {
 installa_stato_systemd() {
 	installa_timer_systemd timone-stato "stato delle piattaforme" "hourly" \
 		scripts/stato-piattaforme.sh timone.service
+	installa_lettura_subito_systemd
+}
+# «Controlla ora» nella pagina di Timone: quando compare il file vuoto aggiornamenti/leggi-stato,
+# timone-stato.path avvia la stessa unit del timer. Il file aggiornamenti/lettura-installata dice a
+# Timone che la può chiedere. Senza sudo stampa il comando per l'amministratore.
+unita_lettura_subito() {
+	local dir
+	dir="$(pwd -P)"
+	cat <<UNIT
+# Generato da scripts/_timone.sh di ${dir} — non modificare a mano.
+[Unit]
+Description=AGESCI Campania - lettura delle piattaforme chiesta da Timone
+
+[Path]
+PathExists=${dir}/aggiornamenti/leggi-stato
+Unit=timone-stato.service
+
+[Install]
+WantedBy=paths.target
+UNIT
+}
+installa_lettura_subito_systemd() {
+	local unit="/etc/systemd/system/timone-stato.path" tmp utente
+	[[ -d /run/systemd/system ]] || return 0
+	tmp="$(mktemp)"
+	unita_lettura_subito > "$tmp"
+	if cmp -s "$tmp" "$unit" && systemctl is-enabled --quiet timone-stato.path 2>/dev/null \
+		&& [[ -e aggiornamenti/lettura-installata ]]; then
+		rm -f "$tmp"
+		return 0
+	fi
+	if (( EUID != 0 )) && ! sudo -n true 2>/dev/null; then
+		rm -f "$tmp"
+		avviso "«Controlla ora» in Piattaforme va attivato da un amministratore con"
+		avviso "  sudo bash -c 'cd $(pwd -P) && source scripts/_comune.sh && source scripts/_timone.sh && installa_stato_systemd'"
+		return 0
+	fi
+	utente="$(stat -c %U .)"
+	come_root install -m 644 "$tmp" "$unit"
+	rm -f "$tmp"
+	come_root systemctl daemon-reload
+	come_root systemctl enable --now --quiet timone-stato.path
+	# Come proprietario del repo: nella cartella scrive anche il container
+	come_root runuser -u "$utente" -- touch aggiornamenti/lettura-installata
+	info "«Controlla ora» attivato."
 }
 # Una lettura subito, senza aspettare il timer: se non riesce non ferma installazione o aggiornamento
 leggi_stato_piattaforme() {

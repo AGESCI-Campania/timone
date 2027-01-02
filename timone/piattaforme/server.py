@@ -5,6 +5,7 @@ import json
 import logging
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from django.conf import settings
@@ -42,6 +43,27 @@ class Lettura:
     @property
     def fresca(self) -> bool:
         return self.letta_il is not None and timezone.now() - self.letta_il <= FRESCO
+
+
+RICHIESTA = "leggi-stato"
+INSTALLATA = "lettura-installata"
+
+
+def puo_chiedere() -> bool:
+    """Sul server c'è l'unità che avvia la lettura quando Timone la chiede."""
+    return (Path(settings.AGGIORNAMENTI_DIR) / INSTALLATA).exists()
+
+
+def chiedi_lettura() -> bool:
+    """Crea un file vuoto: il server guarda solo se c'è, lo toglie e rilegge le piattaforme."""
+    if not puo_chiedere():
+        return False
+    try:
+        (Path(settings.AGGIORNAMENTI_DIR) / RICHIESTA).touch()
+    except OSError as errore:
+        log.error("Lettura del server non richiesta: %s", errore.strerror)
+        return False
+    return True
 
 
 def _data(valore: Any) -> datetime.datetime | None:
