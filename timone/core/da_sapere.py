@@ -11,7 +11,7 @@ from typing import Any
 
 from django.utils import timezone
 
-from timone.accounts.permessi import e_segreteria
+from timone.accounts.permessi import e_amministratore, e_segreteria
 
 from .models import MessaggioLetto
 
@@ -36,6 +36,15 @@ MESSAGGI: tuple[Messaggio, ...] = (
         e_segreteria,
         "core:impostazioni",
         "Apri le impostazioni",
+    ),
+    Messaggio(
+        "stato-piattaforme",
+        date(2027, 1, 2),
+        "Ora vedi lo stato di tutte le piattaforme",
+        "Per attivarlo serve un comando sul server: è nel registro dell'aggiornamento.",
+        e_amministratore,
+        "piattaforme:quadro",
+        "Apri «Piattaforme»",
     ),
 )
 
