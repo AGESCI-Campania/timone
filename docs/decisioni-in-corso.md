@@ -128,3 +128,10 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Quelle in sosp
 | D-80 | «Da sapere» e suggerimento di installare l'app insieme | Prima «Da sapere»: il suggerimento compare dopo «Ho capito», così sul telefono la pagina resta corta | `templates/core/home.html` |
 | Aspetto | Pagine principali dei moduli | Senza breadcrumb: sopra c'è solo la pagina iniziale, e il menù basta | `percorso` in `core/templatetags/timone.py` |
 | Aspetto | Breadcrumb sul telefono | Sempre su una riga: barchetta, pagina superiore e pagina attuale; i nomi lunghi finiscono con «…» | `static/timone/css/componenti.css` |
+| D-81 | Versione del frontend | L'ultimo tag, non l'ultima release di GitHub, che è ferma alla v1.0.0. Se il server ha modifiche successive al tag risulta aggiornato | `_ultimo_tag` in `piattaforme/fonti.py` |
+| D-81 | Quando proporre una serie nuova | Sempre per Authentik e Caddy; per gli altri solo se la serie in uso finisce entro 90 giorni. Prima si nomina soltanto | `SERIE_NUOVA_SUBITO` in `piattaforme/quadro.py` |
+| D-81 | Serie di nginx | Solo quelle pari: le dispari sono il ramo di sviluppo | `_serie` in `piattaforme/fonti.py` |
+| D-81 | Dati vecchi | Lettura del server oltre 24 ore o ultime versioni oltre 7 giorni: «non disponibile» | `piattaforme/server.py`, `piattaforme/fonti.py` |
+| D-81 | Backup mai letto | Non parte l'avviso immediato, perché non si sa da quanto manca: lo dice l'email del sabato, come quando il server non manda più i dati | `piattaforme/avvisi.py` |
+| D-81 | Presa in carico | La può togliere chiunque abbia accesso alla pagina, perché chi se ne occupava può non essere disponibile | `lascia` in `piattaforme/servizi.py` |
+| D-81 | Impersonificazione | La segreteria non può entrare al posto di un tecnico; entrando al posto di un altro «Piattaforme» è chiusa | `rango` ed `e_tecnico` in `accounts/permessi.py` |

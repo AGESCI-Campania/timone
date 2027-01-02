@@ -52,6 +52,10 @@ Gli Incaricati regionali all'Organizzazione. Se i due posti sono vacanti, i Resp
 
 - Vedere in quali piattaforme entra una persona e con quali ruoli: [Account e piattaforme](account-e-piattaforme.md).
 
+## Amministratore tecnico
+
+- Vedere cosa va aggiornato, chi se ne occupa e avviare gli aggiornamenti: [Piattaforme](stato-piattaforme.md).
+
 ## Amministratore
 
 - Aggiornare il sito, collegare le app della newsletter, impostare il riepilogo:
@@ -92,7 +96,8 @@ impostazioni
 
 ```{toctree}
 :hidden:
-:caption: Amministratore
+:caption: Amministratori
 
 amministratore
+stato-piattaforme
 ```

@@ -12,7 +12,7 @@ accessi e ruoli.
 | Sottodominio | `segreteria.agescicampania.net` |
 | Licenza | MIT, © Andrea Bruno |
 | Archetipo | **A**: Django con interfaccia server-rendered e tema AGESCI |
-| Linee guida | **v2.4** |
+| Linee guida | **v2.5** |
 | Slug su Sestante | `timone` |
 | Chi ha in carico il progetto | Andrea Bruno: approva ogni modifica a questo documento |
 
@@ -166,7 +166,7 @@ Come da contratto SSO, con Tana come riferimento:
 |---|---|---|
 | `ADMIN` | globale | gruppo Sestante `admin-multipiattaforma` |
 | `SEGRETERIA` | globale | gruppo Sestante `segreteria` |
-| `TECNICO` | globale | gruppo Sestante `tecnici` (D-81, da sviluppare) |
+| `TECNICO` | globale | gruppo Sestante `tecnici` (D-81) |
 | `IRO`, `RR` | locale | in automatico dall'incarico regionale attivo (D-12) |
 | `INCARICATO_CDC` | locale | assegnato dalla segreteria su uno o più centri di costo |
 | `REDAZIONE_NEWSLETTER` | locale | assegnato dalla segreteria |
@@ -346,7 +346,7 @@ riguardano, finché non preme «Ho capito». Testo e destinatari si decidono a o
 volta dopo non vede quelle vecchie, e nessuno può premere «Ho capito» al posto di un altro.
 
 ### D-81 — Stato delle piattaforme e ruolo tecnico
-Approvata da Andrea il 02/01/2027, **da sviluppare solo dopo un suo ulteriore ok**. Serve alla futura pattuglia
+Approvata da Andrea il 02/01/2027, sviluppata con il suo ok dello stesso giorno. Serve alla futura pattuglia
 informatica: un quadro di cosa va aggiornato, chi se ne occupa e cosa chiedere a chi sviluppa.
 
 **Il quadro.** Una riga per frontend, Sestante, Plancia, Tana, Timone e tema AGESCI:

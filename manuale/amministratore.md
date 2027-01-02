@@ -20,6 +20,11 @@ Apri «Impostazioni» → «Aggiornamenti». Vedi la «Versione installata» e l
 - Se leggi che l'aggiornamento dalla pagina non è attivo, lo deve installare chi amministra il server.
 - Non si può aggiornare mentre usi Timone al posto di un'altra persona.
 
+## Stato delle piattaforme
+
+La voce «Piattaforme» dice cosa va aggiornato in tutte le piattaforme regionali: vedi
+[Stato delle piattaforme](stato-piattaforme.md). La vede anche chi ha il ruolo «Amministratore tecnico».
+
 ## Manutenzione
 
 Durante un aggiornamento, o quando la attiva chi amministra il server, il sito mostra «Manutenzione in

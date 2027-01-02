@@ -10,7 +10,7 @@ prima di avviare il lavoro e ogni volta che si toccano struttura, stack, autenti
 rilascio (versione sempre aggiornata):
 <https://raw.githubusercontent.com/AGESCI-Campania/agesci-campania-linee-guida/main/docs/LINEE-GUIDA.md>
 
-- **Linee guida: v2.4** — se la versione pubblicata è più recente, leggere le «Azioni per i
+- **Linee guida: v2.5** — se la versione pubblicata è più recente, leggere le «Azioni per i
   progetti» nel suo `CHANGELOG.md` e segnalarle all'utente; non applicarle senza conferma.
 - **Archetipo**: **A**, Django con interfaccia server-rendered e tema AGESCI (§ 5.3).
 - Contratti vincolanti (leggerli prima di toccare compose, nginx, impostazioni HTTP, script, login):
@@ -147,6 +147,8 @@ shellcheck -x scripts/*.sh
   gli ambienti; solo le pagine d'errore statiche hanno il CSS inline, con una CSP propria. Nessuna
   pagina carica risorse da altri siti (un test lo controlla).
 - I file caricati non hanno URL: storage privato e `X-Accel-Redirect` dopo il controllo dei permessi.
+- Ruolo tecnico (D-81): `e_tecnico` apre solo `timone.piattaforme` e la pagina Aggiornamenti. Le versioni
+  installate si leggono dal file scritto sull'host da `scripts/stato-piattaforme.sh`: nel file mai variabili o segreti.
 - Dati iniziali di un modulo: funzione ripetibile in `CARICAMENTI`; lavori periodici: in `LAVORI`.
 - Dati reali mai nel repo, nei test o nelle fixture. IBAN, email e chiavi mai nei log.
 

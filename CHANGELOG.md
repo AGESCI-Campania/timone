@@ -5,6 +5,17 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 ## Non rilasciato
 
+Nessuna variabile nuova in `.env`. **Un passo a mano**, per un utente sudoer: attivare la lettura delle piattaforme
+con il comando stampato da `aggiorna.sh` (se si aggiorna dal web è nel registro; vedi `docs/installazione.md` § 13).
+
+### Novità
+
+- «Piattaforme»: versioni, linee guida, tema, applicativi e ultimo backup di tutte le piattaforme regionali, con «Me ne
+  occupo io», «Non importante» e la richiesta da copiare per chi sviluppa.
+- Ruolo «Amministratore tecnico», dal gruppo `tecnici` di Sestante: apre solo «Piattaforme» e gli Aggiornamenti.
+- Email il sabato mattina se c'è qualcosa di nuovo da aggiornare, e subito se manca un backup da più di 2 giorni. Ognuno
+  può spegnerle.
+
 ## v1.3.3 — 2027-01-02
 
 Nessuna variabile nuova in `.env` e nessun passo a mano.
