@@ -166,6 +166,7 @@ Come da contratto SSO, con Tana come riferimento:
 |---|---|---|
 | `ADMIN` | globale | gruppo Sestante `admin-multipiattaforma` |
 | `SEGRETERIA` | globale | gruppo Sestante `segreteria` |
+| `TECNICO` | globale | gruppo Sestante `tecnici` (D-81, da sviluppare) |
 | `IRO`, `RR` | locale | in automatico dall'incarico regionale attivo (D-12) |
 | `INCARICATO_CDC` | locale | assegnato dalla segreteria su uno o più centri di costo |
 | `REDAZIONE_NEWSLETTER` | locale | assegnato dalla segreteria |
@@ -343,6 +344,44 @@ torna sulla pagina e ogni 15 minuti mentre è in vista; senza rete o in manutenz
 Le novità che chiedono di fare qualcosa si mostrano una volta per persona nella pagina iniziale, a chi
 riguardano, finché non preme «Ho capito». Testo e destinatari si decidono a ogni release. Chi entra per la prima
 volta dopo non vede quelle vecchie, e nessuno può premere «Ho capito» al posto di un altro.
+
+### D-81 — Stato delle piattaforme e ruolo tecnico
+Approvata da Andrea il 02/01/2027, **da sviluppare solo dopo un suo ulteriore ok**. Serve alla futura pattuglia
+informatica: un quadro di cosa va aggiornato, chi se ne occupa e cosa chiedere a chi sviluppa.
+
+**Il quadro.** Una riga per frontend, Sestante, Plancia, Tana, Timone e tema AGESCI:
+- versione installata e ultima pubblicata; per Sestante, che non usa release, l'ultimo commit di `main`;
+- versione delle linee guida, dal registro, senza le deroghe;
+- versione del tema usata da ogni piattaforma; la riga del tema ha solo ultima versione e linee guida. I numeri del
+  pacchetto Python e di quello npm si scrivono in modo diverso e si confrontano come uguali;
+- applicativi in uso (Caddy, Authentik, PostgreSQL, Redis, nginx, Python), ultima versione della stessa serie, serie
+  più recente e fine del supporto. Contano solo le versioni stabili;
+- data dell'ultimo backup.
+
+Un dato che non si legge è «non disponibile», mai «aggiornato».
+
+**Lavoro in più persone.** «Me ne occupo io», «Non importante» e «Copia la richiesta», un testo pronto per chi sviluppa;
+Timone non apre issue da solo. «Non importante» vale per una sola versione, con motivo e data in cui riparlarne, entro
+6 mesi; le correzioni della serie in uso si vedono comunque. Lo storico dice chi ha fatto cosa.
+
+**Avvisi.** Email il **sabato mattina**, solo se c'è qualcosa di nuovo; subito, in qualunque giorno, se un backup manca da
+più di 2 giorni. A tecnici e amministratori; ognuno può spegnerle. Gli avvisi di sicurezza di GitHub sono rimandati.
+
+**Da dove arrivano i dati.** Uno script sul server, con l'utente `agesci`, scrive ogni ora un file che Timone legge
+soltanto. Timone non ha accesso a Docker né alle cartelle delle altre piattaforme; l'elenco di queste sta sul server. Il
+file contiene solo versioni e date, mai variabili o segreti.
+
+**Il ruolo.** `TECNICO` arriva dal gruppo `tecnici` di Sestante, si somma agli altri e non apre soci, note spese, bilanci,
+ruoli né impersonificazione. Timone non lo assegna. Vede il quadro e può avviare gli aggiornamenti; l'amministratore può
+fare le stesse cose, la segreteria no.
+
+**Aggiornamenti.** Timone non comanda le altre piattaforme: apre la loro pagina Aggiornamenti, dove si conferma
+l'identità. Frontend e Sestante si aggiornano solo dal terminale, e si mostra il comando. Gli applicativi si
+aggiornano nel repository di ogni piattaforma, mai con un pulsante.
+
+**Rischio accettato.** Per un limite di Authentik, chi gestisce gli utenti di Sestante potrebbe assegnare il gruppo anche
+senza averne il permesso nell'interfaccia. Gli amministratori di Sestante ricevono un avviso, il ruolo non apre dati
+personali e dal web si installa solo l'ultima release pubblicata.
 
 ---
 
@@ -793,6 +832,8 @@ Un solo modulo per i permessi e una sola funzione di visibilità per ogni oggett
 
 «Account e piattaforme» (D-79) fa eccezione: la apre solo chi è in `gestione-utenti` su Sestante.
 
+Il ruolo tecnico (D-81) apre solo lo stato delle piattaforme e la pagina Aggiornamenti.
+
 Ogni capo mantiene i permessi della riga «Capo» qualunque altro ruolo abbia. Un permesso nuovo non
 specificato va solo all'amministratore. Accessi, inviti, ruoli locali e incarichi: segreteria e
 amministratore.
@@ -957,6 +998,8 @@ personali che cambiano una regola. Alla fine di ogni fase si aggiornano la tabel
 | V-30 | Il solo ruolo Groups Admin basta per creare, modificare membri e impostazioni? La guida di Hirpinia lo prevede | F9 | prova prima di accendere |
 | V-31 | Casella della segreteria proprietaria dei gruppi | F9 | gruppi spenti |
 | V-32 | htmx, ed eventuale editor di testo, con la CSP senza `eval` | F0 | verificare sulla versione installata |
+| V-39 | I cinque progetti sono sullo stesso server, in `/opt`, leggibili da `agesci`? | D-81 | «non disponibile» |
+| V-40 | Plancia e Tana rileggono i gruppi a ogni conferma dell'identità? Cosa vede lì chi ha solo il ruolo tecnico? | D-81 | ruolo non ancora aperto |
 
 ---
 
