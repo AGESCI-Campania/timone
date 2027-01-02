@@ -161,6 +161,20 @@ def _account(capo: Capo) -> Any:
     return getattr(capo, "utente", None)
 
 
+def _controlla_account(persone: Iterable[Capo], utente: Any) -> None:
+    """Unire o separare due schede sposta l'account, e con gli incarichi i ruoli: valgono le stesse
+    regole della scheda dell'account (D-07, D-82)."""
+    from timone.accounts.permessi import chi_agisce, puo_gestire
+
+    for account in filter(None, map(_account, persone)):
+        if account.pk in chi_agisce(utente):
+            raise CollegamentoNonPossibile("Una delle due schede è la tua: serve un'altra persona.")
+        if not puo_gestire(utente, account):
+            raise CollegamentoNonPossibile(
+                "Una delle due schede è di un amministratore: può farlo solo un amministratore."
+            )
+
+
 @transaction.atomic
 def collega(pk: int, utente: Any, *, vale: int | None = None) -> Capo:
     """I due codici sono della stessa persona. `vale` è il codice scelto a parità di anno."""
@@ -177,6 +191,7 @@ def collega(pk: int, utente: Any, *, vale: int | None = None) -> Capo:
             f"Tutte e due le persone hanno un account ({_account(persone[0]).email} e "
             f"{_account(persone[1]).email}). Scollega prima quello che non serve più."
         )
+    _controlla_account(persone, utente)
 
     anni = anni_dei_codici(p.pk for p in persone)
     anno_di = {p.pk: anni[p.codice_valido_id] if p.codice_valido_id else 0 for p in persone}
@@ -259,6 +274,7 @@ def annulla_collegamento(pk: int, utente: Any) -> Capo:
         raise CollegamentoNonPossibile(
             f"Intanto {resta} è stato collegato a un altro codice: annulla prima quel collegamento."
         )
+    _controlla_account((resta, lascia), utente)
 
     lascia.unito_a = None
     lascia.save()

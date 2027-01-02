@@ -171,3 +171,33 @@ def test_segnalazione_a_mano(crea_capo, coppia, segretaria):
         doppioni.segnala_a_mano(nuovo, nuovo.codice_socio)
     doppioni.persone_diverse(doppione.pk, segretaria)
     assert doppioni.segnala_a_mano(nuovo, vecchio.codice_socio).esito == "APERTO"
+
+
+@pytest.mark.parametrize("quale", [0, 1])
+@pytest.mark.parametrize("caso", ["mia", "impersonando", "amministratore", "sospeso"])
+def test_unire_e_separare_seguono_le_regole_dell_account(
+    coppia, segretaria, crea_utente, caso, quale
+):
+    chi, doppione = segretaria, coppia[2]
+    if caso in ("mia", "impersonando"):
+        account = crea_utente("SEGRETERIA", capo=coppia[quale])
+        if caso == "mia":
+            chi = account
+        else:
+            chi.utente_reale = account
+        attesa, chi_puo = "la tua", crea_utente("SEGRETERIA")
+    else:
+        account = crea_utente("ADMIN", capo=coppia[quale])
+        if caso == "sospeso":
+            type(account).objects.filter(pk=account.pk).update(gruppi_letti_il=None)
+        attesa, chi_puo = "solo un amministratore", crea_utente("ADMIN")
+    with pytest.raises(doppioni.CollegamentoNonPossibile, match=attesa):
+        doppioni.collega(doppione.pk, chi)
+    account.refresh_from_db()
+    assert account.capo == coppia[quale]
+    resta = doppioni.collega(doppione.pk, chi_puo)
+    with pytest.raises(doppioni.CollegamentoNonPossibile, match=attesa):
+        doppioni.annulla_collegamento(doppione.pk, chi)
+    account.refresh_from_db()
+    assert account.capo == resta
+    doppioni.annulla_collegamento(doppione.pk, chi_puo)

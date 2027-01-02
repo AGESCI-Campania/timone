@@ -138,7 +138,8 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Quelle in sosp
 | D-81 | «Controlla ora»: ultime versioni pubblicate | Si ricontrollano al massimo ogni 10 minuti, per i limiti di GitHub; il server si rilegge ogni volta | `controlla_a_richiesta` in `piattaforme/fonti.py` |
 | D-81 | «Controlla ora»: attesa del server | Al massimo 2 minuti, poi la pagina lo dice | `_lettura_chiesta` in `piattaforme/views.py` |
 | D-81 | «Controlla ora»: richiesta al server | Un file vuoto: Timone può solo chiedere la lettura, non scegliere che cosa eseguire | `chiedi_lettura` in `piattaforme/server.py` |
-| D-82 | Entrare al posto di un altro | Contano la sessione e le 4 ore di chi agisce davvero; alla scadenza si esce. I ruoli globali dell'altra persona valgono se non sono sospesi | `_globali_in_sessione` in `accounts/permessi.py` |
+| D-82 | Entrare al posto di un altro | (**deciso da Andrea, 02/01/2027**) Contano la sessione e le 4 ore di chi agisce davvero; alla scadenza si esce. I ruoli globali dell'altra persona valgono se non sono sospesi | `_globali_in_sessione` in `accounts/permessi.py` |
 | D-82 | Riepilogo delle note mandato dallo scheduler | Non c'è una sessione: conta solo la sospensione dopo 30 giorni | `fuori_sessione` in `accounts/permessi.py` |
 | D-82 | Chi era già registrato prima della regola | L'ultima lettura dei gruppi è la data dell'ultimo accesso | migrazione `accounts/0007` |
+| D-82 | Capicampo (**deciso da Andrea, 02/01/2027**) | La segreteria può indicare sé stessa: vale per un solo evento e di solito arriva dal file di BuonaCaccia | `imposta_capicampo` in `eventi/services.py` |
 | D-82 | Elenchi e schede delle persone | I ruoli sospesi si vedono, con scritto «sospeso» | `templates/accounts/` |

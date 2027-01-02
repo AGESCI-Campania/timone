@@ -1,6 +1,6 @@
 [project]
 name = "timone"
-version = "1.5.0"
+version = "1.6.0"
 description = "Timone - Piattaforma amministrativa di AGESCI Regione Campania"
 readme = "README.md"
 license = "MIT"

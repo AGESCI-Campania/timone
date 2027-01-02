@@ -5,6 +5,8 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 ## Non rilasciato
 
+## v1.6.0 — 2027-01-02
+
 Nessuna variabile nuova in `.env` e nessun passo a mano. Chi ha un ruolo di Sestante può dover confermare l'accesso
 subito dopo l'aggiornamento.
 
