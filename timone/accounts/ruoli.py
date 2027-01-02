@@ -15,6 +15,7 @@ from timone.core.storico import registra
 
 from . import inviti
 from .models import InvitoSestante, Ruolo, User
+from .permessi import chi_agisce
 
 T = Ruolo.Tipo
 O = Ruolo.Origine  # noqa: E741
@@ -181,6 +182,9 @@ def assegna(
     dal = dal or timezone.localdate()
     _controlla_periodo(dal, al)
     utente = User.objects.filter(capo=capo).first()
+    if utente is not None and utente.pk in chi_agisce(assegnato_da):
+        # Resterebbe anche dopo aver perso il ruolo su Sestante (D-82)
+        raise ValidationError("Un ruolo per te lo deve assegnare un'altra persona.")
     if utente is None:
         if not (email := email or capo.email):
             raise ValidationError("Questo capo non ha un'email: indicane una per l'accesso.")

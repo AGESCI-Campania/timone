@@ -40,7 +40,7 @@ Questi ruoli arrivano da Sestante e valgono **4 ore** da quando sei entrato. Poi
 AGESCI Campania»: premilo e riprendi da dove eri. Se il tempo finisce mentre compili un modulo, conferma in un'altra scheda, torna indietro e invia di nuovo.
 
 Se non entri da **30 giorni** non ricevi più le email di gestione: ricominciano quando rientri. Gli altri ruoli, come
-quelli da incaricato, non cambiano.
+quelli da incaricato, non cambiano. Un ruolo per te lo deve assegnare un'altra persona.
 
 ## Dopo l'accesso
 

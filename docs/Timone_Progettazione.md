@@ -399,6 +399,9 @@ Decisa da Andrea il 02/01/2027 per tutte le piattaforme (linee guida v2.6, § 9 
   segreteria, amministratori e tecnici. Torna al primo accesso con Sestante;
 - **la sospensione toglie permessi, mai protezioni**: per decidere chi può entrare al posto di una persona o modificarne
   l'account contano anche i ruoli sospesi, scaduti nella sessione o di un account disattivato;
+- **nessuno si dà da solo un ruolo locale**, che resterebbe anche dopo aver perso quello su Sestante: incaricato di un
+  centro, redazione e gli incarichi che danno un ruolo (IRO e Responsabile regionale) li assegna o li prolunga
+  un'altra persona. Vale anche entrando al posto di un altro;
 - ruoli locali e superutente di emergenza non cambiano.
 
 Entrando al posto di un altro conta la sessione di chi agisce davvero: le sue 4 ore non ripartono.

@@ -12,6 +12,7 @@ subito dopo l'aggiornamento.
 
 - Amministratori, segreteria e tecnici: i permessi che arrivano da Sestante valgono 4 ore, poi Timone chiede di
   confermare l'accesso. Dopo 30 giorni senza entrare si fermano anche le email di gestione.
+- Ruoli e incarichi che danno un ruolo: quelli per sé li assegna un'altra persona della segreteria o un amministratore.
 - Aggiornamenti: anche per annullare una richiesta bisogna essere entrati da meno di 5 minuti.
 
 ### Manutenzione

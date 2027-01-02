@@ -78,6 +78,21 @@ def _controlla(incarico: Incarico) -> None:
         )
 
 
+def _non_per_se(incarico: Incarico, utente: Any) -> None:
+    """Nessuno si dà da solo un incarico che porta un ruolo: resterebbe anche dopo aver perso quello
+    su Sestante (D-82)."""
+    from timone.accounts.permessi import chi_agisce
+    from timone.accounts.ruoli import RUOLI_DA_INCARICO
+
+    account = getattr(incarico.capo, "utente", None)
+    if (
+        incarico.tipo.codice in RUOLI_DA_INCARICO
+        and account is not None
+        and account.pk in chi_agisce(utente)
+    ):
+        raise IncaricoNonValido("Questo incarico per te lo deve gestire un'altra persona.")
+
+
 def _blocca_tipo(pk: int) -> TipoIncarico:
     """Due assegnazioni contemporanee dello stesso posto passano una alla volta."""
     return TipoIncarico.objects.select_for_update().get(pk=pk)
@@ -94,6 +109,7 @@ def assegna(
     if not capo.attivo or capo.anonimizzato_il:
         raise IncaricoNonValido("Gli incarichi si assegnano solo ai capi attivi.")
     incarico = Incarico(tipo=tipo, capo=capo, dal=dal, al=al)
+    _non_per_se(incarico, utente)
     _controlla(incarico)
     incarico.save()
     registra(
@@ -118,6 +134,8 @@ def cambia_fine(incarico: Incarico, al: datetime.date | None, utente: Any) -> In
     allunga = incarico.al is not None and (al is None or al > incarico.al)
     if allunga and not incarico.capo.attivo:
         raise IncaricoNonValido("Il capo non è più attivo: l'incarico non si può prolungare.")
+    if allunga:
+        _non_per_se(incarico, utente)
     incarico.al = al
     _controlla(incarico)
     incarico.save()

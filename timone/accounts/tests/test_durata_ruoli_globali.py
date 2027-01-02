@@ -11,11 +11,13 @@ from django.test import RequestFactory
 from django.urls import reverse
 from django.utils import timezone
 
-from timone.accounts import collegamenti, inviti, permessi
+from timone.accounts import collegamenti, inviti, permessi, ruoli
 from timone.accounts.anonimizzazione import ha_ruoli
 from timone.accounts.middleware import TOTP_ATTIVATO_QUI
 from timone.accounts.models import InvitoSestante, RichiestaAccesso, User
 from timone.accounts.ruoli import allinea_ruoli_globali
+from timone.anagrafica import incarichi
+from timone.anagrafica.models import TipoIncarico
 from timone.core.impostazioni import conferma_ruoli
 from timone.core.models import ReleaseGitHub, RichiestaAggiornamento
 from timone.piattaforme import avvisi
@@ -301,6 +303,18 @@ def test_scadute_le_quattro_ore_finisce_anche_l_impersonificazione(crea_utente, 
     assert "_auth_user_id" not in client.session
 
 
+def test_perso_un_ruolo_non_basta_quello_che_resta(crea_utente, entra):
+    """Chi impersona ne ha ancora uno, ma non sufficiente per quella persona."""
+    admin, iro, capo = crea_utente("ADMIN", "SEGRETERIA"), crea_utente("IRO"), crea_utente()
+    for bersaglio, resta in ((capo, True), (iro, False)):
+        client = entra(admin)
+        client.post(IMPERSONA, {"user_pk": bersaglio.pk})
+        assert client.get("/").status_code == 200
+        admin.ruoli.filter(tipo="ADMIN").update(chiuso_il=timezone.now())
+        assert (client.get("/").status_code == 200) is resta
+        admin.ruoli.update(chiuso_il=None)
+
+
 def test_impersonando_chi_ha_il_ruolo_sospeso_non_lo_si_usa(crea_utente, entra):
     sospesa = letti(crea_utente("SEGRETERIA"), days=31)
     client = entra(crea_utente("ADMIN"))
@@ -326,6 +340,37 @@ def test_la_lettura_conservata_vale_solo_per_chi_l_ha_fatta(crea_utente, entra):
     sessione["lettura_gruppi"] = [crea_utente("SEGRETERIA").pk, time.time()]
     sessione.save()
     assert client.get(reverse("accounts:utenti")).status_code == 403
+
+
+# --- Nessuno si dà da solo un ruolo locale ------------------------------------------------
+
+
+@pytest.mark.parametrize("impersonando", [False, True])
+def test_nessuno_si_assegna_un_ruolo(crea_utente, impersonando):
+    io, collega = crea_utente("SEGRETERIA"), crea_utente("SEGRETERIA")
+    chi = io
+    if impersonando:
+        chi = crea_utente("SEGRETERIA")
+        chi.utente_reale = io
+    with pytest.raises(ValidationError, match="un'altra persona"):
+        ruoli.assegna(io.capo, "REDAZIONE_NEWSLETTER", assegnato_da=chi)
+    ruoli.assegna(io.capo, "REDAZIONE_NEWSLETTER", assegnato_da=collega)
+    assert io.ruoli.filter(tipo="REDAZIONE_NEWSLETTER").count() == 1
+
+
+@pytest.mark.parametrize("codice", ["IRO", "RR"])
+def test_nessuno_si_da_un_incarico_che_porta_un_ruolo(crea_utente, codice):
+    io, collega = crea_utente("SEGRETERIA"), crea_utente("SEGRETERIA")
+    incarichi.carica_tipi_iniziali()
+    tipo, oggi = TipoIncarico.objects.get(codice=codice), timezone.localdate()
+    with pytest.raises(incarichi.IncaricoNonValido, match="un'altra persona"):
+        incarichi.assegna(tipo, io.capo, oggi, None, io)
+    suo = incarichi.assegna(tipo, io.capo, oggi, oggi, collega)
+    with pytest.raises(incarichi.IncaricoNonValido, match="un'altra persona"):
+        incarichi.cambia_fine(suo, None, io)
+    incarichi.cambia_fine(suo, None, collega)
+    incarichi.cambia_fine(suo, oggi, io)  # finire prima si può
+    incarichi.assegna(TipoIncarico.objects.get(codice="PATTUGLIA"), io.capo, oggi, None, io)
 
 
 # --- Aggiornamenti: 5 minuti --------------------------------------------------------------
