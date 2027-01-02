@@ -92,6 +92,7 @@ Approvate da Andrea Bruno il 30/12/2026. Vanno riportate nel `CLAUDE.md`. Nessun
 | DOMINIO § 3: anno scout da settembre ad agosto | anno scout dal **1° ottobre al 30 settembre** | è la regola usata dal modulo nota spese e da `segreteria-hirpinia` | D-08 |
 | DOMINIO § 1 e § 9: nessun vincolo rigido sul genere | negli incarichi in diarchia **un posto maschile e uno femminile**; uno può restare vacante | scelta di chi ha in carico il progetto | D-12 |
 | § 8: import solo con flag `--apply` | nelle pagine web valgono **anteprima e conferma esplicita**; i comandi da terminale tengono `--apply` | gli import li fa la segreteria dal browser | D-10 |
+| CSP (A-09) | regole più larghe **solo** nella pagina di Mailpit (`/impostazioni/email/mailpit/`; approvata il 01/01/2027) | è l'interfaccia completa di Mailpit, con stili inline, e mostra il contenuto delle email | D-78 |
 | § 9: chi ha un ruolo solo da Sestante non si assegna da solo un ruolo locale | la segreteria può indicare **sé stessa come capocampo** di un evento (approvata il 02/01/2027) | il ruolo vale solo per quell'evento e di solito arriva dal file di BuonaCaccia | D-82 |
 
 Non sono deroghe ma decisioni esplicite richieste dalle regole:
