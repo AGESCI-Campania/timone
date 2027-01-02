@@ -67,7 +67,7 @@ if ! git describe --tags --exact-match --match 'v[0-9]*' >/dev/null 2>&1; then
 fi
 
 # --- Cartelle (create dall'utente del repo: i container girano con lo stesso uid) ---
-mkdir -p logs backups aggiornamenti
+mkdir -p logs backups aggiornamenti stato-piattaforme
 
 # --- Avvio (le migrazioni le applica l'entrypoint del container web) ---
 info "Costruisco le immagini di Timone e scarico le altre."
@@ -107,10 +107,12 @@ if [[ -n "$password_admin" ]]; then
 FINE
 fi
 
-# --- Avvio automatico al boot (dopo il reverse proxy) e backup notturno ---
+# --- Avvio automatico al boot (dopo il reverse proxy), backup notturno e stato delle piattaforme ---
 # Sestante non è una dipendenza d'avvio: serve solo al login.
 installa_servizio_systemd timone "$UNIT_PROXY"
 installa_backup_systemd
+installa_stato_systemd
+leggi_stato_piattaforme
 
 dominio="$(leggi_var ALLOWED_HOSTS | cut -d, -f1)"
 cat <<FINE
@@ -127,7 +129,7 @@ fi
 cat <<FINE
 
 Passi successivi (dettagli in docs/installazione.md):
-  0. Avvio al boot e backup: systemctl status timone timone-backup.timer
+  0. Avvio al boot e backup: systemctl status timone timone-backup.timer timone-stato.timer
      (se sopra sono indicati comandi per l'amministratore, vanno eseguiti da un utente sudoer)
   1. DNS: ${dominio} → IP di questo server
   2. In agesci-campania-web-frontend aggiungere caddy/sites/timone.caddy:

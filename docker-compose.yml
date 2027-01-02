@@ -32,6 +32,7 @@ x-app: &app
     - ./logs:/app/logs
     - timone_privati:/app/privati
     - ./aggiornamenti:/app/aggiornamenti   # richieste di aggiornamento dal web
+    - ./stato-piattaforme:/app/stato-piattaforme:ro   # versioni scritte dal server
   depends_on:
     db:
       condition: service_healthy

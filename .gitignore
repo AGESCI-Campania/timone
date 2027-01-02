@@ -25,6 +25,10 @@ htmlcov/
 /backups/
 /logs/
 /aggiornamenti/
+# Stato delle piattaforme: la cartella è in git (così esiste, ed è di agesci, prima che parta
+# Docker), il contenuto no
+/stato-piattaforme/*
+!/stato-piattaforme/.gitkeep
 
 # Dati reali (export Buona Caccia/BuonaStrada, file di import): contengono dati personali
 /dati/

@@ -106,12 +106,13 @@ amministratore, del tipo:
 ```bash
 sudo bash -c 'cd /opt/timone && source scripts/_comune.sh && installa_servizio_systemd timone agesci-campania-web-frontend.service'
 sudo bash -c 'cd /opt/timone && source scripts/_comune.sh && source scripts/_timone.sh && installa_backup_systemd'
+sudo bash -c 'cd /opt/timone && source scripts/_comune.sh && source scripts/_timone.sh && installa_stato_systemd'
 ```
 
 Usare di preferenza i comandi **stampati dallo script**. Verifica:
 
 ```bash
-systemctl status timone timone-backup.timer
+systemctl status timone timone-backup.timer timone-stato.timer
 systemctl list-dependencies --after timone
 ```
 
@@ -364,3 +365,42 @@ systemctl status timone timone-backup.timer
 
 I log di ogni container occupano al massimo 50 MB: oltre, si cancellano i più vecchi. Si azzerano anche quando il
 container viene ricreato, per esempio con un aggiornamento.
+
+## 13. Stato delle piattaforme
+
+Ogni ora il server scrive in `stato-piattaforme/stato.json` le versioni delle piattaforme. Timone legge il
+file e basta: la cartella è montata in sola lettura, e i container non hanno accesso a Docker né alle cartelle
+delle altre piattaforme. Lo script è `scripts/stato-piattaforme.sh`, gira come `agesci` (nel gruppo `docker`,
+senza sudo) e usa il `python3` del server (dalla 3.10). Non modifica niente: non fa `git fetch` né `pull`.
+
+Il timer lo installa un amministratore (§ 5); `installa.sh` e `aggiorna.sh` stampano il comando:
+
+```bash
+sudo bash -c 'cd /opt/timone && source scripts/_comune.sh && source scripts/_timone.sh && installa_stato_systemd'
+systemctl status timone-stato.timer
+```
+
+Per provarlo, come `agesci`:
+
+```bash
+cd /opt/timone && scripts/stato-piattaforme.sh --mostra   # stampa il risultato senza scrivere il file
+cd /opt/timone && scripts/stato-piattaforme.sh            # scrive il file
+journalctl -u timone-stato                                # esecuzioni del timer
+```
+
+Per ogni piattaforma il file contiene:
+
+| Voce | Da dove viene |
+| --- | --- |
+| `versione`, `commit`, `commit_del` | repo git; `versione` solo se c'è un tag `vX.Y.Z` proprio su quel commit |
+| `tema` | `uv.lock`, `package-lock.json` o `package.json` |
+| `applicativi` | versioni di Caddy, Authentik, PostgreSQL, Redis, nginx e Python nei container accesi |
+| `backup` | data e dimensione dell'archivio `…-AAAAMMGG-HHMMSS.tar.gz` più recente in `BACKUP_DIR` |
+| `errori` | cosa non si è potuto leggere |
+
+Un dato che non si legge vale `null`. Nel file non finiscono variabili né segreti: a Docker si chiedono solo
+le variabili con il numero di versione, e di `.env` si usa solo `BACKUP_DIR`.
+
+**Aggiungere una piattaforma**: una riga `codice|cartella` in `scripts/piattaforme.conf`. Il file è nel repo,
+quindi si cambia con un commit e arriva sul server con `aggiorna.sh` (le modifiche fatte a mano sul server
+bloccano l'aggiornamento). La cartella deve essere leggibile da `agesci`.

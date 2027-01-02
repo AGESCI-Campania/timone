@@ -52,6 +52,17 @@ installa_backup_systemd() {
 		scripts/backup.sh timone.service
 }
 
+# Versioni delle piattaforme in stato-piattaforme/stato.json, ogni ora (scripts/piattaforme.conf).
+installa_stato_systemd() {
+	installa_timer_systemd timone-stato "stato delle piattaforme" "hourly" \
+		scripts/stato-piattaforme.sh timone.service
+}
+# Una lettura subito, senza aspettare il timer: se non riesce non ferma installazione o aggiornamento
+leggi_stato_piattaforme() {
+	scripts/stato-piattaforme.sh \
+		|| avviso "Stato delle piattaforme non letto: riprovare con scripts/stato-piattaforme.sh"
+}
+
 # Aggiornamento dal web, FACOLTATIVO: Django scrive aggiornamenti/richiesta.json (bind mount),
 # timone-aggiorna.path lo vede e avvia timone-aggiorna.service, che lancia
 # scripts/esegui-aggiornamento.sh come proprietario del repo. Il container non ha mai accesso a
@@ -119,6 +130,13 @@ rimuovi_aggiornamenti_systemd() {
 # Da aggiorna.sh: se è installato e una release ha cambiato le unit, dice come aggiornarle.
 allinea_aggiornamenti_systemd() {
 	local cartella="/etc/systemd/system" tmp
+	# Primo aggiornamento dalla v1.3.3: a guidarlo è il vecchio aggiorna.sh, che non conosce lo
+	# stato delle piattaforme ma chiama questa funzione dopo aver caricato il file nuovo.
+	# Si può togliere quando nessun server è più alla v1.3.3 o precedente.
+	if [[ -z "${STATO_PIATTAFORME_GESTITO:-}" ]]; then
+		installa_stato_systemd || avviso "Timer dello stato delle piattaforme non installato."
+		leggi_stato_piattaforme
+	fi
 	[[ -f "$cartella/timone-aggiorna.path" ]] || return 0
 	tmp="$(mktemp -d)"
 	unita_aggiornamenti "$tmp"

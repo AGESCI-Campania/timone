@@ -31,6 +31,9 @@ source scripts/_comune.sh
 source scripts/_timone.sh
 
 CONFERMA=true
+# Lo stato delle piattaforme lo gestisce questo script (vedi allinea_aggiornamenti_systemd)
+# shellcheck disable=SC2034  # usata in _timone.sh
+STATO_PIATTAFORME_GESTITO=1
 VERSIONE=""
 STATO_FILE=""
 ID_RICHIESTA="null"
@@ -187,8 +190,9 @@ togli_manutenzione() {
 }
 
 stato backup "Backup del database" 25
-# aggiornamenti è montata nel container: se mancasse la creerebbe Docker come root
-mkdir -p backups aggiornamenti
+# aggiornamenti e stato-piattaforme sono montate nel container: se mancassero le creerebbe
+# Docker come root
+mkdir -p backups aggiornamenti stato-piattaforme
 BACKUP="backups/timone-db-$(date +%Y%m%d-%H%M%S)-pre-${VERSIONE#v}.sql.gz"
 info "Backup del database in $BACKUP"
 # Contiene dati personali: leggibile solo da proprietario e gruppo, come gli archivi di backup.sh.
@@ -239,7 +243,9 @@ if servizi_sani 600 "${SERVIZI_SALUTE[@]}"; then
 	# Unit systemd: idempotenti, senza sudo stampano il comando per l'amministratore
 	installa_servizio_systemd timone "$UNIT_PROXY"
 	installa_backup_systemd
+	installa_stato_systemd
 	allinea_aggiornamenti_systemd
+	leggi_stato_piattaforme
 	info "Fatto: Timone è alla versione $VERSIONE. Backup del database: $BACKUP"
 	stato fine "Timone è alla versione $VERSIONE." 100 completato
 	exit 0
