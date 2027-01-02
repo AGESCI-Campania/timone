@@ -34,6 +34,14 @@ Se non ci riesce ti chiede il codice socio, e la segreteria completa il collegam
 | «L'email è già usata da un altro account» | Scrivi alla segreteria |
 | «L'accesso non è riuscito» | Riprova fra qualche minuto |
 
+## Segreteria, amministratori e tecnici
+
+Questi ruoli arrivano da Sestante e valgono **4 ore** da quando sei entrato. Poi in alto compare «conferma con SSO
+AGESCI Campania»: premilo e riprendi da dove eri. Se stai scrivendo un testo lungo, salvalo prima.
+
+Se non entri da **30 giorni** non ricevi più le email di gestione: ricominciano quando rientri. Gli altri ruoli, come
+quelli da incaricato, non cambiano.
+
 ## Dopo l'accesso
 
 Profilo, avvisi, notifiche e deleghe sono spiegati in [Pagina iniziale e profilo](profilo.md).

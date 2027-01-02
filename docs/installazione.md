@@ -198,7 +198,7 @@ non è collegata da nessuna parte; al primo accesso va configurato il TOTP, obbl
 quando Sestante non risponde: tutti gli altri utenti entrano con Sestante.
 
 Chi è nel gruppo `admin-multipiattaforma` di Sestante è amministratore di Timone, chi è in
-`segreteria` è segreteria: basta che entrino. Poi, in **Impostazioni**, indicare l'email della
+`segreteria` è segreteria: basta che entrino, e ogni 4 ore confermino l'accesso. Poi, in **Impostazioni**, indicare l'email della
 segreteria, configurare email e collegamenti (§ 7) e controllare che risultino configurati.
 
 In **Informativa** il testo approvato è già caricato come bozza: rileggerlo e premere **Pubblica la bozza**.

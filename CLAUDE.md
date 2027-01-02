@@ -149,6 +149,9 @@ shellcheck -x scripts/*.sh
 - I file caricati non hanno URL: storage privato e `X-Accel-Redirect` dopo il controllo dei permessi.
 - Ruolo tecnico (D-81): `e_tecnico` apre solo `timone.piattaforme` e la pagina Aggiornamenti. Le versioni
   installate si leggono dal file scritto sull'host da `scripts/stato-piattaforme.sh`: nel file mai variabili o segreti.
+- Ruoli globali (D-82): i permessi solo da `permessi.ruoli` e dalle funzioni `e_…`, che senza una sessione di Sestante
+  recente non li fanno valere; `ruoli.attivi()` esclude i sospesi (email, elenchi di destinatari). Chi può agire su una
+  persona si decide con `ruoli_da_proteggere`; i lavori dello scheduler usano `permessi.fuori_sessione`.
 - Dati iniziali di un modulo: funzione ripetibile in `CARICAMENTI`; lavori periodici: in `LAVORI`.
 - Dati reali mai nel repo, nei test o nelle fixture. IBAN, email e chiavi mai nei log.
 

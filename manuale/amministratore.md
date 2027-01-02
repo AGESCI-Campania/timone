@@ -16,7 +16,8 @@ Apri «Impostazioni» → «Aggiornamenti». Vedi la «Versione installata» e l
 
 - Prima di aggiornare, il server salva il database. Se qualcosa non va, torna alla versione di prima. Se non
   riesce a farlo in sicurezza, il sito resta in manutenzione: serve chi amministra il server.
-- «Annulla la richiesta» funziona solo finché il server non ha iniziato.
+- «Annulla la richiesta» funziona solo finché il server non ha iniziato. Anche qui devi essere entrato da meno
+  di 5 minuti.
 - Se leggi che l'aggiornamento dalla pagina non è attivo, lo deve installare chi amministra il server.
 - Non si può aggiornare mentre usi Timone al posto di un'altra persona.
 

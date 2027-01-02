@@ -5,7 +5,14 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 ## Non rilasciato
 
-Nessuna variabile nuova in `.env` e nessun passo a mano.
+Nessuna variabile nuova in `.env` e nessun passo a mano. Chi ha un ruolo di Sestante può dover confermare l'accesso
+subito dopo l'aggiornamento.
+
+### Cambiato
+
+- Amministratori, segreteria e tecnici: i permessi che arrivano da Sestante valgono 4 ore, poi Timone chiede di
+  confermare l'accesso. Dopo 30 giorni senza entrare si fermano anche le email di gestione.
+- Aggiornamenti: anche per annullare una richiesta bisogna essere entrati da meno di 5 minuti.
 
 ### Manutenzione
 

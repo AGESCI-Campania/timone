@@ -174,7 +174,7 @@ Come da contratto SSO, con Tana come riferimento:
 | `DELEGATO` | locale, per evento | delega di un capocampo (D-42) |
 
 - I ruoli globali si ricalcolano a ogni login SSO e si revocano se il gruppo sparisce. **Timone non
-  li assegna mai.** I ruoli locali non sono mai toccati dal login.
+  li assegna mai.** I ruoli locali non sono mai toccati dal login. Quanto durano: D-82.
 - Ruoli multipli per persona, con data di inizio e fine. Si chiudono, non si cancellano.
 - `IRO`, `RR` e gli incaricati possono delegare a tempo, con revoca automatica alla fine del ruolo.
 - Impersonificazione per assistenza: solo verso ruoli di rango uguale o inferiore, registrando
@@ -387,6 +387,21 @@ aggiornano nel repository di ogni piattaforma, mai con un pulsante.
 **Rischio accettato.** Per un limite di Authentik, chi gestisce gli utenti di Sestante potrebbe assegnare il gruppo anche
 senza averne il permesso nell'interfaccia. Gli amministratori di Sestante ricevono un avviso, il ruolo non apre dati
 personali e dal web si installa solo l'ultima release pubblicata.
+
+### D-82 — Durata dei ruoli globali
+Decisa da Andrea il 02/01/2027 per tutte le piattaforme (linee guida v2.6, § 9 e § 10; timone#35). Riguarda `ADMIN`,
+`SEGRETERIA` e `TECNICO`:
+
+- valgono solo in una sessione aperta con Sestante e per al massimo **4 ore** dall'ultima lettura dei gruppi. Poi Timone
+  propone di confermare l'accesso con Sestante; il resto della sessione continua, con i ruoli locali;
+- per avviare o annullare un aggiornamento (D-75) la lettura deve avere meno di **5 minuti**;
+- dopo **30 giorni** senza una nuova lettura il ruolo è **sospeso** anche fuori dalla sessione: niente email a
+  segreteria, amministratori e tecnici. Torna al primo accesso con Sestante;
+- **la sospensione toglie permessi, mai protezioni**: per decidere chi può entrare al posto di una persona o modificarne
+  l'account contano anche i ruoli sospesi, scaduti nella sessione o di un account disattivato;
+- ruoli locali e superutente di emergenza non cambiano.
+
+Entrando al posto di un altro conta la sessione di chi agisce davvero: le sue 4 ore non ripartono.
 
 ---
 
@@ -1012,7 +1027,7 @@ personali che cambiano una regola. Alla fine di ogni fase si aggiornano la tabel
 Permessi e visibilità per ogni ruolo; transizioni di note, anticipi e bilanci; calcolo dei chilometri
 ai confini (200 km, 3 occupanti, cambio di tariffa); saldo dei bilanci; budget; autorizzazione con
 due, uno o nessun IRO; compilatore unico con richieste contemporanee; import ripetuti; PDF sotto 1 MB;
-IBAN assente da log ed export; risposta identica alla richiesta di accesso; revoca dei ruoli globali;
+IBAN assente da log ed export; risposta identica alla richiesta di accesso; revoca e durata dei ruoli globali (D-82);
 disiscritti mai reiscritti; R/S sotto i 16 anni mai nei gruppi Google; R/S mai nelle statistiche per persona; liste E/G distrutte un mese dopo la data di chiusura; blocco al 20%;
 anonimizzazione alla scadenza. I servizi esterni si simulano: mai chiamate reali nei test.
 
