@@ -10,7 +10,7 @@ prima di avviare il lavoro e ogni volta che si toccano struttura, stack, autenti
 rilascio (versione sempre aggiornata):
 <https://raw.githubusercontent.com/AGESCI-Campania/agesci-campania-linee-guida/main/docs/LINEE-GUIDA.md>
 
-- **Linee guida: v2.5** — se la versione pubblicata è più recente, leggere le «Azioni per i
+- **Linee guida: v2.6** — se la versione pubblicata è più recente, leggere le «Azioni per i
   progetti» nel suo `CHANGELOG.md` e segnalarle all'utente; non applicarle senza conferma.
 - **Archetipo**: **A**, Django con interfaccia server-rendered e tema AGESCI (§ 5.3).
 - Contratti vincolanti (leggerli prima di toccare compose, nginx, impostazioni HTTP, script, login):
@@ -26,6 +26,7 @@ rilascio (versione sempre aggiornata):
 | DOMINIO § 1, § 9 | negli incarichi in diarchia un posto maschile e uno femminile; uno può restare vacante | scelta di chi ha in carico il progetto | D-12 | Andrea Bruno, 30/12/2026 |
 | § 8 | import dalle pagine web con anteprima e conferma esplicita; da terminale resta `--apply` | gli import li fa la segreteria dal browser | D-10 | Andrea Bruno, 30/12/2026 |
 | CSP (A-09) | regole più larghe **solo** nella pagina di Mailpit (`/impostazioni/email/mailpit/`) | è l'interfaccia completa di Mailpit, con stili inline, e mostra il contenuto delle email | D-78 | Andrea Bruno, 01/01/2027 |
+| § 9 | la segreteria può indicare sé stessa come capocampo di un evento | il ruolo vale solo per quell'evento e di solito arriva dal file di BuonaCaccia | D-82 | Andrea Bruno, 02/01/2027 |
 
 Nessun'altra deroga è ammessa. Non sono deroghe ma decisioni esplicite: nessun login locale per gli
 utenti (D-05) e niente Celery (A-02).
