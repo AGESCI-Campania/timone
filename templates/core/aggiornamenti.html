@@ -35,6 +35,6 @@
     {% endif %}
   </div>
   <h2 class="mt-7">Richieste precedenti</h2>
-  <ul>{% for r in richieste %}<li>{{ r.richiesta_il|date:"d/m/Y H:i" }}: da {{ r.versione_partenza }} a {{ r.versione }}, {{ r.get_stato_display|lower }}{% if r.richiesta_da %} ({{ r.richiesta_da.nome_visibile }}){% endif %}</li>{% empty %}<li>Nessuna.</li>{% endfor %}</ul>
+  <ul>{% for r in richieste %}<li>{{ r.richiesta_il|date:"d/m/Y H:i" }}: da {{ r.versione_partenza }} a {{ r.versione }}, {{ r.get_stato_display|lower }}{% if mostra_chi and r.richiesta_da %} ({{ r.richiesta_da.nome_visibile }}){% endif %}</li>{% empty %}<li>Nessuna.</li>{% endfor %}</ul>
 {% endblock %}
 {% block extra_js %}{{ block.super }}<script src="{% static 'timone/js/aggiornamenti.js' %}" defer></script>{% endblock %}

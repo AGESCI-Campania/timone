@@ -5,6 +5,10 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 ## Non rilasciato
 
+### Correzioni
+
+- Aggiornamenti: il nome di chi ha chiesto un aggiornamento lo vedono solo gli amministratori, non il ruolo tecnico.
+
 ## v1.4.0 — 2027-01-02
 
 Nessuna variabile nuova in `.env`. **Un passo a mano**, per un utente sudoer: attivare la lettura delle piattaforme

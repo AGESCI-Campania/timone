@@ -201,6 +201,7 @@ def aggiornamenti(request: HttpRequest) -> HttpResponse:
         "recente": recente,
         "ultima": ultima,
         "in_corso": ultima if ultima and ultima.aperta else None,
+        "mostra_chi": e_amministratore(request.user),  # il ruolo tecnico non vede dati di persone
         "richieste": RichiestaAggiornamento.objects.select_related("richiesta_da")[:10],
     }
     return render(request, "core/aggiornamenti.html", contesto)

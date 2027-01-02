@@ -387,6 +387,21 @@ def test_giro_dell_aggiornamento(entra, crea_utente, cartella):
     assert (richiesta.stato, richiesta.percentuale) == ("COMPLETATO", 20)
 
 
+def test_il_tecnico_aggiorna_ma_non_vede_chi_lo_ha_chiesto(entra, crea_utente, cartella):
+    admin = crea_utente("ADMIN")
+    RichiestaAggiornamento.objects.create(
+        versione="v1.0.0", versione_partenza="0.9.0", richiesta_da=admin, stato="COMPLETATO"
+    )
+    assert admin.nome_visibile in entra(crea_utente("ADMIN")).get(PAGINA).content.decode()
+    client = entra(crea_utente("TECNICO"))
+    pagina = client.get(PAGINA).content.decode()
+    assert "da 0.9.0 a v1.0.0" in pagina
+    assert admin.nome_visibile not in pagina and admin.email not in pagina
+    _recente(client)
+    client.post(PAGINA, {"azione": "aggiorna", "versione": "v99.0.0"})
+    assert RichiestaAggiornamento.objects.filter(versione="v99.0.0").exists()
+
+
 def test_annulla_prima_dell_avvio(crea_utente, cartella):
     admin = crea_utente("ADMIN")
     richiesta = aggiornamenti.richiedi(admin, "v99.0.0")
