@@ -42,6 +42,8 @@ def _dal_menu():
     for sezione in menu._SEZIONI.values():
         yield sezione.url_name, sezione, None
         for voce in sezione.voci:
+            if voce.url_name == "core:aggiornamenti":
+                continue  # solo per chi è tecnico: l'amministratore ci arriva da «Impostazioni»
             yield voce.url_name, sezione, voce
 
 

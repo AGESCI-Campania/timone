@@ -45,6 +45,14 @@ def e_segreteria(utente: Any) -> bool:
     return _ha(utente, T.ADMIN, T.SEGRETERIA)
 
 
+def e_tecnico(utente: Any) -> bool:
+    """Ruolo tecnico o amministratore (D-81): solo lo stato delle piattaforme e gli Aggiornamenti.
+
+    Non vale entrando al posto di un altro: il ruolo è della persona.
+    """
+    return _ha(utente, T.ADMIN, T.TECNICO) and not getattr(utente, "utente_reale", None)
+
+
 def e_iro(utente: Any) -> bool:
     return T.IRO in ruoli(utente)
 
@@ -123,13 +131,14 @@ def chi_agisce(utente: Any) -> frozenset[int]:
 
 def rango(utente: Any) -> int:
     """Chi autorizza le note sta sopra la segreteria, che le verifica: altrimenti la segreteria,
-    entrando al posto di un Incaricato, farebbe da sola entrambi i passaggi."""
+    entrando al posto di un Incaricato, farebbe da sola entrambi i passaggi. Lo stesso per chi ha il
+    ruolo tecnico, che apre pagine chiuse alla segreteria."""
     if utente.is_superuser:
         return 5
     tipi = ruoli(utente)
     if T.ADMIN in tipi:
         return 4
-    if tipi & {T.IRO, T.RR}:
+    if tipi & {T.IRO, T.RR, T.TECNICO}:
         return 3
     return 2 if T.SEGRETERIA in tipi else 1
 

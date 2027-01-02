@@ -62,7 +62,7 @@ jobs:
       - name: shellcheck
         run: shellcheck -x scripts/*.sh deploy/entrypoint.sh
       - name: Bit eseguibile committato
-        run: test -x scripts/installa.sh && test -x scripts/aggiorna.sh && test -x scripts/backup.sh && test -x scripts/esegui-aggiornamento.sh && test -x deploy/entrypoint.sh
+        run: test -x scripts/installa.sh && test -x scripts/aggiorna.sh && test -x scripts/backup.sh && test -x scripts/stato-piattaforme.sh && test -x scripts/esegui-aggiornamento.sh && test -x deploy/entrypoint.sh
       - name: _comune.sh identico a quello del frontend
         run: |
           curl --proto '=https' -fsSL https://raw.githubusercontent.com/AGESCI-Campania/agesci-campania-web-frontend/main/scripts/_comune.sh -o /tmp/_comune.sh

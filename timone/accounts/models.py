@@ -122,6 +122,7 @@ class Ruolo(models.Model):
     class Tipo(models.TextChoices):
         ADMIN = "ADMIN", "Amministratore"
         SEGRETERIA = "SEGRETERIA", "Segreteria"
+        TECNICO = "TECNICO", "Amministratore tecnico"
         IRO = "IRO", "Incaricato regionale all'Organizzazione"
         RR = "RR", "Responsabile regionale"
         INCARICATO_CDC = "INCARICATO_CDC", "Incaricato di un centro di costo"
@@ -165,8 +166,11 @@ class Ruolo(models.Model):
             ),
             # Timone non assegna mai i ruoli globali (D-07)
             models.CheckConstraint(
-                condition=models.Q(tipo__in=("ADMIN", "SEGRETERIA"), origine="SESTANTE")
-                | (~models.Q(tipo__in=("ADMIN", "SEGRETERIA")) & ~models.Q(origine="SESTANTE")),
+                condition=models.Q(tipo__in=("ADMIN", "SEGRETERIA", "TECNICO"), origine="SESTANTE")
+                | (
+                    ~models.Q(tipo__in=("ADMIN", "SEGRETERIA", "TECNICO"))
+                    & ~models.Q(origine="SESTANTE")
+                ),
                 name="ruolo_globale_solo_da_sestante",
             ),
             models.CheckConstraint(

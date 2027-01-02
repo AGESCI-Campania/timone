@@ -125,3 +125,20 @@ def test_configurazione_incompleta(finti, settings, campo, valore):
 
 def test_il_token_non_si_vede(finti):
     assert "t" * 40 not in repr(piattaforma("tana"))
+
+
+def test_ruolo_tecnico_arrivato_da_sestante():
+    """Come lo manda Tana: un codice nuovo non rende «non disponibile» la risposta."""
+    from timone.gestione_account.ruoli import _ruolo
+
+    ruolo = _ruolo(
+        {
+            "codice": "TECNICO",
+            "etichetta": "Amministratore tecnico",
+            "origine": "sestante",
+            "ambito": None,
+            "dal": None,
+            "al": None,
+        }
+    )
+    assert ruolo.da_sestante and ruolo.etichetta == "Amministratore tecnico"

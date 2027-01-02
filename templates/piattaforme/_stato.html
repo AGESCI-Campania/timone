@@ -1,0 +1,1 @@
+{# Riceve `voce` #}{% if voce.stato == "ignota" %}<span class="badge theme-secondary">Non disponibile</span>{% else %}{{ voce.in_uso }} <span class="badge theme-{{ voce.tono }}">{{ voce.etichetta }}</span>{% endif %}

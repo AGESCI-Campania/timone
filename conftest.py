@@ -57,7 +57,7 @@ def crea_utente(crea_capo):
         utente.capo = capo
         utente.save()
         for tipo in tipi:
-            globale = tipo in ("ADMIN", "SEGRETERIA")
+            globale = tipo in ("ADMIN", "SEGRETERIA", "TECNICO")
             Ruolo.objects.create(
                 utente=utente,
                 tipo=tipo,

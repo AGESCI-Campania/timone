@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static timone %}
+{% block page_title %}{{ riga.piattaforma.nome }}{% endblock %}
+{% block percorso %}{% percorso riga.piattaforma.nome %}{% endblock %}
+{% block extra_head %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'timone/css/piattaforme.css' %}">
+{% endblock %}
+{% block content %}
+  {% intestazione riga.piattaforma.nome icona="clipboard-check" %}{% guida "manuale:stato-piattaforme" %}{% if aggiornamenti %}<a class="btn-solid theme-primary" href="{{ aggiornamenti }}">{% icona "cloud-upload" %} Apri Aggiornamenti</a>{% endif %}{% endintestazione %}
+  {% if riga.piattaforma.comando %}
+    <p>Si aggiorna solo dal terminale del server:</p>
+    <div class="piattaforme__copia mb-5"><pre id="comando">{{ riga.piattaforma.comando }}</pre><button type="button" class="btn-outline theme-primary" data-copia="comando">Copia il comando</button> <span role="status"></span></div>
+  {% endif %}
+  {% for errore in riga.installata.errori %}<div class="alert theme-warning mb-5"><p>{{ errore }}</p></div>{% endfor %}
+  {% if riga.piattaforma.sul_server %}
+    <p>Ultimo backup: {% if riga.installata.backup_del %}<strong>{{ riga.installata.backup_del|date:"d/m/Y H:i" }}</strong>{% if riga.installata.backup_byte %}, {{ riga.installata.backup_byte|filesizeformat }}{% endif %}{% if riga.backup_vecchio %} <span class="badge theme-danger">Più vecchio di 2 giorni</span>{% endif %}{% else %}non disponibile{% endif %}.</p>
+  {% endif %}
+  <div class="piattaforme__voci">
+    {% for v in da_guardare %}
+      {% with voce=v.voce %}
+        <section class="piattaforme__voce" aria-labelledby="voce-{{ voce.codice }}">
+          <h2 class="fs-lg" id="voce-{{ voce.codice }}">{% if voce.codice == "versione" %}Versione{% else %}{{ voce.nome }}{% endif %}{% if riga.piattaforma.sul_server or voce.codice != "versione" %} <span class="badge theme-{{ voce.tono }}">{{ voce.etichetta }}</span>{% endif %}</h2>
+          <p>{% if riga.piattaforma.sul_server or voce.codice != "versione" %}{% if voce.codice == "linee-guida" %}Dichiarata{% else %}In uso{% endif %}: <strong>{{ voce.in_uso|default:"non disponibile" }}</strong> · {% endif %}Ultima: <strong>{{ voce.ultima|default:"non disponibile" }}</strong>{% if voce.url %} · <a href="{{ voce.url }}" rel="noopener">novità</a>{% endif %}</p>
+          {% if voce.nota %}<p class="fg-2">{{ voce.nota }}</p>{% endif %}
+          {% if voce.presa %}<p>Se ne occupa <strong>{{ voce.presa.utente.nome_visibile|default:"una persona non più presente" }}</strong> dal {{ voce.presa.dal|date:"d/m/Y" }}.</p>{% endif %}
+          {% if voce.rinvio %}
+            <p>Rimandata al {{ voce.rinvio.riparlarne_il|date:"d/m/Y" }}{% if voce.rinvio.utente %} da {{ voce.rinvio.utente.nome_visibile }}{% endif %}: {{ voce.rinvio.motivo }}</p>
+            <form method="post">{% csrf_token %}<input type="hidden" name="voce" value="{{ voce.codice }}"><input type="hidden" name="versione" value="{{ voce.ultima }}"><button name="azione" value="riapri" class="btn-outline theme-secondary">Torna a mostrarla</button></form>
+          {% endif %}
+          {% if voce.aperta %}
+            <form method="post">{% csrf_token %}<input type="hidden" name="voce" value="{{ voce.codice }}"><input type="hidden" name="versione" value="{{ voce.ultima }}">{% if voce.presa %}<button name="azione" value="lascia" class="btn-outline theme-secondary">Non me ne occupo più</button>{% else %}<button name="azione" value="prendi" class="btn-solid theme-primary">Me ne occupo io</button>{% endif %}</form>
+            <details>
+              <summary>Copia la richiesta</summary>
+              <div class="piattaforme__copia"><pre id="richiesta-{{ voce.codice }}">{{ v.richiesta }}</pre><button type="button" class="btn-outline theme-primary" data-copia="richiesta-{{ voce.codice }}">Copia il testo</button> <span role="status"></span></div>
+            </details>
+            <details>
+              <summary>Non importante</summary>
+              <form method="post">{% csrf_token %}<input type="hidden" name="voce" value="{{ voce.codice }}"><input type="hidden" name="versione" value="{{ voce.ultima }}">
+                <p class="fg-2">Vale solo per la versione {{ voce.ultima }}. Torna da sola nel giorno scelto, al massimo fra sei mesi.</p>
+                {% for campo in v.form %}<div class="mb-3">{{ campo.as_field_group }}</div>{% endfor %}
+                <button name="azione" value="rinvia" class="btn-outline theme-primary">Rimanda</button>
+              </form>
+            </details>
+          {% endif %}
+        </section>
+      {% endwith %}
+    {% endfor %}
+  </div>
+  {% if a_posto %}
+    <details class="mt-5">
+      <summary>Aggiornati: {{ a_posto|length }}</summary>
+      <ul>{% for voce in a_posto %}<li>{% if voce.codice == "versione" %}Versione{% else %}{{ voce.nome }}{% endif %}: <strong>{{ voce.in_uso }}</strong>{% if voce.nota %}. <span class="fg-2">{{ voce.nota }}</span>{% endif %}</li>{% endfor %}</ul>
+    </details>
+  {% endif %}
+  {% if riga.piattaforma.sul_server and riga.applicativi is None %}<p>Applicativi: non disponibili.</p>{% endif %}
+  {% include "anagrafica/_storico.html" %}
+{% endblock %}
+{% block extra_js %}{{ block.super }}<script src="{% static 'timone/js/copia.js' %}" defer></script>{% endblock %}

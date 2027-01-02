@@ -108,7 +108,10 @@ def percorso(
         (None, []),
     )
     if sezione and (titolo or sezione.url_name != pagina):
-        url = reverse(sezione.url_name) + (f"?apri={apri}#{apri}" if apri else "")
+        url = reverse(sezione.url_name) + (
+            # Chi non vede «Impostazioni» arriva da un altro modulo
+            f"?apri={apri}#{apri}" if apri and sezione.url_name == "core:impostazioni" else ""
+        )
         voci.append({"label": sezione.etichetta, "url": url})
     if titolo:
         voci += [

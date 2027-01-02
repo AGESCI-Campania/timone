@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "timone.newsletter",
     "timone.gruppi_google",
     "timone.gestione_account",
+    "timone.piattaforme",
     # Tema regionale: prima di allauth, altrimenti i suoi template non valgono
     "agesci_theme",
     "django.contrib.admin",
@@ -276,6 +277,12 @@ VAPID_PRIVATE_KEY = env.str("VAPID_PRIVATE_KEY", default="")
 # Bind mount di /opt/timone/aggiornamenti: Django scrive solo richiesta.json, l'host la esegue
 AGGIORNAMENTI_DIR = Path(env.str("AGGIORNAMENTI_DIR", default=str(BASE_DIR / "aggiornamenti")))
 AGGIORNAMENTI_CONTROLLO_RELEASE = env.bool("AGGIORNAMENTI_CONTROLLO_RELEASE", default=False)
+
+# --- Stato delle piattaforme (D-81) -------------------------------------------------------
+# Lo scrive ogni ora scripts/stato-piattaforme.sh sull'host; qui è montato in sola lettura
+STATO_PIATTAFORME_FILE = Path(
+    env.str("STATO_PIATTAFORME_FILE", default=str(BASE_DIR / "stato-piattaforme" / "stato.json"))
+)
 
 # --- Note spese (D-03, D-20) -------------------------------------------------------------
 NOTE_SPESE_PIATTAFORMA = "timone.note_spese.piattaforma_timone.PiattaformaTimone"

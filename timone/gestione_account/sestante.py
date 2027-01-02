@@ -26,6 +26,7 @@ MASSIMO, MASSIMO_ELENCO = 4 * 1024 * 1024, 24 * 1024 * 1024
 NOMI_GRUPPI = {
     "admin-multipiattaforma": "Amministratore delle piattaforme",
     "segreteria": "Segreteria regionale",
+    "tecnici": "Amministratore tecnico",
     "gestione-utenti": "Gestione degli account",
 }
 

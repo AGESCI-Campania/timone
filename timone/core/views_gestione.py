@@ -11,7 +11,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from timone.accounts.middleware import non_per_altri
-from timone.accounts.permessi import e_amministratore, e_segreteria, richiede
+from timone.accounts.permessi import e_amministratore, e_segreteria, e_tecnico, richiede
 
 from . import aggiornamenti as aggiorna
 from . import da_sapere
@@ -171,7 +171,7 @@ def conservazione(request: HttpRequest) -> HttpResponse:
 
 
 @leggi_e_invia
-@richiede(e_amministratore)
+@richiede(e_tecnico)
 def aggiornamenti(request: HttpRequest) -> HttpResponse:
     recente = aggiorna.autenticazione_recente(request)
     if request.method == "POST":

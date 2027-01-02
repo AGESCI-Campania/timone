@@ -19,7 +19,11 @@ from .models import InvitoSestante, Ruolo, User
 T = Ruolo.Tipo
 O = Ruolo.Origine  # noqa: E741
 
-GRUPPI_SESTANTE = {"admin-multipiattaforma": T.ADMIN, "segreteria": T.SEGRETERIA}
+GRUPPI_SESTANTE = {
+    "admin-multipiattaforma": T.ADMIN,
+    "segreteria": T.SEGRETERIA,
+    "tecnici": T.TECNICO,
+}
 RUOLI_DA_INCARICO = {TipoIncarico.IRO: T.IRO, TipoIncarico.RR: T.RR}
 RUOLI_LOCALI = (T.INCARICATO_CDC, T.REDAZIONE_NEWSLETTER)  # assegnati dalla segreteria
 RUOLI_DELEGABILI = (T.IRO, T.RR, T.INCARICATO_CDC)

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static timone %}
+{% block page_title %}Stato delle piattaforme{% endblock %}
+{% block extra_head %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'timone/css/piattaforme.css' %}">
+{% endblock %}
+{% block content %}
+  {% intestazione "Stato delle piattaforme" icona="clipboard-check" %}{% guida "manuale:stato-piattaforme" %}{% endintestazione %}
+  {% if not quadro.lettura.letta_il %}
+    <div class="alert theme-warning mb-5" role="status"><p>Il server non ha ancora mandato lo stato delle piattaforme: lo deve attivare chi lo amministra.</p></div>
+  {% elif not quadro.lettura.fresca %}
+    <div class="alert theme-warning mb-5" role="status"><p>L'ultima lettura del server è del {{ quadro.lettura.letta_il|date:"d/m/Y H:i" }}: è troppo vecchia per fidarsene.</p></div>
+  {% endif %}
+  {% if quadro.controllo.errori %}
+    <div class="alert theme-info mb-5" role="status"><p>Nell'ultimo controllo non si è letta la versione più recente di: {{ quadro.controllo.errori|join:", " }}.</p></div>
+  {% endif %}
+  <div class="contains-inline">
+  <table class="table sm:table-stacked piattaforme">
+    <thead><tr><th scope="col">Piattaforma</th><th scope="col">Versione</th><th scope="col">Linee guida</th><th scope="col">Tema</th><th scope="col">Applicativi</th><th scope="col">Ultimo backup</th></tr></thead>
+    <tbody>
+      {% for riga in quadro.righe %}
+        <tr>
+          <td><a href="{% url 'piattaforme:dettaglio' riga.piattaforma.codice %}">{{ riga.piattaforma.nome }}</a> {% with r=riga.riepilogo %}<span class="badge theme-{{ r.1 }}">{{ r.0 }}</span>{% endwith %}</td>
+          {% if riga.piattaforma.sul_server %}
+            <td data-cell="Versione"{% if riga.versione.stato == "aggiornata" %} class="piattaforme__a-posto"{% endif %}>{% include "piattaforme/_stato.html" with voce=riga.versione %}</td>
+          {% else %}
+            <td data-cell="Ultima versione">{{ riga.versione.ultima|default:"Non disponibile" }}</td>
+          {% endif %}
+          <td data-cell="Linee guida"{% if riga.linee_guida.stato == "aggiornata" %} class="piattaforme__a-posto"{% endif %}>{% include "piattaforme/_stato.html" with voce=riga.linee_guida %}</td>
+          <td data-cell="Tema"{% if not riga.tema or riga.tema.stato == "aggiornata" %} class="piattaforme__a-posto"{% endif %}>{% if riga.tema %}{% include "piattaforme/_stato.html" with voce=riga.tema %}{% else %}–{% endif %}</td>
+          {% if riga.piattaforma.sul_server %}
+            {% with a=riga.riepilogo_applicativi %}<td data-cell="Applicativi"{% if a.1 == "success" %} class="piattaforme__a-posto"{% endif %}><span class="badge theme-{{ a.1 }}">{{ a.0 }}</span></td>{% endwith %}
+            <td data-cell="Ultimo backup"{% if riga.installata.backup_del and not riga.backup_vecchio %} class="piattaforme__a-posto"{% endif %}>{% if riga.installata.backup_del %}{{ riga.installata.backup_del|date:"d/m/Y H:i" }}{% if riga.backup_vecchio %} <span class="badge theme-danger">Vecchio</span>{% endif %}{% else %}<span class="badge theme-secondary">Non disponibile</span>{% endif %}</td>
+          {% else %}
+            <td class="piattaforme__a-posto">–</td><td class="piattaforme__a-posto">–</td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="fg-2">{% if quadro.lettura.letta_il %}Server letto il {{ quadro.lettura.letta_il|date:"d/m/Y H:i" }}. {% endif %}Ultime versioni controllate{% if quadro.controllo.controllato_il %} il {{ quadro.controllo.controllato_il|date:"d/m/Y H:i" }}{% else %}: mai{% endif %}.</p>
+  <h2 class="fs-xl mt-7">I tuoi avvisi</h2>
+  <p>{% if avvisi_accesi %}Ricevi un'email il sabato mattina se c'è qualcosa di nuovo, e subito se manca un backup da più di 2 giorni.{% else %}Non ricevi avvisi sullo stato delle piattaforme.{% endif %}</p>
+  <form method="post">{% csrf_token %}{% if avvisi_accesi %}<button name="avvisi" value="spenti" class="btn-outline theme-secondary">Spegni gli avvisi</button>{% else %}<button name="avvisi" value="accesi" class="btn-outline theme-primary">Accendi gli avvisi</button>{% endif %}</form>
+{% endblock %}
