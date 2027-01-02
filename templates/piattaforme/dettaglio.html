@@ -54,6 +54,11 @@
     </details>
   {% endif %}
   {% if riga.piattaforma.sul_server and riga.applicativi is None %}<p>Applicativi: non disponibili.</p>{% endif %}
-  {% include "anagrafica/_storico.html" %}
+  <h2 class="fs-xl mt-7">Storico</h2>
+  {% if storico %}
+    <ul class="list-group">{% for s in storico %}<li class="list-group-item">{{ s.descrizione }}<small class="d-block fg-2">{{ s.quando|date:"d/m/Y H:i" }}{% if s.utente %}, {{ s.utente.nome_visibile }}{% endif %}</small></li>{% endfor %}</ul>
+  {% else %}
+    <p class="fg-2">Nessuna modifica registrata.</p>
+  {% endif %}
 {% endblock %}
 {% block extra_js %}{{ block.super }}<script src="{% static 'timone/js/copia.js' %}" defer></script>{% endblock %}

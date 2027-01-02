@@ -5,9 +5,14 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 ## Non rilasciato
 
+## v1.4.1 — 2027-01-02
+
+Nessuna variabile nuova in `.env`. Chi non ha ancora installato la v1.4.0 segua anche il suo passo a mano.
+
 ### Correzioni
 
 - Aggiornamenti: il nome di chi ha chiesto un aggiornamento lo vedono solo gli amministratori, non il ruolo tecnico.
+- Piattaforme: nello storico c'è il nome della persona e non la sua email.
 
 ## v1.4.0 — 2027-01-02
 

@@ -118,6 +118,8 @@ def test_me_ne_occupo_io(entra, crea_utente, indietro):
     dati = {"azione": "prendi", "voce": "redis", "versione": "8.8.6"}
     testo = entra(tecnico).post(PLANCIA, dati, follow=True).content.decode()
     assert f"Se ne occupa <strong>{tecnico.nome_visibile}" in testo
+    assert "presa in carico" in testo and testo.count(tecnico.nome_visibile) >= 2
+    assert tecnico.email not in testo.partition("<main")[2].partition("</main>")[0]
     with pytest.raises(ValidationError):
         servizi.prendi(*REDIS, utente=altro)
     servizi.lascia(*REDIS, utente=altro)
