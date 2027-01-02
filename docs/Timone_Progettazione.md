@@ -369,7 +369,8 @@ più di 2 giorni. A tecnici e amministratori; ognuno può spegnerle. Gli avvisi 
 
 **Da dove arrivano i dati.** Uno script sul server, con l'utente `agesci`, scrive ogni ora un file che Timone legge
 soltanto. Timone non ha accesso a Docker né alle cartelle delle altre piattaforme; l'elenco di queste sta sul server. Il
-file contiene solo versioni e date, mai variabili o segreti.
+file contiene solo versioni e date, mai variabili o segreti. I cinque progetti stanno in `/opt` e `agesci` li
+legge: confermato da Andrea in produzione il 02/01/2027.
 
 **Il ruolo.** `TECNICO` arriva dal gruppo `tecnici` di Sestante, si somma agli altri e non apre soci, note spese, bilanci,
 ruoli né impersonificazione. Timone non lo assegna. Vede il quadro e può avviare gli aggiornamenti; l'amministratore può
@@ -998,7 +999,6 @@ personali che cambiano una regola. Alla fine di ogni fase si aggiornano la tabel
 | V-30 | Il solo ruolo Groups Admin basta per creare, modificare membri e impostazioni? La guida di Hirpinia lo prevede | F9 | prova prima di accendere |
 | V-31 | Casella della segreteria proprietaria dei gruppi | F9 | gruppi spenti |
 | V-32 | htmx, ed eventuale editor di testo, con la CSP senza `eval` | F0 | verificare sulla versione installata |
-| V-39 | I cinque progetti sono sullo stesso server, in `/opt`, leggibili da `agesci`? | D-81 | «non disponibile» |
 | V-40 | Plancia e Tana rileggono i gruppi a ogni conferma dell'identità? Cosa vede lì chi ha solo il ruolo tecnico? | D-81 | ruolo non ancora aperto |
 
 ---
