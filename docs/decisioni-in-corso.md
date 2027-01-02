@@ -135,3 +135,6 @@ Scelte fatte da F1 a F10 dove la specifica non dava una risposta. Quelle in sosp
 | D-81 | Backup mai letto | Non parte l'avviso immediato, perché non si sa da quanto manca: lo dice l'email del sabato, come quando il server non manda più i dati | `piattaforme/avvisi.py` |
 | D-81 | Presa in carico | La può togliere chiunque abbia accesso alla pagina, perché chi se ne occupava può non essere disponibile | `lascia` in `piattaforme/servizi.py` |
 | D-81 | Impersonificazione | La segreteria non può entrare al posto di un tecnico; entrando al posto di un altro «Piattaforme» è chiusa | `rango` ed `e_tecnico` in `accounts/permessi.py` |
+| D-81 | «Controlla ora»: ultime versioni pubblicate | Si ricontrollano al massimo ogni 10 minuti, per i limiti di GitHub; il server si rilegge ogni volta | `controlla_a_richiesta` in `piattaforme/fonti.py` |
+| D-81 | «Controlla ora»: attesa del server | Al massimo 2 minuti, poi la pagina lo dice | `_lettura_chiesta` in `piattaforme/views.py` |
+| D-81 | «Controlla ora»: richiesta al server | Un file vuoto: Timone può solo chiedere la lettura, non scegliere che cosa eseguire | `chiedi_lettura` in `piattaforme/server.py` |
