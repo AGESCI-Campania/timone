@@ -175,13 +175,6 @@ rimuovi_aggiornamenti_systemd() {
 # Da aggiorna.sh: se è installato e una release ha cambiato le unit, dice come aggiornarle.
 allinea_aggiornamenti_systemd() {
 	local cartella="/etc/systemd/system" tmp
-	# Primo aggiornamento dalla v1.3.3: a guidarlo è il vecchio aggiorna.sh, che non conosce lo
-	# stato delle piattaforme ma chiama questa funzione dopo aver caricato il file nuovo.
-	# Si può togliere quando nessun server è più alla v1.3.3 o precedente.
-	if [[ -z "${STATO_PIATTAFORME_GESTITO:-}" ]]; then
-		installa_stato_systemd || avviso "Timer dello stato delle piattaforme non installato."
-		leggi_stato_piattaforme
-	fi
 	[[ -f "$cartella/timone-aggiorna.path" ]] || return 0
 	tmp="$(mktemp -d)"
 	unita_aggiornamenti "$tmp"

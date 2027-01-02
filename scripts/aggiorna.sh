@@ -31,9 +31,6 @@ source scripts/_comune.sh
 source scripts/_timone.sh
 
 CONFERMA=true
-# Lo stato delle piattaforme lo gestisce questo script (vedi allinea_aggiornamenti_systemd)
-# shellcheck disable=SC2034  # usata in _timone.sh
-STATO_PIATTAFORME_GESTITO=1
 VERSIONE=""
 STATO_FILE=""
 ID_RICHIESTA="null"

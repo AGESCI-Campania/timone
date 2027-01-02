@@ -405,23 +405,3 @@ def test_la_cartella_esiste_gia_al_checkout():
     ignora = (RADICE / ".gitignore").read_text()
     assert "\n/stato-piattaforme/*\n!/stato-piattaforme/.gitkeep\n" in ignora
     assert os.access(RADICE / "scripts" / "stato-piattaforme.sh", os.X_OK)
-
-
-@pytest.mark.parametrize(("gestito", "chiamate"), [("", "installa\nleggi\n"), ("1", "")])
-def test_al_primo_aggiornamento_ci_pensa_il_vecchio_script(gestito, chiamate):
-    """aggiorna.sh della v1.3.3 chiama solo allinea_aggiornamenti_systemd."""
-    comandi = f"""
-        set -euo pipefail
-        source scripts/_comune.sh
-        source scripts/_timone.sh
-        installa_stato_systemd() {{ echo installa; }}
-        leggi_stato_piattaforme() {{ echo leggi; }}
-        STATO_PIATTAFORME_GESTITO={gestito}
-        allinea_aggiornamenti_systemd
-    """
-    esito = subprocess.run(
-        ["bash", "-c", comandi], cwd=RADICE, capture_output=True, text=True, check=True
-    )
-    # Dove le unit dell'aggiornamento dal web sono installate, seguono altri messaggi
-    assert esito.stdout.startswith(chiamate)
-    assert ("installa" in esito.stdout) == bool(chiamate)

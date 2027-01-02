@@ -5,6 +5,13 @@ mostrare le novità). Le variabili nuove di `.env.template` vanno indicate qui.
 
 ## Non rilasciato
 
+Nessuna variabile nuova in `.env` e nessun passo a mano.
+
+### Manutenzione
+
+- Script: tolto il passaggio provvisorio per l'aggiornamento dalla v1.3.3. Chi parte da quella versione o da una
+  precedente attivi la lettura delle piattaforme con il comando di `docs/installazione.md` § 13.
+
 ## v1.5.0 — 2027-01-02
 
 Nessuna variabile nuova in `.env`. **Un passo a mano**, per un utente sudoer: attivare «Controlla ora» con il comando
