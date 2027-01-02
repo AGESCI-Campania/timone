@@ -13,9 +13,14 @@ from django.contrib.messages.storage.fallback import FallbackStorage
 from django.contrib.sessions.backends.db import SessionStore
 from django.test import RequestFactory
 from django.urls import reverse
+from django.utils import timezone
 from PIL import Image
 
-from timone.accounts.adapters import TimoneMFAAdapter, TimoneSocialAccountAdapter
+from timone.accounts.adapters import (
+    TimoneMFAAdapter,
+    TimoneSocialAccountAdapter,
+    lettura_gruppi,
+)
 from timone.accounts.models import Ruolo, User
 from timone.anagrafica.models import Incarico, TipoIncarico
 from timone.core.models import Storico
@@ -44,14 +49,15 @@ def sestante(settings):
     }
 
 
-def accedi(email, *, uid="sub-1", gruppi=(), process="login", **claims):
+def accedi(email, *, uid="sub-1", gruppi=(), process="login", richiesta=None, **claims):
     """Come il ritorno da Sestante, dopo lo scambio dei token. -> (richiesta, risposta)."""
     from django.contrib.auth.models import AnonymousUser
 
-    richiesta = RequestFactory().get("/accounts/oidc/sestante/login/callback/")
-    richiesta.session = SessionStore()
-    richiesta.user = AnonymousUser()
-    richiesta._messages = FallbackStorage(richiesta)
+    if richiesta is None:
+        richiesta = RequestFactory().get("/accounts/oidc/sestante/login/callback/")
+        richiesta.session = SessionStore()
+        richiesta.user = AnonymousUser()
+        richiesta._messages = FallbackStorage(richiesta)
     userinfo = {"sub": uid, "email": email, "name": "Anna Rossi", "groups": list(gruppi), **claims}
     with context.request_context(richiesta):
         provider = TimoneSocialAccountAdapter(richiesta).get_provider(richiesta, "sestante")
@@ -283,3 +289,18 @@ def test_avvio_verso_sestante(client, monkeypatch):
     assert parametri["redirect_uri"][0].endswith("/accounts/oidc/sestante/login/callback/")
     assert parametri["code_challenge_method"] == ["S256"]
     assert set(parametri["scope"][0].split()) == {"openid", "profile", "email", "avatar"}
+
+
+def test_ripassando_da_sestante_la_sessione_resta_e_si_rinnova():
+    """«Conferma con SSO»: si è già entrati, e i gruppi si rileggono (D-82)."""
+    prima = timezone.now()
+    richiesta, _ = accedi("anna@example.org", gruppi=["segreteria"])
+    utente = User.objects.get()
+    assert utente.gruppi_letti_il >= prima
+    prova = richiesta.session["account_authentication_methods"][0]
+    richiesta.session["account_authentication_methods"] = [{**prova, "at": 0}]
+    assert lettura_gruppi(richiesta, utente) == 0
+    _, risposta = accedi("anna@example.org", gruppi=["segreteria"], richiesta=richiesta)
+    assert risposta.headers["Location"] == "/"
+    assert lettura_gruppi(richiesta, utente) >= prima.timestamp()
+    assert tipi(utente) == {"SEGRETERIA"}

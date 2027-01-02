@@ -22,7 +22,7 @@ DOMINIO_ANONIMO = "@timone.invalid"
 def ha_ruoli(capo: Capo) -> bool:
     """Chi ha ancora un ruolo usa Timone: i suoi dati restano."""
     utente = User.objects.filter(capo=capo).first()
-    return utente is not None and utente.ruoli.attivi().exists()
+    return utente is not None and utente.ruoli.anche_sospesi().exists()
 
 
 def anonimizza_account(capo: Capo) -> None:
@@ -44,6 +44,7 @@ def _togli_dati(utente: User) -> None:
     utente.email = f"anonimo-{utente.pk}{DOMINIO_ANONIMO}"
     utente.first_name = utente.last_name = utente.email_avvisi = utente.email_avvisi_in_attesa = ""
     utente.foto_impronta = ""
+    utente.gruppi_letti_il = None
     utente.is_active = False
     utente.save()
 

@@ -16,7 +16,12 @@
 <body>
   <main>
     <h1>Accesso non consentito</h1>
+    {% if conferma %}
+    <p>Per usare i permessi del tuo ruolo ({{ conferma.ruoli }}) devi confermare di nuovo l'accesso.</p>
+    <p><a href="{{ conferma.indirizzo }}">Conferma con SSO AGESCI Campania</a></p>
+    {% else %}
     <p>Il tuo account non può aprire questa pagina.</p>
+    {% endif %}
     <p>Se pensi che sia un errore, scrivi alla Segreteria regionale.</p>
     <p><a href="/">Vai alla pagina iniziale</a></p>
   </main>

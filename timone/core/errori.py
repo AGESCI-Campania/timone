@@ -35,7 +35,10 @@ def pagina_manutenzione(request: HttpRequest, messaggio: str) -> HttpResponse:
 
 
 def accesso_negato(request: HttpRequest, exception: Exception) -> HttpResponse:
-    return pagina_statica(request, "403.html", 403)
+    """A chi ha un ruolo globale non più valido nella sessione dice come riaverlo (D-82)."""
+    from .impostazioni import conferma_ruoli
+
+    return pagina_statica(request, "403.html", 403, conferma=conferma_ruoli(request))
 
 
 def csrf_non_valido(request: HttpRequest, reason: str = "") -> HttpResponse:

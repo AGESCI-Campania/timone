@@ -56,6 +56,8 @@ class User(AbstractUser):
     # Immagine arrivata da Sestante, già ridotta e ricodificata; l'impronta è dell'originale
     foto = models.FileField(upload_to="foto/", blank=True)
     foto_impronta = models.CharField(max_length=64, blank=True, editable=False)
+    # Ultimo accesso con Sestante, cioè ultima lettura dei gruppi (D-82)
+    gruppi_letti_il = models.DateTimeField(null=True, blank=True, editable=False)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS: ClassVar[list[str]] = []
@@ -94,10 +96,23 @@ class User(AbstractUser):
         return self.email_avvisi or self.email
 
 
+# Senza una nuova lettura dei gruppi un ruolo globale è sospeso, anche per le email (D-82)
+SOSPENSIONE = datetime.timedelta(days=30)
+
+
 class RuoloQuerySet(models.QuerySet["Ruolo"]):
     def attivi(self, giorno: datetime.date | None = None) -> RuoloQuerySet:
-        """Non chiusi e nel periodo. Una delega vale solo finché vale il ruolo di chi delega, anche
-        prima che il lavoro notturno la chiuda."""
+        """Quelli che danno permessi ed email. Nelle pagine i ruoli globali hanno un limite in più,
+        che dipende dalla sessione: lo applica `permessi.ruoli`."""
+        return self.anche_sospesi(giorno).filter(
+            ~models.Q(origine="SESTANTE")
+            | models.Q(utente__gruppi_letti_il__gt=timezone.now() - SOSPENSIONE)
+        )
+
+    def anche_sospesi(self, giorno: datetime.date | None = None) -> RuoloQuerySet:
+        """Non chiusi e nel periodo, compresi i ruoli globali sospesi: per proteggere l'account e per
+        mostrarli, mai per dare permessi. Una delega vale solo finché vale il ruolo di chi delega,
+        anche prima che il lavoro notturno la chiuda."""
         giorno = giorno or timezone.localdate()
 
         def vale(prefisso: str = "") -> models.Q:
@@ -182,6 +197,14 @@ class Ruolo(models.Model):
 
     def __str__(self) -> str:
         return self.get_tipo_display()
+
+    @property
+    def sospeso(self) -> bool:
+        """Ruolo globale con i gruppi non riletti da troppo tempo: torna al prossimo accesso."""
+        letti = self.utente.gruppi_letti_il
+        return self.origine == self.Origine.SESTANTE and (
+            letti is None or letti <= timezone.now() - SOSPENSIONE
+        )
 
 
 class InvitoSestante(models.Model):

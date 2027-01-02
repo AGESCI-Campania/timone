@@ -85,7 +85,7 @@ def profilo(request: HttpRequest) -> HttpResponse:
             form.add_error("email", errore)
     contesto = {
         "form": form,
-        "ruoli": utente.ruoli.attivi().select_related("centro", "delegato_da__utente__capo"),
+        "ruoli": utente.ruoli.anche_sospesi().select_related("centro", "delegato_da__utente__capo"),
         "puo_delegare": bool(ruoli.delegabili(utente)),
         "dispositivi": IscrizionePush.objects.filter(utente=utente),
         "push_configurate": push_configurate(),

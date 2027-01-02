@@ -181,12 +181,12 @@ def aggiornamenti(request: HttpRequest) -> HttpResponse:
         try:
             if azione == "controlla":
                 aggiorna.controlla_release()
+            elif azione in ("annulla", "aggiorna") and not recente:
+                raise ValidationError("Prima conferma la tua identità.")
             elif azione == "annulla":
                 aggiorna.annulla(request.user)
                 messages.success(request, "Aggiornamento annullato.")
             elif azione == "aggiorna":
-                if not recente:
-                    raise ValidationError("Prima conferma la tua identità.")
                 aggiorna.richiedi(request.user, request.POST.get("versione", ""))
                 messages.success(request, "Aggiornamento richiesto.")
         except ValidationError as errore:

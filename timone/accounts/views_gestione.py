@@ -34,7 +34,7 @@ def _numeri_degli_accessi() -> list[tuple[int, str, str, str, str]]:
     """Riquadri di «Utenti e ruoli»: (numero, etichetta, indirizzo, icona, tono)."""
     richieste_aperte = RichiestaAccesso.objects.filter(stato="APERTA").count()
     da_invitare = inviti_da_sistemare().count()
-    con_ruolo = User.objects.filter(pk__in=Ruolo.objects.attivi().values("utente")).count()
+    con_ruolo = User.objects.filter(pk__in=Ruolo.objects.anche_sospesi().values("utente")).count()
     elenco = reverse("accounts:utenti")
     return [
         (
@@ -79,13 +79,15 @@ def utenti(request: HttpRequest) -> HttpResponse:
             | Q(capo__cognome__icontains=parola)
         )
     if mostra == "ruoli":
-        elenco = elenco.filter(pk__in=Ruolo.objects.attivi().values("utente"))
+        elenco = elenco.filter(pk__in=Ruolo.objects.anche_sospesi().values("utente"))
     elif mostra == "inviti":
         elenco = elenco.filter(invito__in=inviti_da_sistemare())
     pagina = Paginator(elenco, 50).get_page(request.GET.get("pagina"))
     attivi: dict[int, list[Ruolo]] = {}
     for ruolo in (
-        Ruolo.objects.attivi().filter(utente__in=[u.pk for u in pagina]).select_related("centro")
+        Ruolo.objects.anche_sospesi()
+        .filter(utente__in=[u.pk for u in pagina])
+        .select_related("centro", "utente")
     ):
         attivi.setdefault(ruolo.utente_id, []).append(ruolo)
     righe = [(u, attivi.get(u.pk, [])) for u in pagina]
@@ -161,7 +163,9 @@ def utente(request: HttpRequest, pk: int) -> HttpResponse:
         "invito": InvitoSestante.objects.filter(utente=persona)
         .select_related("richiesto_da")
         .first(),
-        "attivi": persona.ruoli.attivi().select_related("centro", "delegato_da__utente__capo"),
+        "attivi": persona.ruoli.anche_sospesi().select_related(
+            "centro", "delegato_da__utente__capo"
+        ),
         "ruoli": persona.ruoli.select_related("centro", "delegato_da__utente__capo").order_by(
             "-dal", "-pk"
         ),

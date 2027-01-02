@@ -53,9 +53,19 @@ class TimoneAccountAdapter(DefaultAccountAdapter):
 def sessione_da_sestante(request: Any, utente: Any) -> bool:
     """La sessione è stata aperta con Sestante (contratto § 6.4): conta il metodo usato ora, non
     l'esistenza di un account collegato."""
-    return any(
-        prova.get("method") == "socialaccount" and prova.get("provider") == SESTANTE
-        for prova in get_authentication_records(request, utente)
+    return lettura_gruppi(request, utente) is not None
+
+
+def lettura_gruppi(request: Any, utente: Any) -> float | None:
+    """Quando, in questa sessione, Sestante ha mandato i gruppi di `utente`; None = mai. Conta il
+    metodo usato davvero: chi è entrato in un altro modo non ha ruoli globali (D-82)."""
+    return max(
+        (
+            float(prova.get("at") or 0)
+            for prova in get_authentication_records(request, utente)
+            if prova.get("method") == "socialaccount" and prova.get("provider") == SESTANTE
+        ),
+        default=None,
     )
 
 

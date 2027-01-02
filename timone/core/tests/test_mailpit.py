@@ -362,9 +362,9 @@ def test_niente_intestazioni_di_mailpit_al_ritorno(admin, servizio):
         {"Origin": "http://testserver", "Sec-Fetch-Site": "same-site"},
     ],
 )
-def test_si_modifica_solo_dalla_stessa_origine(crea_utente, servizio, intestazioni):
+def test_si_modifica_solo_dalla_stessa_origine(crea_utente, entra, servizio, intestazioni):
     client = Client(enforce_csrf_checks=True)
-    client.force_login(crea_utente("ADMIN"), backend="timone.accounts.backends.SestanteBackend")
+    client.cookies = entra(crea_utente("ADMIN")).cookies
     indirizzo, corpo = RADICE + "api/v1/messages", json.dumps({"IDs": [ID]})
     opzioni = {"data": corpo, "content_type": "application/json"}
     assert client.delete(indirizzo, headers=intestazioni, **opzioni).status_code == 403

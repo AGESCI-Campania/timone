@@ -26,7 +26,7 @@
           <tr>
             <td><a href="{% url 'accounts:utente' u.pk %}">{{ u.nome_visibile }}</a></td>
             <td>{{ u.email }}</td>
-            <td>{% for r in ruoli %}{{ r.get_tipo_display }}{% if r.centro %} ({{ r.centro }}){% endif %}{% if r.origine == "DELEGA" %}, delega{% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+            <td>{% for r in ruoli %}{{ r.get_tipo_display }}{% if r.centro %} ({{ r.centro }}){% endif %}{% if r.origine == "DELEGA" %}, delega{% endif %}{% if r.sospeso %} (sospeso){% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
             <td>{% if not u.is_active %}<span class="badge theme-danger">Disattivato</span>{% elif u.is_superuser %}Account di emergenza{% elif u.last_login %}Ultimo accesso {{ u.last_login|date:"d/m/Y" }}{% elif u.invito %}{% if u.invito.da_sistemare %}<span class="badge theme-warning">{% if u.invito.stato == "INVIATO" %}Invito scaduto{% else %}{{ u.invito }}{% endif %}</span>{% else %}Invito: {{ u.invito|lower }}{% endif %}{% else %}Mai entrato{% endif %}</td>
           </tr>
         {% endfor %}

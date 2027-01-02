@@ -29,8 +29,8 @@ from timone.core import configurazione, posta
 from timone.core.notifiche import Avviso, avvisa
 from timone.core.storico import registra
 
-from .models import InvitoSestante, RichiestaAccesso, User
-from .permessi import chi_agisce, e_amministratore
+from .models import InvitoSestante, RichiestaAccesso, Ruolo, User
+from .permessi import chi_agisce, e_amministratore, ruoli_da_proteggere
 
 log = logging.getLogger("timone.inviti")
 
@@ -60,8 +60,6 @@ class Accesso:
 
 def segreteria() -> list[User]:
     """Chi riceve gli avvisi della segreteria; se non c'è nessuno, gli amministratori."""
-    from .models import Ruolo
-
     for tipo in (Ruolo.Tipo.SEGRETERIA, Ruolo.Tipo.ADMIN):
         pk = Ruolo.objects.attivi().filter(tipo=tipo).values("utente")
         if utenti := list(User.objects.filter(pk__in=pk, is_active=True).select_related("capo")):
@@ -92,7 +90,7 @@ def assicura_accesso(
     # Il proprio collegamento lo cambia un'altra persona, quello di un amministratore solo un pari
     if utente and (
         utente.pk in chi_agisce(richiesto_da)
-        or (e_amministratore(utente) and not e_amministratore(richiesto_da))
+        or (Ruolo.Tipo.ADMIN in ruoli_da_proteggere(utente) and not e_amministratore(richiesto_da))
     ):
         raise EmailGiaUsata
     if utente is None:

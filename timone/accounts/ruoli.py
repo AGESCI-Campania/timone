@@ -82,7 +82,9 @@ def allinea_ruoli_globali(utente: User, gruppi: Iterable[Any]) -> None:
             _chiudi(ruolo, None, "tolto su Sestante")
     for tipo in voluti - presenti:
         _apri(None, utente=utente, tipo=tipo, origine=O.SESTANTE)
-    utente.__dict__.pop("_ruoli_attivi", None)
+    utente.gruppi_letti_il = timezone.now()
+    utente.save(update_fields=["gruppi_letti_il"])
+    utente.__dict__.pop("_ruoli_letti", None)
 
 
 def chiudi_globali(utente: User, motivo: str) -> None:

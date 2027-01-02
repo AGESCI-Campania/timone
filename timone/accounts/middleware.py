@@ -22,6 +22,7 @@ from hijack.signals import hijack_ended, hijack_started
 
 from timone.core.storico import registra
 
+from .adapters import lettura_gruppi
 from .models import User
 from .permessi import puo_impersonare
 
@@ -37,6 +38,8 @@ VISTE_LIBERE = {
 }
 # Nella sessione che ha attivato il TOTP (per farlo ha inserito un codice valido)
 TOTP_ATTIVATO_QUI = "totp_attivato_qui"
+# [utente, momento]: hijack apre una sessione nuova e perde le prove di accesso di chi la usa
+LETTURA_CONSERVATA = "lettura_gruppi"
 
 
 @receiver(authenticator_added)
@@ -55,14 +58,31 @@ def secondo_fattore_superato(request: HttpRequest) -> bool:
 # --- Impersonificazione -------------------------------------------------------------------
 
 
+def _conserva_lettura(request: HttpRequest, chi: Any, letta_in: Any) -> None:
+    """Il tempo già passato continua a contare: entrare e uscire non allunga la durata."""
+    lettura = getattr(letta_in, "lettura_gruppi", None)
+    if lettura is not None:
+        request.session[LETTURA_CONSERVATA] = [chi.pk, lettura]
+
+
+def _lettura(request: HttpRequest, chi: Any) -> float | None:
+    conservata = request.session.get(LETTURA_CONSERVATA)
+    vista = lettura_gruppi(request, chi)
+    if conservata and conservata[0] == chi.pk:
+        return max(conservata[1], vista or 0)
+    return vista
+
+
 @receiver(hijack_started)
-def _registra_inizio(hijacker: Any, hijacked: Any, **kwargs: Any) -> None:
+def _registra_inizio(request: HttpRequest, hijacker: Any, hijacked: Any, **kwargs: Any) -> None:
     registra("impersonificazione.inizio", hijacked, utente=hijacker)
+    _conserva_lettura(request, hijacker, hijacker)
 
 
 @receiver(hijack_ended)
 def _registra_fine(request: HttpRequest, hijacker: Any, hijacked: Any, **kwargs: Any) -> None:
     registra("impersonificazione.fine", hijacked, utente=hijacker)
+    _conserva_lettura(request, hijacker, getattr(hijacked, "utente_reale", None))
     if hijacker.is_superuser:
         # hijack apre una sessione nuova: il codice l'aveva superato quella di partenza
         request.session[TOTP_ATTIVATO_QUI] = True
@@ -76,7 +96,9 @@ def _registra_uscita(request: HttpRequest, user: Any, **kwargs: Any) -> None:
 
 class ImpersonificazioneMiddleware:
     """Mette in `request.user.utente_reale` chi sta agendo davvero e ricontrolla a ogni richiesta
-    che possa ancora farlo: un ruolo revocato chiude anche l'impersonificazione in corso."""
+    che possa ancora farlo: un ruolo revocato, sospeso o scaduto nella sessione chiude anche
+    l'impersonificazione in corso. Mette anche, in `lettura_gruppi`, quando questa sessione ha letto i
+    gruppi di Sestante: senza, `permessi` non fa valere i ruoli globali."""
 
     def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
         self.get_response = get_response
@@ -85,10 +107,14 @@ class ImpersonificazioneMiddleware:
         storia = request.session.get("hijack_history")
         if storia and request.user.is_authenticated:
             reale = User.objects.filter(pk=storia[0], is_active=True).first()
+            if reale is not None:
+                reale.lettura_gruppi = _lettura(request, reale)  # type: ignore[attr-defined]
             if len(storia) != 1 or reale is None or not puo_impersonare(reale, request.user):
                 logout(request)
                 return HttpResponseRedirect(reverse("account_login"))
             request.user.utente_reale = reale  # type: ignore[union-attr, attr-defined]
+        elif request.user.is_authenticated:
+            request.user.lettura_gruppi = _lettura(request, request.user)  # type: ignore[union-attr, attr-defined]
         return self.get_response(request)
 
 

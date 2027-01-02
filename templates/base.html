@@ -49,6 +49,11 @@
       </form>
     </div>
   {% endif %}
+  {% if conferma_ruoli %}
+    <div class="alert theme-warning mb-5" role="status">
+      <p>Per usare i permessi del tuo ruolo ({{ conferma_ruoli.ruoli }}) conferma di nuovo l'accesso: <a href="{{ conferma_ruoli.indirizzo }}">conferma con SSO AGESCI Campania</a>.</p>
+    </div>
+  {% endif %}
   {{ block.super }}
 {% endblock %}
 

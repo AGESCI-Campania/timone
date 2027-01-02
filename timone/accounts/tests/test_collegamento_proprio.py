@@ -1,5 +1,7 @@
 """Nessuno cambia il proprio collegamento a un capo, nemmeno per vie traverse (D-07, D-66)."""
 
+import time
+
 import pytest
 from django.core.exceptions import ValidationError
 from django.urls import reverse
@@ -18,7 +20,9 @@ def senza_capo(crea_utente):
         utente = crea_utente(tipo)
         utente.capo = None
         utente.save()
-        return User.objects.get(pk=utente.pk)
+        riletto = User.objects.get(pk=utente.pk)
+        riletto.__dict__["lettura_gruppi"] = time.time()  # entrato da poco con Sestante
+        return riletto
 
     return crea
 

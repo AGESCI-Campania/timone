@@ -29,7 +29,7 @@
         <h2 class="fs-lg">{{ ultima.versione }}: {{ ultima.get_stato_display }}</h2>
         {% if ultima.percentuale is not None %}<progress class="w-100" max="100" value="{{ ultima.percentuale }}">{{ ultima.percentuale }}%</progress>{% endif %}
         <p>{{ ultima.messaggio }}</p>
-        {% if in_corso.stato == "IN_ATTESA" %}<form method="post">{% csrf_token %}<button name="azione" value="annulla" class="btn-outline theme-danger">Annulla la richiesta</button></form>{% endif %}
+        {% if in_corso.stato == "IN_ATTESA" %}{% if recente %}<form method="post">{% csrf_token %}<button name="azione" value="annulla" class="btn-outline theme-danger">Annulla la richiesta</button></form>{% else %}<p>Per annullare devi essere entrato da meno di 5 minuti: <a href="{% url 'account_logout' %}">esci</a> e rientra.</p>{% endif %}{% endif %}
         {% if ultima.log %}<details><summary>Registro</summary><pre>{{ ultima.log }}</pre></details>{% endif %}
       </div></div>
     {% endif %}

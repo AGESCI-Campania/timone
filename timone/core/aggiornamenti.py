@@ -30,6 +30,8 @@ from django.http import HttpRequest
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
+from timone.accounts.adapters import lettura_gruppi
+
 from .models import ReleaseGitHub, RichiestaAggiornamento
 from .storico import registra
 
@@ -154,10 +156,15 @@ def _leggi_stato() -> dict[str, Any]:
 
 
 def autenticazione_recente(request: HttpRequest) -> bool:
-    """Accesso negli ultimi 5 minuti (limite di allauth). Mai durante un'impersonificazione."""
+    """Identità confermata negli ultimi 5 minuti (limite di allauth). Mai durante
+    un'impersonificazione. Con un ruolo globale vale solo un passaggio da Sestante, che rilegge i
+    gruppi (D-82); il superutente di emergenza rifà il suo accesso."""
     if getattr(request.user, "utente_reale", None):
         return False
     adesso = time.time()
+    if not request.user.is_superuser:  # type: ignore[union-attr]
+        lettura = lettura_gruppi(request, request.user)
+        return lettura is not None and adesso - lettura < allauth_settings.REAUTHENTICATION_TIMEOUT
     return any(
         adesso - float(prova.get("at") or 0) < allauth_settings.REAUTHENTICATION_TIMEOUT
         for prova in get_authentication_records(request, request.user)  # type: ignore[arg-type]

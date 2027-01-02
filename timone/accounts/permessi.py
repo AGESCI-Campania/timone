@@ -5,6 +5,7 @@ oggetti sta in una sola funzione per oggetto (`visibili(utente)`) nel modulo che
 usa queste. Un permesso nuovo non specificato va solo all'amministratore.
 """
 
+import time
 from collections.abc import Callable
 from functools import wraps
 from typing import Any
@@ -20,13 +21,64 @@ T = Ruolo.Tipo
 GRUPPO_GESTIONE_ACCOUNT = "gestione-utenti"  # gruppo di Sestante (D-79)
 
 
+# I ruoli globali valgono solo in una sessione aperta con Sestante, per questo tempo (D-82)
+DURATA_GLOBALI = 4 * 60 * 60  # secondi dall'ultima lettura dei gruppi
+
+
+def _letti(utente: Any) -> tuple[Ruolo, ...]:
+    """Ruoli non chiusi, sospesi compresi. Una volta per richiesta: l'utente è nuovo ogni volta."""
+    if not hasattr(utente, "_ruoli_letti"):
+        utente._ruoli_letti = tuple(utente.ruoli.anche_sospesi())
+    return utente._ruoli_letti
+
+
+def _globali_in_sessione(utente: Any) -> bool:
+    """`lettura_gruppi` la scrive il middleware dalla sessione: dove manca, i ruoli globali non
+    valgono. Entrando al posto di un altro conta la sessione di chi agisce davvero."""
+    if getattr(utente, "_fuori_sessione", False):
+        return True
+    chi = getattr(utente, "utente_reale", None) or utente
+    if chi is not utente and chi.is_superuser:
+        return True
+    lettura = getattr(chi, "lettura_gruppi", None)
+    return lettura is not None and time.time() - lettura < DURATA_GLOBALI
+
+
+def fuori_sessione(utente: Any) -> Any:
+    """Per le email dello scheduler, che dicono a ciascuno che cosa lo aspetta: lì non c'è una sessione
+    e conta solo la sospensione dopo 30 giorni. Mai con `request.user`."""
+    utente._fuori_sessione = True
+    return utente
+
+
 def ruoli(utente: Any) -> frozenset[str]:
-    """Tipi di ruolo attivi oggi. Letti una volta per richiesta (l'utente è nuovo ogni volta)."""
+    """Tipi di ruolo che danno permessi adesso, a chi sta usando Timone."""
     if not getattr(utente, "is_authenticated", False) or not utente.is_active:
         return frozenset()
-    if not hasattr(utente, "_ruoli_attivi"):
-        utente._ruoli_attivi = frozenset(utente.ruoli.attivi().values_list("tipo", flat=True))
-    return utente._ruoli_attivi
+    globali = _globali_in_sessione(utente)
+    return frozenset(
+        r.tipo
+        for r in _letti(utente)
+        if r.origine != Ruolo.Origine.SESTANTE or (globali and not r.sospeso)
+    )
+
+
+def ruoli_da_proteggere(utente: Any) -> frozenset[str]:
+    """Anche quelli sospesi, scaduti nella sessione o di un account disattivato: per decidere chi può
+    agire su questa persona, mai che cosa può fare lei (D-82)."""
+    return frozenset(r.tipo for r in _letti(utente))
+
+
+def da_confermare(utente: Any) -> list[Ruolo]:
+    """Ruoli globali che tornano a valere ripassando da Sestante."""
+    if (
+        not getattr(utente, "is_authenticated", False)
+        or not utente.is_active
+        or getattr(utente, "utente_reale", None)
+    ):
+        return []
+    validi = ruoli(utente)
+    return [r for r in _letti(utente) if r.tipo not in validi]
 
 
 def _ha(utente: Any, *tipi: str) -> bool:
@@ -129,18 +181,27 @@ def chi_agisce(utente: Any) -> frozenset[int]:
     return frozenset(u.pk for u in (utente, reale) if u is not None and u.pk)
 
 
-def rango(utente: Any) -> int:
+def _rango(utente: Any, tipi: frozenset[str]) -> int:
     """Chi autorizza le note sta sopra la segreteria, che le verifica: altrimenti la segreteria,
     entrando al posto di un Incaricato, farebbe da sola entrambi i passaggi. Lo stesso per chi ha il
     ruolo tecnico, che apre pagine chiuse alla segreteria."""
     if utente.is_superuser:
         return 5
-    tipi = ruoli(utente)
     if T.ADMIN in tipi:
         return 4
     if tipi & {T.IRO, T.RR, T.TECNICO}:
         return 3
     return 2 if T.SEGRETERIA in tipi else 1
+
+
+def rango(attore: Any) -> int:
+    """Di chi agisce: solo i ruoli che valgono adesso."""
+    return _rango(attore, ruoli(attore))
+
+
+def rango_da_proteggere(bersaglio: Any) -> int:
+    """Di chi subisce l'azione: anche i ruoli sospesi o scaduti."""
+    return _rango(bersaglio, ruoli_da_proteggere(bersaglio))
 
 
 def puo_impersonare(attore: Any, bersaglio: Any) -> bool:
@@ -152,7 +213,7 @@ def puo_impersonare(attore: Any, bersaglio: Any) -> bool:
         and bersaglio.is_active
         and not bersaglio.is_superuser
         and bersaglio.pk != attore.pk
-        and rango(bersaglio) <= rango(attore)
+        and rango_da_proteggere(bersaglio) <= rango(attore)
     )
 
 
@@ -166,5 +227,5 @@ def puo_gestire(attore: Any, utente: Any) -> bool:
         e_segreteria(attore)
         and not utente.is_superuser
         and utente.pk not in chi_agisce(attore)
-        and rango(utente) <= max(rango(attore), 3)
+        and rango_da_proteggere(utente) <= max(rango(attore), 3)
     )

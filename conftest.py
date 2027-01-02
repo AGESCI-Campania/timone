@@ -1,9 +1,14 @@
 """Fixture comuni: persone e ruoli inventati."""
 
+import datetime
 import itertools
+import time
 
 import pytest
+from allauth.account.internal.flows import login as prove
+from django.utils import timezone
 
+from timone.accounts.adapters import SESTANTE
 from timone.accounts.models import Ruolo, User
 from timone.anagrafica.models import Capo, Censimento, CodiceSocio
 from timone.centri.models import CentroDiCosto
@@ -49,13 +54,17 @@ def crea_capo(db):
 
 @pytest.fixture
 def crea_utente(crea_capo):
-    """crea_utente("SEGRETERIA", "IRO") -> utente collegato a un capo, con quei ruoli attivi."""
+    """crea_utente("SEGRETERIA", "IRO") -> utente collegato a un capo, con quei ruoli attivi, come se
+    fosse appena entrato con Sestante (anche per i servizi chiamati senza una pagina)."""
 
     def crea(*tipi: str, capo: Capo | None = None, centro: CentroDiCosto | None = None) -> User:
         capo = capo or crea_capo()
         utente = User.objects.create_user(f"utente{next(_numeri)}@example.org")
         utente.capo = capo
+        # Mai sospeso, neanche con l'orologio finto: chi prova la sospensione imposta la sua data
+        utente.gruppi_letti_il = timezone.now() + datetime.timedelta(days=3650)
         utente.save()
+        utente.lettura_gruppi = time.time()  # type: ignore[attr-defined]
         for tipo in tipi:
             globale = tipo in ("ADMIN", "SEGRETERIA", "TECNICO")
             Ruolo.objects.create(
@@ -89,10 +98,18 @@ def configura(db):
 
 @pytest.fixture
 def entra(client):
-    """entra(utente) -> client già autenticato, senza passare da Sestante."""
+    """entra(utente) -> client con una sessione appena aperta con Sestante, senza chiamarlo.
+    `secondi` fa = quando; `metodo` diverso = sessione aperta in un altro modo."""
 
-    def fai(utente: User):
+    def fai(utente: User, *, secondi: float = 0, metodo: str = "socialaccount"):
         client.force_login(utente, backend="timone.accounts.backends.SestanteBackend")
+        sessione = client.session
+        prova = {"method": metodo, "at": time.time() - secondi}
+        if metodo == "socialaccount":
+            prova["provider"] = SESTANTE
+        sessione[prove.AUTHENTICATION_METHODS_SESSION_KEY] = [prova]
+        sessione[prove._AUTHENTICATION_METHODS_USER_SESSION_KEY] = str(utente.pk)
+        sessione.save()
         return client
 
     return fai

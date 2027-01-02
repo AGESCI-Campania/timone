@@ -4,7 +4,7 @@ from django.shortcuts import render
 from django.templatetags.static import static
 from django.views.decorators.http import require_safe
 
-from timone.accounts.permessi import e_amministratore, e_segreteria, ruoli
+from timone.accounts.permessi import e_amministratore, e_segreteria, ruoli_da_proteggere
 
 from . import configurazione, cose_da_fare, da_sapere
 from .errori import pagina_statica
@@ -21,7 +21,9 @@ def home(request: HttpRequest) -> HttpResponse:
         "cose_da_fare": [(c, icona_della_pagina(c.url)) for c in cose],
         "urgenti": sum(c.urgente for c in cose),
         # Un account senza capo è normale per chi ha un ruolo: l'invito è solo per gli altri
-        "invito_codice_socio": not (utente.capo_id or utente.is_superuser or ruoli(utente)),
+        "invito_codice_socio": not (
+            utente.capo_id or utente.is_superuser or ruoli_da_proteggere(utente)
+        ),
         "avviso_mailpit": e_segreteria(utente) and configurazione.mailpit_attivo(),
         "da_sapere": da_sapere.per(utente),
         "suggerisci_app": not utente.suggerimento_app_nascosto

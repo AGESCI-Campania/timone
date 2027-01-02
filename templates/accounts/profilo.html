@@ -10,7 +10,7 @@
 
   {% if ruoli %}
     <h2 class="mt-7">I tuoi ruoli</h2>
-    <ul>{% for r in ruoli %}<li>{{ r.get_tipo_display }}{% if r.centro %}: {{ r.centro }}{% endif %}{% if r.delegato_da %}, delega di {{ r.delegato_da.utente.nome_visibile }}{% endif %}{% if r.al %}, fino al {{ r.al|date:"d/m/Y" }}{% endif %}</li>{% endfor %}</ul>
+    <ul>{% for r in ruoli %}<li>{{ r.get_tipo_display }}{% if r.centro %}: {{ r.centro }}{% endif %}{% if r.delegato_da %}, delega di {{ r.delegato_da.utente.nome_visibile }}{% endif %}{% if r.al %}, fino al {{ r.al|date:"d/m/Y" }}{% endif %}{% if r.sospeso %} (sospeso: torna al prossimo accesso con Sestante){% endif %}</li>{% endfor %}</ul>
   {% endif %}
   {% if puo_delegare %}<p><a href="{% url 'accounts:deleghe' %}" class="btn-outline theme-primary">Le tue deleghe</a></p>{% endif %}
 

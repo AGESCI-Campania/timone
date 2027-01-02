@@ -5,6 +5,7 @@ import re
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from timone.accounts.models import Ruolo, User
 from timone.anagrafica import doppioni, incarichi
@@ -62,7 +63,7 @@ def test_numeri_e_collegamenti_della_panoramica(crea_capo, crea_utente, entra):
 )
 def test_elenchi_vuoti(entra, nome):
     # Senza capo collegato: `crea_utente` creerebbe anche un capo, la sua zona e il suo gruppo
-    segreteria = User.objects.create_user("segreteria@example.org")
+    segreteria = User.objects.create_user("segreteria@example.org", gruppi_letti_il=timezone.now())
     Ruolo.objects.create(utente=segreteria, tipo="SEGRETERIA", origine="SESTANTE")
     assert "timone-vuoto" in pagina(entra(segreteria), reverse(nome))
 

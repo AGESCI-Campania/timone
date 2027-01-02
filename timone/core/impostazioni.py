@@ -69,5 +69,21 @@ def versione(request: HttpRequest) -> dict[str, Any]:
 
 
 def contesto(request: HttpRequest) -> dict[str, Any]:
-    """Context processor: chi sta agendo davvero, durante un'impersonificazione."""
-    return {"utente_reale": getattr(getattr(request, "user", None), "utente_reale", None)}
+    """Context processor: chi sta agendo davvero, durante un'impersonificazione, e i ruoli globali che
+    tornano a valere ripassando da Sestante (D-82)."""
+    return {
+        "utente_reale": getattr(getattr(request, "user", None), "utente_reale", None),
+        "conferma_ruoli": SimpleLazyObject(lambda: conferma_ruoli(request)),
+    }
+
+
+def conferma_ruoli(request: HttpRequest) -> dict[str, Any]:
+    """Ruoli da confermare e indirizzo per farlo; vuoto se non serve o senza Sestante."""
+    from timone.accounts.permessi import da_confermare
+    from timone.accounts.views import collegamento_sestante
+
+    ruoli = da_confermare(getattr(request, "user", None))
+    pagina = request.get_full_path() if request.method == "GET" else "/"
+    if not ruoli or not (indirizzo := collegamento_sestante(request, pagina)):
+        return {}
+    return {"ruoli": ", ".join(r.get_tipo_display() for r in ruoli), "indirizzo": indirizzo}
